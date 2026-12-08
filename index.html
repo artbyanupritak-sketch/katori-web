@@ -10,6 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Katori: a free calorie and protein tracker for home-cooked Indian food. Cook once, weigh the pot, and log each serving by the katori.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Katori">
+<meta property="og:title" content="Katori: calories for home-cooked Indian food">
+<meta property="og:description" content="Cook once, weigh the pot, and log each serving by the katori. Calories and protein for dal, sabzi, roti and more.">
+<meta property="og:url" content="https://katori-web-three.vercel.app/">
+<meta property="og:image" content="https://katori-web-three.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FAF7F2">
 <title>Katori</title>
 <link rel="stylesheet" href="fonts.css">
@@ -137,7 +147,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line2);border-radius
 .cr.open .crow .cn b.nm span,.cr.open .crow .cn .sub{white-space:normal}
 .pickb{display:flex;align-items:center;gap:8px;width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;padding:0 12px;font-size:15px;color:var(--ink);margin-top:8px}
 .pickb .sub{margin-left:auto;font-size:13px}
-.sheet>div:has(.pl){min-height:86vh}
+.sheet>div:has(.pl),.sheet>div:has(#xs){height:86vh;max-height:86vh}
 .pl h2{margin:12px 0 4px}
 .pl .res{max-height:none;margin-top:0}
 .pl .res button{padding:9px 12px;align-items:center;gap:8px}
@@ -178,10 +188,12 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line2);border-radius
 .ckc .chip.done{background:var(--gbg);border-color:var(--g);color:var(--g2)}
 .fin .chip.again{min-height:30px;padding:0 10px;font-size:12.5px;color:var(--g2);border-color:var(--g);background:var(--gbg);font-weight:600}
 .fin .x{width:32px;height:32px;font-size:18px}
+.shbar{position:sticky;top:-20px;margin:-20px -18px 6px;padding:8px 10px 6px;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.shb{border:0;background:none;color:var(--g);font-weight:600;font-size:15px;padding:6px 8px;min-height:36px}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><p class="sub">Loading…</p></div>
+<div class="wrap" id="app"><h1>Katori</h1><p class="sub">Calories and protein for home-cooked Indian food, by the katori. Opening…</p></div>
 <nav id="nav">
   <button data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
   <button data-go="plate" class="plus"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span style="width:auto;height:auto;background:none;color:var(--muted)">Plate</span></button>
@@ -224,7 +236,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const allIngs=()=>[...(window.SEED_INGREDIENTS||[]),...S.ings];
 /* ---------- pantry (same phone storage as the Pantry page) ---------- */
 const PKEY='pantry-items-v1';
-function pantry(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}}
+function pantry(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]').map(x=>x.category==='MDH Masalas'?{...x,category:'Ground Spices'}:x)}catch(e){return[]}}
 function pantrySet(ids,status){const L=pantry();let n=0;for(const it of L)if(ids.includes(it.id)){it.status=status;it.updatedAt=Date.now();n++}try{localStorage.setItem(PKEY,JSON.stringify(L))}catch(e){}return n}
 const pLink=pid=>(S.plink&&S.plink[pid])||(window.PANTRY_LINK||{})[pid]||null;
 const PST={have:'have',low:'running low',need:'to buy',later:'not now',seasonal:'seasonal',unknown:'not checked'};
@@ -264,12 +276,15 @@ function crow(o){/* o: id, name, sub, kcal, minus, plus, qty, on, open, extra */
 let view='today', viewDay=day(), plate=null, draft=null;
 const go=v=>{view=v;if(v==='plate'&&!plate)plate=newPlate();render();window.scrollTo(0,0)};
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function sheet(html){$('#sheet').innerHTML=html?`<div class="sheet" data-act="closeSheet"><div>${html}</div></div>`:''}
+function sheet(html){if(html&&!(history.state&&history.state.ks)){try{history.pushState({ks:1},'')}catch(e){}}
+  $('#sheet').innerHTML=html?`<div class="sheet" data-act="closeSheet"><div>${S.people.length?'<div class="shbar"><button class="shb" data-act="closeSheet" aria-label="Back">‹ Back</button></div>':''}${html}</div></div>`:''}
+window.addEventListener('popstate',()=>{if($('#sheet').innerHTML){sheet('');if(!S.people.length)render()}});
 function ask(text,yes,fn){sheet(`<p style="margin:0 0 16px;font-size:17px">${esc(text)}</p><div class="row"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" id="askYes">${esc(yes)}</button></div>`);$('#askYes').onclick=()=>{sheet('');fn()}}
 
 /* ---------- TODAY ---------- */
 const MC={p:'#C98A1B',c:'#1F8A70',f:'#8A63C9'};
 function weekCard(){const p=me(),kt=p.kcal||2000,sg=stepGoal();const D=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=day(d);const t=S.log.filter(e=>e.person===S.me&&e.day===k).reduce((a,e)=>addN(a,e),N0);D.push({k,d,t,st:stepsOf(k)})}
+  if(!D.some(x=>x.t.kcal>0||x.st>0))return '';
   const W=340,H=78,top=6,base=H,cw=W/7,bw=13,gap=3;
   const mx=Math.max(1.3,...D.map(x=>x.t.kcal/kt),...D.map(x=>x.st/sg));
   const y=f=>base-(base-top)*f/mx,yT=y(1);
@@ -283,7 +298,7 @@ function weekCard(){const p=me(),kt=p.kcal||2000,sg=stepGoal();const D=[];for(le
     return out};
   const tl=`<line x1="0" x2="${W}" y1="${yT}" y2="${yT}" stroke="#1F1A17" stroke-width="1" stroke-dasharray="4 3" opacity=".5" pointer-events="none"/><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#E6E0D8" pointer-events="none"/>`;
   const P6=D.filter(x=>x.k!==day()),kOk=P6.filter(x=>x.t.kcal>0&&x.t.kcal<=kt).length,kLog=P6.filter(x=>x.t.kcal>0).length,sOk=D.filter(x=>x.st>=sg).length;
-  return `<div class="card wk"><div class="row sp" style="align-items:baseline"><b style="font-size:15px">Last 7 days</b><span class="sub num" style="font-size:11.5px">kcal on target ${kOk}/${kLog} · steps ${sOk}/7</span></div>
+  return `<div class="card wk"><div class="row sp" style="align-items:baseline"><b style="font-size:15px">Last 7 days</b><span class="sub num" style="font-size:11.5px">${kLog?`kcal on target ${kOk}/${kLog} · `:''}steps ${sOk}/7</span></div>
    <svg viewBox="0 0 ${W} ${H+30}" width="100%" role="img" aria-label="Calories and steps for the last 7 days" style="display:block;margin-top:2px">${D.map((x,i)=>hit(i,x)).join('')}${tl}${D.map(col).join('')}</svg>
    <div class="lg"><span><i style="background:${MC.p}"></i>Protein</span><span><i style="background:${MC.c}"></i>Carbs</span><span><i style="background:${MC.f}"></i>Fat</span><span><i style="background:#3E6FB0"></i>Steps</span><span><i class="dash"></i>Target</span></div></div>`}
 
@@ -460,7 +475,7 @@ function pickBody(){
   return sec('Recent for '+plate.meal.toLowerCase(),D.recent)+(sn?sec('Snacks',D.snacks):'')+sec('Still in your kitchen',D.kitchen)+sec('Other recipes',[...D.basics,...D.rest])+(!sn?sec('Snacks',D.snacks):'')
    +(D.older.length?(pk.old?sec('Older versions',D.older):`<button class="link" data-act="pickOld" style="margin-top:6px">Show older versions (${D.older.length})</button>`):'');
 }
-function openPicker(){pk={q:'',old:false};sheet(`<div class="pl"><div class="row sp"><h1 style="font-size:22px">Add to ${esc(plate.meal.toLowerCase())}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div><input class="t" id="psearch" placeholder="Search your dishes…" autocomplete="off" style="margin-top:6px"><div id="pbody">${pickBody()}</div></div>`)}
+function openPicker(){pk={q:'',old:false};sheet(`<div class="pl"><div class="row sp"><h1 style="font-size:22px">Add to ${esc(plate.meal.toLowerCase())}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div><input class="t" id="psearch" placeholder="Search your dishes…" autocomplete="off" style="margin-top:6px"><div id="pbody">${pickBody()}</div></div>`);$('#psearch')?.focus()}
 function logPlate(){
   const lines=plateLines(); if(!lines.length)return;
   for(const l of lines){
@@ -517,8 +532,8 @@ function pUse(){const C={};const byIng={};for(const x of pantry()){const l=pLink
 function draftTot(){let t=draft.items.reduce((a,i)=>addN(a,ingN(i.ing,+i.g||0)),N0);if(draft.bottle&&draft.bottle.g>0)t=addN(t,ingN(draft.bottle.ing,draft.bottle.g));return t}
 function vDraft(){
   const d=draft,t=draftTot();
-  if(d.step===0)return `<h1>What are you cooking?</h1><p class="sub">Start from a dish you've made: last time's ingredients are filled in, so you only change the grams.</p>
-   ${S.recipes.map(r=>`<button class="card row sp pick0" style="flex-wrap:nowrap" data-act="pickRecipe" data-id="${r.id}"><b>${esc(r.name)}</b><span class="sub" style="white-space:nowrap;font-size:12px">${r.items.length} items</span></button>`).join('')}
+  if(d.step===0)return `<h1>What are you cooking?</h1><p class="sub">${S.batches.some(b=>b.cookedG>0&&!b.shared)?"Start from a dish you've made: last time's ingredients are filled in, so you only change the grams.":'Start from a basic recipe: its ingredients are filled in, so you only change the grams. Or start from scratch.'}</p>
+   ${S.recipes.map(r=>`<button class="card row sp pick0" style="flex-wrap:nowrap" data-act="pickRecipe" data-id="${r.id}"><b>${esc(r.name)}</b><span class="sub" style="white-space:nowrap;font-size:12px">${r.items.length} item${r.items.length===1?'':'s'}</span></button>`).join('')}
    <button class="btn ghost" data-act="pickRecipe" data-id="">Something new</button><button class="link" data-act="cancelDraft" style="margin-top:8px">Cancel</button>`;
   if(d.step===1){
    const q=d.q.trim().toLowerCase();const P=pantry();const pres=q?P.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(a.status==='have'||a.status==='low'?0:1)-(b.status==='have'||b.status==='low'?0:1)).slice(0,8):[];const res=q?allIngs().filter(i=>i.name.toLowerCase().includes(q)&&!pres.some(x=>pLink(x.id)===i.id)).slice(0,12-pres.length):[];
@@ -527,7 +542,7 @@ function vDraft(){
    ${d.scl?`<div class="scl"><div class="row sp" style="align-items:baseline"><b style="font-size:14px">Scale the recipe</b><b class="num" id="sclx" style="font-size:18px;color:var(--g2)">${fx(d.scale)}</b></div><input type="range" id="scl" min="0.25" max="3" step="0.25" value="${d.scale}" aria-label="Scale all ingredients"><div class="chips" id="sclc">${[.5,1,1.5,2,3].map(v=>`<button class="chip ${d.scale===v?'sel':''}" data-act="sclSet" data-v="${v}">${fx(v)}</button>`).join('')}</div><p class="note" id="sclo" style="margin:6px 0 0">${sclNote()}</p></div>`:''}
    <h2>Ingredients, raw weight in grams</h2>
    <div class="card dr">${d.items.map((i,k)=>{const ing=ING(i.ing);return `<div class="item"><span class="n">${esc(ing.name)}${i.pname&&i.pname.toLowerCase()!==ing.name.toLowerCase()?`<br><span class="sub" style="font-size:12px">from pantry: ${esc(i.pname)}</span>`:''}${ing.tsp?`<br><button class="link" style="padding:2px 0" data-act="tsp" data-k="${k}">use teaspoons</button>`:''}</span><input class="g num" inputmode="decimal" aria-label="${esc(ing.name)} grams" data-item="${k}" value="${esc(i.g)}"><span class="sub">g</span><button class="x" aria-label="Remove" data-act="delItem" data-k="${k}">×</button></div>`}).join('')||'<p class="note">No ingredients yet.</p>'}
-   ${(()=>{const P=pantry();if(!P.length)return '';const C={};P.forEach(x=>{const c=x.category||'Other';C[c]=(C[c]||0)+1});const ORD=['Vegetables & Fresh','Dals & Lentils','Oil, Ghee & Basics','Ground Spices','Whole Spices','MDH Masalas','Flours','Rice & Grains','Dairy','Ready-made & Frozen','Nuts & Dry Fruits','Seeds'];const rk=c=>{const i=ORD.indexOf(c);return i<0?99:i};const cats=Object.keys(C).sort((a,b)=>rk(a)-rk(b)||C[b]-C[a]);const sel=new Set(d.items.map(i=>i.pid).filter(Boolean));
+   ${(()=>{const P=pantry();if(!P.length)return '';const C={};P.forEach(x=>{const c=x.category||'Other';C[c]=(C[c]||0)+1});const ORD=['Vegetables & Fresh','Dals & Lentils','Oil, Ghee & Basics','Ground Spices','Whole Spices','Flours','Rice & Grains','Dairy','Ready-made & Frozen','Nuts & Dry Fruits','Seeds'];const rk=c=>{const i=ORD.indexOf(c);return i<0?99:i};const cats=Object.keys(C).sort((a,b)=>rk(a)-rk(b)||C[b]-C[a]);const sel=new Set(d.items.map(i=>i.pid).filter(Boolean));
      const U=pUse();const hv=x=>(x.status==='have'||x.status==='low')?0:1;const cur=d.pcat||'★';
      let L=cur==='★'?P.filter(x=>U[x.id]).sort((a,b)=>U[b.id]-U[a.id]||a.name.localeCompare(b.name)).slice(0,30):P.filter(x=>(x.category||'Other')===cur).sort((a,b)=>(U[b.id]||0)-(U[a.id]||0)||hv(a)-hv(b)||a.name.localeCompare(b.name));
      if(cur==='★'&&L.length<8){const more=P.filter(x=>!U[x.id]&&hv(x)===0).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,20-L.length);L=[...L,...more]}
@@ -648,7 +663,7 @@ function linkSheet(pid){
   sheet(`<h1 style="font-size:22px">Which ingredient is ${esc(x.name)}?</h1><p class="note">Pick the closest match for the calories. The app remembers it. For a spice mix, choose "Spice or masala".</p>
    <input class="t" id="ls" value="${esc(x.name.split(/[ (]/)[0])}" autocomplete="off"><div id="lr"></div>
    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn ghost" data-act="addIng">Add from packet</button></div>`);
-  const upd=()=>{const q=$('#ls').value.trim().toLowerCase();const L=allIngs().filter(i=>!q||i.name.toLowerCase().includes(q));const z=ING('X_ZERO');$('#lr').innerHTML=`<div class="res">${[...L.slice(0,10),...(z&&!L.includes(z)?[z]:[])].map(i=>`<button data-lk="${i.id}"><span>${esc(i.name)}</span><span class="sub num">${r0(i.kcal)}/100 g</span></button>`).join('')}</div>`};
+  const upd=()=>{const q=$('#ls').value.trim().toLowerCase();const L=allIngs().filter(i=>!q||i.name.toLowerCase().includes(q));const z=ING('X_ZERO');$('#lr').innerHTML=`<div class="res">${[...L.slice(0,10),...(z&&!L.includes(z)?[z]:[])].map(i=>`<button data-lk="${i.id}"><span>${esc(i.name)}</span><span class="sub num">${r0(i.kcal)} kcal/100 g</span></button>`).join('')}</div>`};
   $('#ls').oninput=upd;upd();
   $('#lr').onclick=ev=>{const b=ev.target.closest('[data-lk]');if(!b)return;S.plink=S.plink||{};S.plink[pid]=b.dataset.lk;save();sheet('');A.addPantry({dataset:{pid}})};
 }
@@ -667,7 +682,7 @@ function vSetup(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div></div>
-  <p class="note" style="margin-top:18px">Katori web 3.8 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris.</p>`;
+  <p class="note" style="margin-top:18px">Katori web 3.10 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris.</p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -766,7 +781,7 @@ const A={
     if(!pick&&q){const ex=L.find(i=>i.name.toLowerCase()===q||i.name.toLowerCase().split(/[ ,(]/)[0]===q);if(ex&&L.filter(i=>i.name.toLowerCase().split(/[ ,(]/)[0]===q).length<=1)pick=ex.id;else if(L.length===1)pick=L[0].id}
     newF=!!q&&!L.length;
     $('#xamt').hidden=!(pick||newF);const LL=pick?L.filter(i=>i.id===pick):L.slice(0,8);
-    $('#xr').innerHTML=LL.length?`<div class="res">${LL.map(i=>`<button data-pick="${i.id}" ${pick===i.id?'style="background:var(--gbg)"':''}><span>${pick===i.id?'✓ ':''}${esc(i.name)}</span><span class="sub num">${r0(i.kcal)}/100 g</span></button>`).join('')}</div>`:'';
+    $('#xr').innerHTML=LL.length?`<div class="res">${LL.map(i=>`<button data-pick="${i.id}" ${pick===i.id?'style="background:var(--gbg)"':''}><span>${pick===i.id?'✓ ':''}${esc(i.name)}</span><span class="sub num">${r0(i.kcal)} kcal/100 g</span></button>`).join('')}</div>`:'';
     if(newF&&!$('#xk'))$('#xnew').innerHTML=`<div class="card" style="margin-top:8px"><b>Not in the list yet</b><p class="note" style="margin:4px 0 8px">Enter its values per 100 g (from the packet or the web). It's saved for next time.</p><div class="grid2"><div><label class="f" for="xk">kcal per 100 g</label><input class="t num" id="xk" inputmode="decimal"></div><div><label class="f" for="xp">Protein g</label><input class="t num" id="xp" inputmode="decimal"></div><div><label class="f" for="xc">Carbs g</label><input class="t num" id="xc" inputmode="decimal"></div><div><label class="f" for="xf">Fat g</label><input class="t num" id="xf" inputmode="decimal"></div></div></div>`;
     if(!newF)$('#xnew').innerHTML='';
     if(pick!==lastPick){lastPick=pick;const pw=pick&&pieceOf(pick);if(pw){$('#xw').value=pw;$('#xwh').textContent=(S.pieceG||{})[pick]?'Remembered from last time.':'Usual weight of one piece. Change it if yours differs.';if(mode!=='n'){mode='n';$('#xgw').hidden=true;$('#xnw').hidden=false}}else{$('#xwh').textContent=pick&&ING(pick).servingG?'Packet serving is '+ING(pick).servingG+' g. Weigh one piece once if you can; the app remembers it.':'Weigh one piece once; the app remembers it.'}}
@@ -780,7 +795,7 @@ const A={
    $('#xs').oninput=upd;$('#xg').oninput=upd;$('#xnew').oninput=upd;$('#xr').onclick=ev=>{const b=ev.target.closest('[data-pick]');if(b){pick=b.dataset.pick;$('#xs').value=ING(pick).name;upd()}};
    $('#xgo').onclick=()=>{const g=+$('#xg').value;if(!(grams()>0))return;if(!pick&&newF){const nm=$('#xs').value.trim();const n={id:'U_'+uid(),name:nm.charAt(0).toUpperCase()+nm.slice(1),g:'Mine',kcal:+$('#xk').value,p:+$('#xp').value||0,c:+$('#xc').value||0,f:+$('#xf').value||0,src:'Entered by you'};S.ings.push(n);save();pick=n.id}
     let label=g+' g';const gg=grams();if(mode==='n'){const n=+$('#xn').value,w=+$('#xw').value;S.pieceG=S.pieceG||{};S.pieceG[pick]=w;save();label=frac(n)+' piece'+(n>1.01?'s':'')+' ('+r0(gg)+' g)'}
-    plate.extras.push({ing:pick,g:gg,label});sheet('');render()};setMode(mode);if(pre){$('#xs').value=ING(pre).name;upd();(mode==='n'?$('#xn'):$('#xg')).focus()}},
+    plate.extras.push({ing:pick,g:gg,label});sheet('');render()};setMode(mode);if(pre){$('#xs').value=ING(pre).name;upd();(mode==='n'?$('#xn'):$('#xg')).focus()}else{$('#xs').focus()}},
  scan:async()=>{const BS=window.Capacitor?.Plugins?.BarcodeScanner;
    if(!BS||!window.Capacitor?.isNativePlatform?.()){codeSheet();return}
    try{const m=await BS.isGoogleBarcodeScannerModuleAvailable();if(!m.available){await BS.installGoogleBarcodeScannerModule();toast('Getting the scanner ready. Try again in a minute.');return}}catch(e){}

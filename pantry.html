@@ -10,6 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Katori: a free calorie and protein tracker for home-cooked Indian food. Cook once, weigh the pot, and log each serving by the katori.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Katori">
+<meta property="og:title" content="Katori: calories for home-cooked Indian food">
+<meta property="og:description" content="Cook once, weigh the pot, and log each serving by the katori. Calories and protein for dal, sabzi, roti and more.">
+<meta property="og:url" content="https://katori-web-three.vercel.app/">
+<meta property="og:image" content="https://katori-web-three.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>My Pantry</title>
 <link rel="stylesheet" href="fonts.css">
 <script src="pantry-seed.js"></script>
@@ -179,6 +189,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-ar
 .ck.out .nm b{color:var(--need)}
 .ck .use{flex:none;font-size:11px;font-weight:600;color:var(--royal);background:var(--ice);border-radius:999px;padding:2px 8px}
 .cksec{font-size:12px;font-weight:600;color:var(--muted);margin:10px 2px 5px;text-transform:uppercase;letter-spacing:.05em}
+.cats{flex-wrap:wrap !important;overflow:visible !important;margin:0 0 8px !important;padding:0 !important;gap:5px !important}
+.cat{padding:4px 9px !important;font-size:12px !important}.cat .e{font-size:13px !important}.cat .c{font-size:10.5px !important}
 </style>
 </head>
 <body>
@@ -307,7 +319,7 @@ let pantryStore = "";
 
 /* ---------- storage ---------- */
 const LKEY = "pantry-items-v1";
-function loadLocal(){ try{ return JSON.parse(localStorage.getItem(LKEY)||"[]"); }catch(e){ return []; } }
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(LKEY)||"[]").map(x=>x.category==="MDH Masalas"?{...x,category:"Ground Spices"}:x); }catch(e){ return []; } }
 function saveLocal(){ try{ localStorage.setItem(LKEY, JSON.stringify(items)); }catch(e){} }
 
 async function saveItem(it){
@@ -921,7 +933,7 @@ function openEdit(id){
 function openBulk(g){
   bulkGroup = g; editId = null;
   const n = items.filter(i => (i.category||"Other") === g).length;
-  $("#editTitle").textContent = `Store for all ${n} items in ${g}`;
+  $("#editTitle").textContent = `Store for all ${n} item${n===1?"":"s"} in ${g}`;
   $("#eName").hidden = true; $("#eCat").hidden = true; $("#eName").value = "x"; ["#eNote","#eQty","#eMore","#ePrice"].forEach(x => $(x).hidden = true);
   $("#eStore").value = ""; $("#eChips").innerHTML = chips("#eStore", "");
   $("#edit").showModal();
@@ -933,7 +945,7 @@ $("#editForm").onsubmit = async e => {
     const store = $("#eStore").value.trim(); $("#edit").close(); if (!store) return;
     const list = items.filter(i => (i.category||"Other") === bulkGroup);
     for (const it of list) await saveItem({...it, store});
-    toast(`${list.length} items set to ${store}`); bulkGroup = null; return;
+    toast(`${list.length} item${list.length===1?"":"s"} set to ${store}`); bulkGroup = null; return;
   }
   const it = items.find(x=>x.id===editId); if (!it) return $("#edit").close();
   const name = $("#eName").value.trim(); if (!name) return;
