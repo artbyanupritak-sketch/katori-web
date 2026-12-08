@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Katori">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>My Pantry</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="pantry-seed.js"></script>
+<script src="seed.js"></script>
+<style>
+@supports(-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+
+:root{
+  --bg:#eef3fb; --card:#ffffff; --ink:#0f2147; --muted:#5d6b8a; --line:#d6e0f0;
+  --navy:#0b1d4a; --royal:#1e4fa3; --sky:#4f8ff7; --teal:#169bb0; --ice:#e3ecfb;
+  --have:#11806f; --have-bg:#dcf3ee; --low:#b86e08; --low-bg:#fdf0d8; --need:#c8423a; --need-bg:#fde5e2;
+  --accent:#1e4fa3;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0a1430;--card:#122046;--ink:#e8efff;--muted:#9fb0d6;--line:#22356a;--ice:#18295a;
+  --have:#5fd3bd;--have-bg:#133a3b;--low:#f2b65a;--low-bg:#3a2e17;--need:#ff8f84;--need-bg:#43201f;--accent:#7fb0ff;--royal:#7fb0ff}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hero{padding-top:calc(22px + env(safe-area-inset-top)) !important;position:relative;background:linear-gradient(160deg,#0b1d4a 0%,#153a85 60%,#1e5bbf 100%);color:#fff;padding:22px 16px 64px;overflow:hidden}
+.hero svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.hero .in{position:relative;max-width:640px;margin:0 auto}
+h1{font-family:Fraunces,Georgia,serif;font-size:30px;margin:0 0 2px;letter-spacing:.2px}
+.sub{color:#c9d8ff;font-size:13px}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stat{font:inherit;color:#fff;text-align:left;cursor:pointer;transition:background .15s,transform .1s;flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 10px;backdrop-filter:blur(4px)}
+.stat:hover{background:rgba(255,255,255,.18)} .stat:active{transform:scale(.97)}
+.flash{animation:fl 1.2s ease}@keyframes fl{0%{box-shadow:0 0 0 0 rgba(79,143,247,.7)}100%{box-shadow:0 0 0 14px rgba(79,143,247,0)}}
+.stat b{display:block;font:600 20px Fraunces,Georgia,serif}
+.stat span{font-size:11px;color:#c9d8ff;text-transform:uppercase;letter-spacing:.06em}
+.wrap{max-width:640px;margin:-48px auto 0;padding:0 14px 90px;position:relative}
+.check{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(11,29,74,.12)}
+.check label{font-weight:600;font-size:13px;color:var(--royal);display:block;margin-bottom:8px}
+input,select{font:inherit;color:inherit;background:var(--ice);border:1px solid transparent;border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--sky);outline-offset:-1px;background:var(--card)}
+.verdict{margin-top:6px;font-size:14px}
+.verdict .row{padding:9px 11px;border-radius:12px;margin-top:6px}
+.status{font-size:12px;color:var(--muted);margin:0 2px 8px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:8px 0 6px;z-index:5}
+.tabs{background:linear-gradient(var(--bg) 85%,transparent)}
+.tab{font-size:13px !important;flex:1;border:0;background:var(--card);border-radius:14px;padding:10px 4px;font:600 14px Inter,sans-serif;color:var(--muted);cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.tab.on{background:var(--royal);color:#fff;box-shadow:0 6px 16px rgba(30,79,163,.3)}
+@media (prefers-color-scheme: dark){.tab.on{background:#2c5fc4}}
+.tab .n{font-weight:500;opacity:.85}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+.cat{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:7px 2px 6px;font:500 11px/1.2 Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.cat .e{font-size:20px;line-height:1}
+.cat .l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .c{opacity:.6;font-size:10px}
+.cat.on{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){.cat.on{background:#2c5fc4;border-color:#2c5fc4}}
+.store{margin-bottom:14px}
+.store h3{font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--royal);margin:16px 2px 8px;display:flex;align-items:center;gap:8px}
+.store h3 .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:7px;box-shadow:0 1px 2px rgba(11,29,74,.04)}
+.item.s-need{border-left-color:var(--need)} .item.s-low{border-left-color:var(--low)} .item.s-have{border-left-color:var(--have)}
+.item.s-seasonal{border-left-color:#6f7fd6} .item.s-later{border-left-color:var(--muted)}
+.item .nm{flex:1;min-width:0}
+.item .nm b{font-weight:600;display:block;overflow-wrap:anywhere}
+.item .nm small{color:var(--muted);font-size:12px}
+.pill{border:0;border-radius:999px;padding:7px 12px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.pill.have{background:var(--have-bg);color:var(--have)} .pill.low{background:var(--low-bg);color:var(--low)} .pill.need{background:var(--need-bg);color:var(--need)}
+.bought{background:linear-gradient(135deg,var(--teal),#11806f);color:#fff;box-shadow:0 4px 10px rgba(17,128,111,.25)}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--royal);color:#fff}
+.btn.ghost{background:var(--card);color:var(--royal);border:1px solid var(--line)}
+.x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 6px;opacity:.6}
+.empty{color:var(--muted);text-align:center;padding:30px 12px;background:var(--card);border:1.5px dashed var(--line);border-radius:18px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:12px;color:var(--muted)}
+.warn{background:var(--ice);color:var(--royal);border-radius:12px;padding:9px 11px;font-size:13px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.schip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.schip .dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line)}
+.schip .c{opacity:.6;font-weight:500}
+.schip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (prefers-color-scheme: dark){.schip.on{background:#2c5fc4;border-color:#2c5fc4}}
+.store.big .item{padding:16px 14px;border-radius:16px}
+.store.big .item .nm b{font-size:18px}
+.store.big .bought{padding:12px 18px;font-size:15px}
+.qa{display:flex;gap:6px;margin-bottom:10px}
+.qa input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line)}
+.qa select{width:auto;max-width:120px;background:var(--card);border:1px solid var(--line);font-size:13px;padding:8px}
+.qa .btn{padding:10px 14px}
+.storebar[hidden]{display:none !important}
+.storebar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--navy);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 8px 20px rgba(11,29,74,.25)}
+.storebar b{font:600 18px Fraunces,Georgia,serif}
+.storebar span{opacity:.8;font-size:14px}
+.storebar .btn{background:#fff;color:var(--navy);padding:8px 16px}
+body.instore .hero, body.instore .check, body.instore #cats, body.instore .tabs, body.instore #status, body.instore .smode{display:none !important}
+body.instore .wrap{margin-top:0;padding-top:calc(12px + env(safe-area-inset-top))}
+.toast.act{pointer-events:auto}
+.toast .undo{background:#fff;color:var(--navy);border:0;border-radius:999px;padding:5px 12px;margin-left:10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.scanrow{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 8px 8px 14px;border-radius:16px;background:linear-gradient(135deg,var(--royal),var(--teal));color:#fff;font:600 14px Inter,sans-serif}
+.scanrow span{flex:1;min-width:0}
+a.scanrow{text-decoration:none;padding:12px 14px}
+.scanrow .btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;padding:9px 11px;font-size:13px}
+.scanrow[hidden]{display:none !important}
+.rdlg{max-width:520px}
+.rlist{max-height:55vh;overflow:auto;display:grid;gap:6px}
+.rrow{border:1px solid var(--line);border-radius:12px;padding:8px}
+.rt{font:11px/1.3 ui-monospace,monospace;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}
+.rr{display:flex;gap:6px}
+.rr select{flex:1;min-width:0;padding:7px;font-size:13px}
+.rr input{width:84px;padding:7px;font-size:13px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--royal);border-radius:50%;animation:sp 1s linear infinite;margin:14px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.hsum>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.hsum b{display:block;font:600 24px Fraunces,Georgia,serif;color:var(--royal)}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.trip .th{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.trip .th>div:first-child{flex:1;min-width:0}
+.trip .th small{display:block;color:var(--muted);font-size:12px}
+.trip .tt{font:600 17px Fraunces,Georgia,serif}
+.tl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.tl small{color:var(--muted)}
+.cats[hidden],.smode[hidden]{display:none !important}
+.hkat{display:inline-block;margin:0 0 10px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer}
+.hbk{position:absolute;right:0;top:2px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;box-shadow:0 8px 24px rgba(11,29,74,.3)}
+.toast.on{opacity:1}
+.filter{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.filter select{width:auto;flex:1;min-width:140px;padding:9px 10px;background:var(--card);border:1px solid var(--line)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);max-width:420px;width:92%;box-shadow:0 20px 50px rgba(11,29,74,.35)}
+dialog::backdrop{background:rgba(11,29,74,.45)}
+select.st{width:auto;flex:none;padding:6px 8px;border-radius:999px;font:600 12px Inter,sans-serif;border:0;max-width:130px}
+.st-need{background:var(--need-bg);color:var(--need)} .st-low{background:var(--low-bg);color:var(--low)}
+.st-have{background:var(--have-bg);color:var(--have)} .st-later,.st-unknown{background:var(--ice);color:var(--muted)}
+.st-seasonal{background:#e6e9fb;color:#4a55b0}
+@media (prefers-color-scheme: dark){.st-seasonal{background:#252d5e;color:#b3bcf5}}
+/* keep taps away from Android's Back/Home buttons */
+body{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:var(--bg);z-index:60}
+.toast{bottom:calc(18px + env(safe-area-inset-bottom)) !important}
+
+/* v3.5 compact pantry */
+.hero{padding:12px 14px 44px !important;padding-top:calc(12px + env(safe-area-inset-top)) !important}
+.hero h1{font-size:22px;margin:0}
+.hero .sub{display:none}
+.hkat{margin:0 0 6px}
+.stats{margin-top:8px;gap:6px}
+.stat{padding:5px 9px;border-radius:12px;display:flex;align-items:baseline;gap:6px}
+.stat b{font-size:17px;display:inline}
+.stat span{font-size:10px}
+.wrap{margin-top:-34px}
+.check{padding:8px 10px;border-radius:14px;margin-bottom:6px}
+.check label{display:none}
+.check input{padding:9px 11px}
+.status{margin:0 2px 4px;font-size:11px}
+.tabs{padding:4px 0 4px;margin-bottom:6px}
+.tab{padding:8px 4px}
+.cats{display:flex !important;grid-template-columns:none;overflow-x:auto;gap:6px;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none}
+.cats[hidden]{display:none !important}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;flex-direction:row;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:12px}
+.cat .e{font-size:15px}.cat .c{font-size:11px}
+.pv{display:flex;gap:4px;background:var(--ice);border-radius:12px;padding:3px;margin-bottom:8px}
+.pv button{flex:1;border:0;background:none;border-radius:10px;padding:7px;font:600 13px Inter,sans-serif;color:var(--muted)}
+.pv button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(11,29,74,.12)}
+.wrap .item{padding:7px 10px;margin-bottom:5px}
+.ck{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:5px;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--have);margin:0;padding:0}
+.ck .nm{flex:1;min-width:0}.ck .nm b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck .nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck.on{border-color:var(--have);background:var(--have-bg)}
+.ck.out .nm b{color:var(--need)}
+.ck .use{flex:none;font-size:11px;font-weight:600;color:var(--royal);background:var(--ice);border-radius:999px;padding:2px 8px}
+.cksec{font-size:12px;font-weight:600;color:var(--muted);margin:10px 2px 5px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<header class="hero"><svg class="pat" aria-hidden="true"><defs><pattern id="bp" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="28" cy="28" r="5"/><path d="M28 10c4 6 4 10 0 13-4-3-4-7 0-13zM28 46c4-6 4-10 0-13-4 3-4 7 0 13zM10 28c6-4 10-4 13 0-3 4-7 4-13 0zM46 28c-6-4-10-4-13 0 3 4 7 4 13 0z"/><circle cx="0" cy="0" r="3"/><circle cx="56" cy="0" r="3"/><circle cx="0" cy="56" r="3"/><circle cx="56" cy="56" r="3"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#bp)"/></svg>
+  <div class="in">
+    <button class="hbk" data-act="backup" title="Save a backup">💾 Backup</button>
+    <button class="hkat" onclick="location.replace('index.html')">‹ Katori</button>
+    <h1>My Pantry</h1>
+    <div class="sub">Check before you buy · mark what you bought</div>
+    <div class="stats"><button class="stat" data-act="stat" data-go="buy"><b id="sBuy">0</b><span>To buy ›</span></button><button class="stat" data-act="stat" data-go="stores"><b id="sStores">0</b><span>Stores ›</span></button><button class="stat" data-act="stat" data-go="week"><b id="sWeek">0</b><span>Bought this wk ›</span></button></div>
+  </div>
+</header>
+<div class="wrap">
+
+  <div class="check">
+    <label for="q">Thinking of buying something? Check here first</label>
+    <input id="q" placeholder="Thinking of buying? Check: toor dal, milk…" autocomplete="off">
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="status" id="status">Loading your pantry…</div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="shop">To buy <span class="n" id="nShop"></span></button>
+    <button class="tab" data-tab="pantry">Pantry <span class="n" id="nAll"></span></button>
+    <button class="tab" data-tab="hist">History</button>
+    <button class="tab" data-tab="add">+ Add</button>
+  </div>
+  <div class="cats" id="cats"></div>
+
+  <section id="shop">
+    <div id="storeBar" class="storebar" hidden><div><b id="sbName"></b><span id="sbLeft"></span></div><button class="btn" data-act="leavestore">Done</button></div>
+    <div class="scanbtn scanrow" hidden><span>🧾 Scan a receipt</span><button class="btn" type="button" data-act="scancam">📷 Take photo</button><button class="btn" type="button" data-act="scan">🖼 Gallery</button></div>
+    <form id="quickAdd" class="qa" autocomplete="off">
+      <input id="qaName" list="nameList" placeholder="＋ Add to list">
+      <select id="qaStore"></select>
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <datalist id="nameList"></datalist>
+    <div id="shopList"></div>
+  </section>
+  <section id="pantry" hidden></section>
+  <section id="hist" hidden></section>
+  <section id="add" hidden>
+    <form class="form" id="addForm">
+      <input id="fName" placeholder="Item name (e.g. Basmati rice)" required>
+      <div class="two">
+        <input id="fStore" list="storeList" placeholder="Where you buy it" required>
+        <input id="fCat" list="catList" placeholder="Category (optional)">
+      </div>
+      <datalist id="storeList"></datalist>
+      <datalist id="catList"></datalist>
+      <div>
+        <div class="note" style="margin-bottom:6px">Right now at home I have…</div>
+        <select id="fStatus" class="st st-have"><option value="have">Have enough</option><option value="low">Running low</option><option value="need">Go buy</option><option value="later">Not now</option><option value="seasonal">Seasonal</option></select>
+      </div>
+      <div id="dupWarn"></div>
+      <button class="btn" type="submit">Add to pantry</button>
+    </form>
+    <div class="form" style="margin-top:12px">
+      <div class="scanbtn scanrow" hidden style="margin-bottom:8px"><span>🧾 Scan a receipt</span><button class="btn" type="button" data-act="scancam">📷 Take photo</button><button class="btn" type="button" data-act="scan">🖼 Gallery</button></div>
+      <b>Backup &amp; move your list</b>
+      <div class="note">Save a copy of your whole pantry, or move it between this app and your phone app.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" type="button" data-act="backup">Save backup</button>
+        <button class="btn ghost" type="button" data-act="restore">Restore backup</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <p id="dlgMsg"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn ghost" id="dlgNo">Cancel</button>
+    <button class="btn" id="dlgYes">Yes</button>
+  </div>
+</dialog>
+
+<dialog id="edit">
+  <form id="editForm" style="display:grid;gap:10px">
+    <b id="editTitle">Edit item</b>
+    <input id="eName" placeholder="Item name" required>
+    <div id="eChips"></div>
+    <input id="eStore" list="storeList" placeholder="Or type another store">
+    <input id="eCat" list="catList" placeholder="Category">
+    <input id="eQty" placeholder="How much to buy (e.g. 2 packets, 10 lb bag)">
+    <input id="ePrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Price at this store ($)">
+    <input id="eNote" placeholder="Note (brand, who it's for)">
+    <div id="eMore" style="display:grid;gap:10px">
+      <label class="note">Put it back on my list after I buy it
+        <select id="eRep" style="margin-top:4px"><option value="0">Don't repeat</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option><option value="60">Every 2 months</option></select></label>
+      <label class="note">Spoils after (days) — leave empty if it keeps
+        <input id="eShelf" type="number" min="1" max="365" inputmode="numeric" placeholder="e.g. 5 for dosa batter" style="margin-top:4px"></label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn ghost" id="eCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="copyDlg"><p style="margin-top:0">Select all and copy:</p><textarea id="copyText" style="width:100%;height:220px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div style="text-align:right;margin-top:8px"><button class="btn" onclick="this.closest('dialog').close()">Done</button></div></dialog>
+<dialog id="restoreDlg"><b>Restore backup</b><p class="note">Paste the backup text below. Items with the same name are updated; nothing else is deleted.</p><textarea id="restoreText" style="width:100%;height:180px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn ghost" onclick="this.closest('dialog').close()">Cancel</button><button class="btn" id="restoreGo">Restore</button></div></dialog>
+<input type="file" id="rcptFile" accept="image/*" multiple hidden>
+<input type="file" id="rcptCam" accept="image/*" capture="environment" hidden>
+<dialog id="rcptDlg" class="rdlg">
+  <div id="rcptBody"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+const DAY = 864e5;
+
+let items = [];
+let purchases = [];      // {id, store, date, source, total?, lines:[{itemId,name,price,qty,est}]}
+let pcol = null;
+const PKEY = "pantry-purchases-v1";          // {id,name,store,category,status,lastBought,updatedAt}
+let col = null;          // db collection, or null for local fallback
+let tab = "shop";
+let addStatus = "have";
+let pantryStore = "";
+
+/* ---------- storage ---------- */
+const LKEY = "pantry-items-v1";
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(LKEY)||"[]"); }catch(e){ return []; } }
+function saveLocal(){ try{ localStorage.setItem(LKEY, JSON.stringify(items)); }catch(e){} }
+
+async function saveItem(it){
+  it.updatedAt = Date.now();
+  const i = items.findIndex(x => x.id === it.id);
+  if (i >= 0) items[i] = it; else items.push(it);
+  render();
+  if (col){
+    const { id, ...body } = it;
+    try { await col.doc(id).set(body); }
+    catch(e){ toast("Couldn't save — " + (e.code||"try again")); }
+  } else saveLocal();
+}
+async function removeItem(id){
+  items = items.filter(x => x.id !== id);
+  render();
+  if (col){ try{ await col.doc(id).delete(); }catch(e){ toast("Couldn't delete"); } }
+  else saveLocal();
+}
+function loadPLocal(){ try{ return JSON.parse(localStorage.getItem(PKEY)||"[]"); }catch(e){ return []; } }
+function savePLocal(){ try{ localStorage.setItem(PKEY, JSON.stringify(purchases)); }catch(e){} }
+async function savePurchase(pu){
+  const i = purchases.findIndex(x => x.id === pu.id);
+  if (!pu.lines || !pu.lines.length){ return deletePurchase(pu.id); }
+  if (i >= 0) purchases[i] = pu; else purchases.push(pu);
+  render();
+  if (pcol){ const { id, ...body } = pu; try { await pcol.doc(id).set(body); } catch(e){ toast("Couldn't save purchase"); } }
+  else savePLocal();
+}
+async function deletePurchase(id){
+  purchases = purchases.filter(x => x.id !== id); render();
+  if (pcol){ try { await pcol.doc(id).delete(); } catch(e){} } else savePLocal();
+}
+const ymd = t => { const d = new Date(t); return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0"); };
+const slugify = x => String(x||"store").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "store";
+async function logTap(it, ts){
+  const store = it.store || "Store not set yet";
+  const id = "t-" + ymd(ts) + "-" + slugify(store);
+  const ex = purchases.find(x => x.id === id);
+  const pr = priceAt(it, store);
+  const line = { itemId: it.id, name: it.name, ...(pr ? { price: pr, est: true } : {}), ...(it.qty ? { qty: it.qty } : {}) };
+  const pu = ex ? { ...ex, lines: [...ex.lines, line] } : { id, store, date: startOfDay(ts) + 12*3600e3, source: "tap", lines: [line] };
+  await savePurchase(pu);
+  return { id, itemId: it.id };
+}
+async function unlogTap(ref){
+  const ex = purchases.find(x => x.id === ref.id); if (!ex) return;
+  const lines = [...ex.lines]; const k = lines.map(l => l.itemId).lastIndexOf(ref.itemId);
+  if (k >= 0) lines.splice(k, 1);
+  await savePurchase({ ...ex, lines });
+}
+function newId(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+/* ---------- helpers ---------- */
+function when(ts){
+  if (!ts) return "";
+  const d = Math.floor((startOfDay(Date.now()) - startOfDay(ts)) / DAY);
+  if (d <= 0) return "today";
+  if (d === 1) return "yesterday";
+  if (d < 7) return new Date(ts).toLocaleDateString(undefined,{weekday:"long"});
+  return new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+}
+function startOfDay(t){ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+const rep = it => it.repeatDays || (it.weekly ? 7 : 0);
+const eff = it => (rep(it) && it.status==="have" && it.lastBought && Date.now()-it.lastBought >= rep(it)*DAY) ? "need" : it.status;
+const REP = {0:"", 7:"weekly", 14:"every 2 weeks", 30:"monthly", 60:"every 2 months"};
+const expLeft = it => (it.expiresAt && it.status==="have" && eff(it)==="have") ? Math.ceil((it.expiresAt - Date.now())/DAY) : null;
+const expText = d => d==null ? "" : d < 0 ? "⚠ expired" : d === 0 ? "⚠ use today" : d === 1 ? "⚠ use by tomorrow" : (d <= 2 ? "⚠ use in "+d+" days" : "good for "+d+" days");
+const money = n => "$" + (Math.round(n*100)/100).toFixed(2);
+function priceText(it){
+  const ps = it.prices || {}; const keys = Object.keys(ps).filter(k => ps[k] && ps[k].p > 0);
+  if (!keys.length) return "";
+  const here = it.store && ps[it.store] ? it.store : keys.sort((a,b)=>ps[b].d-ps[a].d)[0];
+  let t = money(ps[here].p) + (here !== it.store ? " at " + here : "");
+  const cheap = keys.filter(k => k !== here && ps[k].p < ps[here].p - 0.01).sort((a,b)=>ps[a].p-ps[b].p)[0];
+  if (cheap) t += " (" + money(ps[cheap].p) + " at " + cheap + ")";
+  return t;
+}
+const priceAt = (it, st) => it.prices && it.prices[st] ? it.prices[st].p : (it.prices && it.store && it.prices[it.store] ? it.prices[it.store].p : 0);
+let shopStore = "", myId = null, userCap = null; const names = {};
+const who = it => (it.addedBy && it.addedBy !== myId) ? "added by " + (names[it.addedBy] || "family") : "";
+const recent = it => it.lastBought && (Date.now() - it.lastBought) < 7*DAY;
+const LABEL = {need:"Go buy", low:"Running low", have:"Have enough", later:"Not now", seasonal:"Seasonal", unknown:"Not checked yet"};
+const ORDER = ["unknown","need","low","have","later","seasonal"];
+const statusSelect = (st, attrs) => `<select class="st st-${st}" ${attrs}>${ORDER.map(k=>`<option value="${k}" ${k===st?"selected":""}>${k==="unknown"?"— check —":LABEL[k]}</option>`).join("")}</select>`;
+let groupMode = "category";
+let pview = localStorage.getItem("pantry-view") || "check";
+function useCounts(){const C={};let K={};try{K=JSON.parse(localStorage.getItem("katori.v1")||"{}")}catch(e){}
+  const L={...(window.PANTRY_LINK||{}),...(K.plink||{})};const byIng={};for(const [pid,ing] of Object.entries(L))(byIng[ing]=byIng[ing]||[]).push(pid);
+  const R=K.recipes||[],B=K.batches||[];const MR=id=>{const r=(window.MY_RECIPES||[]).find(x=>x.id===id);return r&&r.items?r.items.map(([ing,g])=>({ing,g})):[]};
+  const lists=B.map(b=>(b.items&&b.items.length)?b.items:((R.find(r=>r.id===b.recipeId||r.id==="r_"+b.id)||{}).items||MR(b.id)));
+  for(const r of (window.MY_RECIPES||[]))if(r.items&&!B.some(b=>b.id===r.id))lists.push(r.items.map(([ing,g])=>({ing,g})));
+  for(const its of lists){const seen=new Set();for(const i of its){for(const p of (i.pid?[i.pid]:(byIng[i.ing]||[])))seen.add(p)}for(const p of seen)C[p]=(C[p]||0)+1}return C}
+function checkList(shown){const C=useCounts();const has=i=>i.status==="have"||i.status==="low";
+  const L=shown.filter(i=>i.status!=="later"&&i.status!=="seasonal").sort((a,b)=>(C[b.id]||0)-(C[a.id]||0)||a.name.localeCompare(b.name));
+  const used=L.filter(i=>C[i.id]),rest=L.filter(i=>!C[i.id]);
+  const row=i=>{const on=has(i),out=i.status==="need";return `<label class="ck ${on?"on":""} ${out?"out":""}"><input type="checkbox" data-ck="${i.id}" ${on?"checked":""}><span class="nm"><b>${esc(i.name)}</b><small>${esc([out?"on your To buy list":i.status==="low"?"running low":i.status==="unknown"?"not checked yet":"", i.category].filter(Boolean).join(" · "))}</small></span>${C[i.id]?`<span class="use">used ${C[i.id]}×</span>`:""}</label>`};
+  return `<div class="note" style="margin:0 2px 8px">Tick what you have at home. Untick something when it runs out and it goes on your To buy list. Items you cook with most are at the top.</div>`+(used.length?`<div class="cksec">Used in your cooking</div>`+used.map(row).join(""):"")+(rest.length?`<div class="cksec">Everything else (A–Z)</div>`+rest.map(row).join(""):"")}
+let catFilter = "";
+const EMOJI = {"Dairy":"🥛","Dals & Lentils":"🫘","Flours":"🌾","Fruits":"🍌","Ground Spices":"🌶️","MDH Masalas":"🧂","Namkeen & Snacks":"🥨","Nuts & Dry Fruits":"🥜","Oil, Ghee & Basics":"🫙","Ready-made & Frozen":"❄️","Rice & Grains":"🍚","Seeds":"🌻","Vegetables & Fresh":"🥬","Whole Spices":"✨","Home & Pooja":"🪔"};
+const SHORT = {"Dals & Lentils":"Dals","Ground Spices":"Spices","Whole Spices":"Whole spice","MDH Masalas":"MDH","Namkeen & Snacks":"Namkeen","Nuts & Dry Fruits":"Dry fruits","Oil, Ghee & Basics":"Oil & ghee","Ready-made & Frozen":"Frozen","Rice & Grains":"Rice","Vegetables & Fresh":"Veggies","Home & Pooja":"Home"};
+const SCOL = {};
+const inCat = i => !catFilter || (i.category||"Other") === catFilter;
+const MY_STORES = [];
+function stores(){ return [...new Set([...MY_STORES, ...items.map(i=>i.store).filter(Boolean)])].sort((a,b)=>a.localeCompare(b)); }
+function groupBy(list, key){
+  const m = {};
+  const fb = key === "store" ? "Store not set yet" : "Other";
+  list.forEach(i => { const k = i[key] || fb; (m[k] ||= []).push(i); });
+  return Object.keys(m).sort((a,b)=>a.localeCompare(b)).map(k => [k, m[k].sort((a,b)=>a.name.localeCompare(b.name))]);
+}
+let undoState = null, undoTrip = null;
+function toast(msg, undoItem, trip){
+  undoTrip = trip || null;
+  const t=$("#toast"); t.innerHTML = esc(msg) + (undoItem ? ' <button class="undo" data-act="undo">Undo</button>' : '');
+  undoState = undoItem ? {...undoItem} : null;
+  t.classList.toggle("act", !!undoItem); t.classList.add("on"); clearTimeout(t._h);
+  t._h=setTimeout(()=>{ t.classList.remove("on","act"); undoState = null; undoTrip = null; }, undoItem ? 6000 : 2600);
+}
+function ask(msg){
+  return new Promise(res => {
+    const d=$("#dlg"); $("#dlgMsg").textContent=msg;
+    const done=v=>{ d.close(); $("#dlgYes").onclick=$("#dlgNo").onclick=null; res(v); };
+    $("#dlgYes").onclick=()=>done(true); $("#dlgNo").onclick=()=>done(false);
+    d.showModal();
+  });
+}
+
+/* ---------- actions ---------- */
+async function setStatus(id, s){
+  const it = items.find(x=>x.id===id); if (!it || it.status===s) return;
+  if (s === "need" && recent(it)){
+    const ok = await ask(`You already bought ${it.name} ${when(it.lastBought)} at ${it.store}. Still put it on the list?`);
+    if (!ok) { render(); return; }
+  }
+  const before = {...it};
+  await saveItem({...it, status:s});
+  toast(`${it.name}: ${LABEL[s]}`, before);
+}
+async function markBought(id){
+  const it = items.find(x=>x.id===id); if (!it) return;
+  const before = {...it};
+  await saveItem({...it, status:"have", lastBought:Date.now(), expiresAt: it.shelfDays ? Date.now() + it.shelfDays*DAY : null});
+  const ref = await logTap(it, Date.now());
+  toast(`✓ ${it.name} bought`, before, ref);
+}
+async function del(id){
+  const it = items.find(x=>x.id===id); if (!it) return;
+  if (await ask(`Remove ${it.name} from your pantry list completely?`)){ await removeItem(id); toast(`Removed ${it.name}`, it); }
+}
+
+/* ---------- render ---------- */
+function itemRow(it, mode){
+  const meta = [it.category, it.lastBought ? "bought " + when(it.lastBought) : ""].filter(Boolean).join(" · ");
+  if (mode === "shop"){
+    return `<div class="item s-${eff(it)}">
+      <div class="nm"><b>${esc(it.name)}</b><small>${esc([it.qty, priceText(it), eff(it)==="low"?"Running low":(it.status==="have"?"due again ("+REP[rep(it)]+")":"Out"), it.note, who(it), it.lastBought?"last bought "+when(it.lastBought):""].filter(Boolean).join(" · "))}</small></div>
+      <button class="pill bought" data-act="bought" data-id="${it.id}">Bought ✓</button>
+    </div>`;
+  }
+  const xl = expLeft(it);
+  const sub = [it.qty, priceText(it), it.store || "＋ add store", REP[rep(it)]||"", expText(xl), it.note, who(it), groupMode==="category" ? "" : it.category, it.lastBought ? "bought " + when(it.lastBought) : "", it.status==="unknown" ? "not checked" : ""].filter(Boolean).join(" · ");
+  return `<div class="item s-${eff(it)}">
+    <div class="nm" data-act="edit" data-id="${it.id}" style="cursor:pointer"><b>${esc(it.name)} <span style="color:var(--muted);font-weight:400">✎</span></b><small>${esc(sub)}</small></div>
+    ${statusSelect(it.status||"unknown", `data-act="statussel" data-id="${it.id}"`)}
+    <button class="x" data-act="del" data-id="${it.id}" aria-label="Remove">×</button>
+  </div>`;
+}
+
+function render(){
+  const allBuy = items.filter(i => eff(i) === "need" || eff(i) === "low");
+  const cats = [...new Set(items.map(i=>i.category||"Other"))].sort((a,b)=>a.localeCompare(b));
+  if (catFilter && !cats.includes(catFilter)) catFilter = "";
+  const countFor = c => (tab==="shop" ? allBuy : items).filter(i => !c || (i.category||"Other")===c).length;
+  $("#cats").hidden = tab==="add" || tab==="hist" || !items.length;
+  $("#cats").innerHTML = ["", ...cats].map(c => `<button class="cat ${c===catFilter?"on":""}" data-act="cat" data-c="${esc(c)}" title="${esc(c||"All")}"><span class="e">${c?(EMOJI[c]||"🛒"):"🛒"}</span><span class="l">${c?esc(SHORT[c]||c):"All"}</span><span class="c">${countFor(c)}</span></button>`).join("");
+  const buyInCat = allBuy.filter(inCat);
+  const shopStores = [...new Set(buyInCat.map(i=>i.store||"Store not set yet"))].sort((a,b)=>a.localeCompare(b));
+  if (shopStore && !shopStores.includes(shopStore)) shopStore = "";
+  const toBuy = buyInCat.filter(i => !shopStore || (i.store||"Store not set yet") === shopStore);
+  $("#sBuy").textContent = allBuy.length; $("#sStores").textContent = new Set(allBuy.map(i=>i.store||"?")).size; $("#sWeek").textContent = items.filter(recent).length;
+  $("#nShop").textContent = allBuy.length ? `(${allBuy.length})` : "";
+  $("#nAll").textContent = items.length ? `(${items.length})` : "";
+
+  // shopping list grouped by store
+  let h = "";
+  if (!items.length){
+    h = `<div class="empty">Your pantry is empty.<br>Tap <b>+ Add</b> to put in the things you buy and where you buy them.</div>`;
+  } else if (!toBuy.length){
+    h = `<div class="empty">Nothing to buy${catFilter?" in "+esc(catFilter):""} right now. 🎉<br>Set items to <b>Go buy</b> or <b>Running low</b> in the Pantry tab.</div>`;
+  } else {
+    h = `<div class="smode" id="smode"><div class="note" style="margin:0 2px 6px">🛒 At the store? Tap it to see only its list.</div><div class="schips">${["",...shopStores].map(st=>`<button class="schip ${st===shopStore?"on":""}" data-act="shopstore" data-s="${esc(st)}"><span class="dot" style="background:${st?(SCOL[st]||"#8a9bc0"):"#fff"}"></span>${st?esc(st):"All stores"} <span class="c">${st?buyInCat.filter(i=>(i.store||"Store not set yet")===st).length:buyInCat.length}</span></button>`).join("")}</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="btn ghost" data-act="copy" style="padding:7px 12px;font-size:13px">Copy list</button></div>` + groupBy(toBuy, "store").map(([st, list]) =>
+      `<div class="store ${shopStore?"big":""}"><h3><span class="dot" style="background:${SCOL[st]||"#8a9bc0"}"></span>${esc(st)} · ${list.length}</h3>${list.map(i=>itemRow(i,"shop")).join("")}</div>`).join("");
+  }
+  const exp = items.filter(i => { const d = expLeft(i); return d!=null && d <= 2; }).filter(inCat);
+  if (exp.length) h = `<div class="store"><h3 style="color:var(--need)">⏳ Use soon</h3>${exp.map(i=>`<div class="item s-need"><div class="nm"><b>${esc(i.name)}</b><small>${esc(expText(expLeft(i)))}</small></div><button class="pill have" data-act="finished" data-id="${i.id}">Finished</button></div>`).join("")}</div>` + h;
+  const rb = items.filter(i => recent(i) && eff(i)!=="need").filter(inCat).sort((a,b)=>b.lastBought-a.lastBought);
+  if (rb.length){
+    h += `<div class="store"><h3 id="boughtWeek" style="color:var(--have)">✓ Already bought this week — don't buy again</h3>${
+      rb.map(i=>`<div class="item s-have"><div class="nm"><b>${esc(i.name)}</b><small>${esc(i.store)} · ${esc(when(i.lastBought))}</small></div></div>`).join("")}</div>`;
+  }
+  $("#shopList").innerHTML = h;
+  document.body.classList.toggle("instore", !!shopStore && tab === "shop");
+  $("#storeBar").hidden = !(shopStore && tab === "shop");
+  if (shopStore){ $("#sbName").textContent = "🛒 " + shopStore; const est = toBuy.reduce((a,i)=>a + priceAt(i, shopStore), 0); $("#sbLeft").textContent = " · " + toBuy.length + " left" + (est ? " · about " + money(est) : ""); }
+  const qs = $("#qaStore"), keep = qs.value;
+  qs.innerHTML = stores().map(st => `<option ${st===(shopStore||keep||"")?"selected":""}>${esc(st)}</option>`).join("");
+  $("#nameList").innerHTML = items.map(i => `<option value="${esc(i.name)}">`).join("");
+
+  // pantry
+  const st = stores();
+  if (pantryStore && !st.includes(pantryStore)) pantryStore = "";
+  const shown = items.filter(i => (!pantryStore || i.store === pantryStore) && inCat(i));
+  const unchecked = items.filter(i => i.status==="unknown" || !i.store).length;
+  const pvSw = `<div class="pv"><button data-pv="check" class="${pview==="check"?"on":""}">✓ Checklist</button><button data-pv="detail" class="${pview==="detail"?"on":""}">Stores &amp; status</button></div>`;
+  $("#pantry").innerHTML = !items.length ? `<div class="empty">No items yet.</div>` : pview==="check" ? pvSw + checkList(shown) : pvSw +
+    (unchecked ? `<div class="warn" style="margin-bottom:8px">${unchecked} item${unchecked>1?"s":""} still need a store or a status. Tap a name to add the store, then pick a status. Tap × on anything you don't use.</div>` : "") +
+    `<div class="filter"><select id="storeFilter"><option value="">All stores</option>${st.map(s=>`<option ${s===pantryStore?"selected":""}>${esc(s)}</option>`).join("")}</select>
+       <select id="groupSel"><option value="category" ${groupMode==="category"?"selected":""}>Group by category</option><option value="store" ${groupMode==="store"?"selected":""}>Group by store</option></select></div>
+     <div class="note" style="margin:0 2px 8px">Go buy and Running low go on your shopping list. Not now and Seasonal stay off it.</div>` +
+    groupBy(shown, groupMode).map(([g, list]) =>
+      `<div class="store"><h3 style="justify-content:space-between">${groupMode==="category"?(EMOJI[g]||"🛒")+" ":`<span class="dot" style="background:${SCOL[g]||"#8a9bc0"}"></span>`}${esc(g)}${groupMode==="category"?`<a href="#" data-act="bulk" data-g="${esc(g)}" style="font-size:11px;text-transform:none;letter-spacing:0;color:var(--muted)">set store for all</a>`:""}</h3>${list.map(i=>itemRow(i,"pantry")).join("")}</div>`).join("");
+  const sf = $("#storeFilter"); if (sf) sf.onchange = e => { pantryStore = e.target.value; render(); };
+  const gs = $("#groupSel"); if (gs) gs.onchange = e => { groupMode = e.target.value; render(); };
+
+  $("#storeList").innerHTML = st.map(s=>`<option value="${esc(s)}">`).join("");
+  $("#catList").innerHTML = [...new Set(items.map(i=>i.category).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
+  renderVerdict();
+  renderHist();
+}
+
+function renderHist(){
+  const el = $("#hist"); if (!el) return;
+  if (!purchases.length){ el.innerHTML = `<div class="empty">No purchases yet.<br>Tap <b>Bought ✓</b> on your list or scan a receipt, and they'll show up here with the store and price.</div>`; return; }
+  const tot = pu => pu.total > 0 ? pu.total : pu.lines.reduce((a,l)=>a+(+l.price||0),0);
+  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), lm0 = new Date(now.getFullYear(), now.getMonth()-1, 1).getTime();
+  const thisM = purchases.filter(p => p.date >= m0), lastM = purchases.filter(p => p.date >= lm0 && p.date < m0);
+  const byStore = {}; thisM.forEach(p => byStore[p.store] = (byStore[p.store]||0) + tot(p));
+  const sorted = [...purchases].sort((a,b) => b.date - a.date || (b.id > a.id ? 1 : -1)).slice(0, 80);
+  el.innerHTML = `<div class="hsum"><div><span class="note">This month</span><b>${money(thisM.reduce((a,p)=>a+tot(p),0))}</b></div><div><span class="note">Last month</span><b>${money(lastM.reduce((a,p)=>a+tot(p),0))}</b></div></div>
+    ${Object.keys(byStore).length ? `<div class="schips" style="margin-bottom:10px">${Object.entries(byStore).sort((a,b)=>b[1]-a[1]).map(([st,v])=>`<span class="schip"><span class="dot" style="background:${SCOL[st]||"#8a9bc0"}"></span>${esc(st)} <span class="c">${money(v)}</span></span>`).join("")}</div>` : ""}
+    <div class="note" style="margin:0 2px 8px">~ means the price was estimated from the last known price.</div>` +
+    sorted.map(pu => `<div class="trip"><div class="th"><div><b>${pu.source==="receipt"?"🧾 ":""}${esc(new Date(pu.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))} · ${esc(pu.store)}</b><small>${pu.lines.length} item${pu.lines.length===1?"":"s"}</small></div><div class="tt">${money(tot(pu))}</div><button class="x" data-act="delpur" data-id="${esc(pu.id)}" aria-label="Delete">×</button></div>
+      ${pu.lines.map(l => `<div class="tl"><span>${esc(l.name)}${l.qty?` <small>· ${esc(l.qty)}</small>`:""}</span><span>${l.price>0 ? (l.est?"~":"") + money(l.price) : "—"}</span></div>`).join("")}</div>`).join("");
+}
+function renderVerdict(){
+  const q = norm($("#q").value);
+  const v = $("#verdict");
+  if (!q){ v.innerHTML = ""; return; }
+  const hits = items.filter(i => norm(i.name).includes(q)).slice(0,5);
+  if (!hits.length){
+    v.innerHTML = `<div class="row" style="background:var(--bg)">Not in your pantry list yet. <a href="#" id="qAdd" style="color:var(--accent);font-weight:600">Add “${esc($("#q").value.trim())}”</a></div>`;
+    $("#qAdd").onclick = e => { e.preventDefault(); $("#fName").value = $("#q").value.trim(); switchTab("add"); $("#fStore").focus(); };
+    return;
+  }
+  v.innerHTML = hits.map(i => {
+    let cls, msg;
+    const es = eff(i);
+    if (es==="need" && i.status==="have") { cls="need"; msg = `<b>Buy it</b> — ${REP[rep(i)]} item, last bought ${when(i.lastBought)}. Get it at ${esc(i.store||"your store")}.`; }
+    else if (i.status==="unknown") { cls="low"; msg = `<b>Not checked yet</b> — look in the kitchen, then mark it in the Pantry tab.`; }
+    else if (i.status==="later") { cls="have"; msg = `<b>Not now</b> — skip it this time.`; }
+    else if (i.status==="seasonal") { cls="low"; msg = `<b>Seasonal</b> — buy only when it's in season${i.store?" (at "+esc(i.store)+")":""}.`; }
+    else if (recent(i)) { cls="have"; msg = `<b>Don't buy</b> — you bought it ${when(i.lastBought)} at ${esc(i.store)}.`; }
+    else if (i.status==="have") { cls="have"; msg = `<b>Don't buy</b> — you have enough at home.`; }
+    else if (i.status==="low") { cls="low"; msg = `<b>Buy soon</b> — running low. Get it at ${esc(i.store)}.`; }
+    else { cls="need"; msg = `<b>Buy it</b> — you're out. Get it at ${esc(i.store)}.`; }
+    return `<div class="row" style="background:var(--${cls}-bg);color:var(--${cls})"><b>${esc(i.name)}:</b> ${msg}</div>`;
+  }).join("");
+}
+
+function switchTab(t){
+  tab = t;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
+  ["shop","pantry","hist","add"].forEach(s => $("#"+s).hidden = s!==t);
+  render();
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$("#q").addEventListener("input", renderVerdict);
+document.body.addEventListener("change", e => {
+  const c = e.target.closest("[data-ck]"); if (c){ const it = items.find(x=>x.id===c.dataset.ck); if (it) setStatus(it.id, c.checked ? "have" : "need"); return; }
+  const t = e.target.closest("[data-act=statussel]"); if (t) setStatus(t.dataset.id, t.value);
+});
+document.body.addEventListener("click", async e => {
+  const pv = e.target.closest("[data-pv]"); if (pv){ pview = pv.dataset.pv; try{localStorage.setItem("pantry-view", pview)}catch(_){} render(); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.act === "bought") markBought(id);
+  else if (b.dataset.act === "status") setStatus(id, b.dataset.s);
+  else if (b.dataset.act === "del") del(id);
+  else if (b.dataset.act === "edit") openEdit(id);
+  else if (b.dataset.act === "copy") copyList();
+  else if (b.dataset.act === "scan") $("#rcptFile").click();
+  else if (b.dataset.act === "scancam") $("#rcptCam").click();
+  else if (b.dataset.act === "rcptstop") rcptCtl && rcptCtl.abort();
+  else if (b.dataset.act === "rcptclose") $("#rcptDlg").close();
+  else if (b.dataset.act === "rcptsave") saveReceipt();
+  else if (b.dataset.act === "backup") backup();
+  else if (b.dataset.act === "restore"){ $("#restoreText").value = ""; $("#restoreDlg").showModal(); }
+  else if (b.dataset.act === "stat") goStat(b.dataset.go);
+  else if (b.dataset.act === "finished"){ const it = items.find(x=>x.id===id); if (it){ const before={...it}; saveItem({...it, status:"need", expiresAt:null}); toast(`${it.name} added to your list`, before); } }
+  else if (b.dataset.act === "undo"){ if (undoState){ const u = undoState, tr = undoTrip; undoState = null; undoTrip = null; $("#toast").classList.remove("on","act"); saveItem(u); if (tr) unlogTap(tr); } }
+  else if (b.dataset.act === "delpur"){ const pu = purchases.find(x=>x.id===b.dataset.id); if (pu && await ask(`Delete this ${pu.store} purchase from your history? Your pantry items stay as they are.`)) deletePurchase(pu.id); }
+  else if (b.dataset.act === "leavestore"){ shopStore = ""; render(); window.scrollTo({top:0}); }
+  else if (b.dataset.act === "shopstore"){ shopStore = b.dataset.s; render(); window.scrollTo({top:0}); }
+  else if (b.dataset.act === "cat"){ catFilter = b.dataset.c; render(); window.scrollTo({top: Math.min(window.scrollY, $(".tabs").offsetTop), behavior:"smooth"}); }
+  else if (b.dataset.act === "bulk"){ e.preventDefault(); openBulk(b.dataset.g); }
+  else if (b.dataset.act === "chip"){ $(b.dataset.for).value = b.dataset.v; b.parentNode.innerHTML = chips(b.dataset.for, b.dataset.v); }
+});
+function chips(target, cur){
+  return stores().map(s => `<button type="button" class="pill have ${s===cur?"cur":""}" style="opacity:1;margin:0 4px 4px 0;${s===cur?"":"background:var(--bg);color:var(--ink);border:1px solid var(--line)"}" data-act="chip" data-for="${target}" data-v="${esc(s)}">${esc(s)}</button>`).join("");
+}
+async function shareText(txt, okMsg){
+  const Sh = window.Capacitor?.Plugins?.Share;
+  if (Sh) { try { await Sh.share({ title: "My Pantry", text: txt }); return; } catch(e) { if (String(e).includes("cancel")) return; } }
+  const show = () => { $("#copyText").value = txt; $("#copyDlg").showModal(); $("#copyText").select(); };
+  try { navigator.clipboard.writeText(txt).then(() => toast(okMsg), show); } catch(e){ show(); }
+}
+function backup(){
+  const keep = ["name","store","category","status","lastBought","note","qty","repeatDays","weekly","shelfDays","expiresAt","prices"];
+  const data = items.map(i => { const o = {id:i.id}; keep.forEach(k => { if (i[k] !== undefined && i[k] !== null && i[k] !== "") o[k] = i[k]; }); return o; });
+  shareText(JSON.stringify({app:"my-pantry", saved:new Date().toISOString(), items:data, purchases}), "Backup copied — paste it somewhere safe");
+}
+$("#restoreGo") && ($("#restoreGo").onclick = async () => {
+  let d; try { d = JSON.parse($("#restoreText").value); } catch(e) { toast("That doesn't look like a pantry backup"); return; }
+  const list = Array.isArray(d) ? d : d.items;
+  if (!Array.isArray(list) || !list.length) { toast("No items found in that backup"); return; }
+  $("#restoreDlg").close(); toast("Restoring " + list.length + " items…");
+  let n = 0;
+  for (const x of list){
+    if (!x || !x.name) continue;
+    const ex = items.find(i => norm(i.name) === norm(x.name));
+    const id = ex ? ex.id : (x.id && /^[A-Za-z0-9_.~:@+-]+$/.test(x.id) ? x.id : newId());
+    await saveItem({ ...(ex||{}), ...x, id }); n++;
+  }
+  let np = 0;
+  if (!Array.isArray(d) && Array.isArray(d.purchases)) for (const pu of d.purchases){
+    if (!pu || !pu.id || !Array.isArray(pu.lines) || !/^[A-Za-z0-9_.~:@+-]+$/.test(pu.id)) continue;
+    const ex = purchases.find(x => x.id === pu.id);
+    if (!ex || JSON.stringify(ex.lines) !== JSON.stringify(pu.lines)) { await savePurchase({...pu}); np++; }
+  }
+  toast(n + " items restored" + (np ? " · " + np + " purchases" : ""));
+});
+function copyList(){
+  const list = items.filter(i => (eff(i)==="need"||eff(i)==="low") && inCat(i) && (!shopStore || (i.store||"Store not set yet")===shopStore));
+  const txt = "Grocery list\n" + groupBy(list,"store").map(([st,l]) => "\n" + st + "\n" + l.map(i => "- " + i.name + (i.qty ? " — " + i.qty : "") + (i.note ? " (" + i.note + ")" : "")).join("\n")).join("\n");
+  shareText(txt, "List copied — paste it in WhatsApp or Notes");
+}
+function goStat(go){
+  catFilter = ""; shopStore = "";
+  if (go === "week"){ switchTab("hist"); window.scrollTo({top: $(".tabs").offsetTop - 10, behavior:"smooth"}); return; }
+  switchTab("shop");
+  const target = go === "stores" ? $("#smode") : go === "week" ? $("#boughtWeek") : $("#shop");
+  if (!target){ toast(go === "week" ? "Nothing marked bought yet this week" : "Your list is empty right now"); return; }
+  const el = go === "week" ? target.parentNode : target;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: "smooth" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+$("#quickAdd").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("#qaName").value.trim(); if (!name) return;
+  const store = $("#qaStore").value;
+  const ex = items.find(i => norm(i.name) === norm(name));
+  if (ex){
+    if (eff(ex)==="need" || eff(ex)==="low"){ toast(`${ex.name} is already on your list`); }
+    else {
+      if (recent(ex) && !(await ask(`You already bought ${ex.name} ${when(ex.lastBought)}. Still add it?`))) return;
+      const before = {...ex}; await saveItem({...ex, status:"need", store: ex.store || store}); toast(`${ex.name} added to your list`, before);
+    }
+  } else {
+    const it = { id:newId(), name, store, category:"", status:"need", lastBought:null, ...(myId ? {addedBy:myId} : {}) };
+    await saveItem(it); toast(`${name} added — set its category later in Pantry`);
+  }
+  $("#qaName").value = ""; $("#qaName").focus();
+};
+/* ---------- Android back button (phone app) ---------- */
+try {
+  const AppP = window.Capacitor?.Plugins?.App;
+  if (AppP) AppP.addListener("backButton", () => {
+    const open = [...document.querySelectorAll("dialog[open]")];
+    if (open.length) { open[open.length-1].close(); return; }
+    if (shopStore) { shopStore = ""; render(); window.scrollTo({top:0}); return; }
+    if (catFilter) { catFilter = ""; render(); return; }
+    if (tab !== "shop") { switchTab("shop"); window.scrollTo({top:0}); return; }
+    AppP.exitApp();
+  });
+} catch(e) {}
+/* ---------- receipt scanning ---------- */
+let sampleCap = null, rcpt = null, rcptCtl = null;
+(async () => {
+  try {
+    const sc = await window.claude?.use?.("sample"); if (!sc) return;
+    const lim = await sc.limits().catch(() => null); if (!lim || !lim.images) return;
+    sampleCap = sc; $("#rcptFile").accept = lim.images.mediaTypes.join(",");
+    window.__rcptMax = lim.images.maxCount || 3;
+    document.querySelectorAll(".scanbtn").forEach(b => b.hidden = false);
+  } catch(e) {}
+})();
+/* on-phone reading (no Claude): Tesseract OCR + simple receipt parser */
+let ocrMode = false;
+setTimeout(() => { if (!sampleCap && window.Tesseract){ ocrMode = true; document.querySelectorAll(".scanbtn").forEach(b => b.hidden = false); }
+  else if (!sampleCap && window.Capacitor) document.querySelectorAll(".scanweb").forEach(b => b.hidden = false); }, 0);
+const SYN = { msl:"masala", masl:"masala", rst:"roasted", gota:"whole", sabut:"whole", cilantro:"coriander leaves", dhania:"coriander leaves", peach:"peaches", pear:"pears", orange:"oranges", grape:"grapes", dahi:"yogurt", curd:"yogurt", yoghurt:"yogurt", corriander:"coriander", jeera:"cumin", haldi:"turmeric", brinjal:"eggplant", baingan:"eggplant", dudhi:"lauki", bottle:"lauki", tuvar:"toor", tur:"toor", arhar:"toor", chili:"chilli", chilies:"chillies", chilis:"chillies", ivy:"tindora", tendli:"tindora", bitter:"karela", okra:"bhindi", ladies:"bhindi", scallion:"green onion", scallions:"green onion", aloo:"potatoes", potato:"potatoes", tomato:"tomatoes", onion:"onions", banana:"bananas", apple:"apples", lemon:"lemons", lime:"lemons", carrot:"carrots", ghee:"ghee", atta:"atta", wheat:"atta", milk:"milk" };
+const STOP = ["lb","lbs","pkg","pack","oz","kg","gm","grm","the","and","org","organic","fresh","swad","deep","laxmi","shan","mdh","everest","verka","amul","gopi","royal","morton","iodized","american","pcs","small","large","big","instant","haldiram","haldirams","hem","each","bunch","bnch"];
+const toks = t => norm(t).replace(/[^a-z0-9 ]/g," ").split(" ").filter(w => w.length >= 3 && !/\d/.test(w) && !STOP.includes(w)).flatMap(w => (SYN[w] || w).split(" "));
+const cleanLabel = t => String(t).replace(/-?\s*SM\s?\d{3,}\*?/gi," ").replace(/^\s*(FS|CV)\s+/i,"").replace(/\b\d+(\.\d+)?\s*(lbs?|g|gm|kg|oz|ml|l|pcs?|pc)\b/gi," ").replace(/[-_*]+/g," ").replace(/\s+/g," ").trim();
+const aliasKey = t => toks(cleanLabel(t)).join(" ");
+function matchItem(text){
+  const ak = aliasKey(text);
+  if (ak){ const hit = items.find(i => Array.isArray(i.aliases) && i.aliases.includes(ak)); if (hit) return hit; }
+  const rt = toks(cleanLabel(text)); if (!rt.length) return null;
+  let best = null, bs = 0;
+  for (const it of items){
+    const nt = toks(it.name); if (!nt.length) continue;
+    let sc = 0;
+    for (const a of rt) for (const b of nt){ if (a === b) sc += 2; else if (a.length >= 4 && (b.startsWith(a) || a.startsWith(b))) sc += 1.5; }
+    sc = sc / Math.sqrt(nt.length);
+    if (sc > bs){ bs = sc; best = it; }
+  }
+  return bs >= 1.4 ? best : null;
+}
+function parseReceipt(txt){
+  const U = txt.toUpperCase();
+  const store = "";
+  let date = null; const dm = U.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
+  if (dm){ let y = +dm[3]; if (y < 100) y += 2000; const mo = +dm[1], da = +dm[2]; if (mo>=1 && mo<=12 && da>=1 && da<=31 && y>=2020) date = y + "-" + String(mo).padStart(2,"0") + "-" + String(da).padStart(2,"0"); }
+  const SKIP = /SUB\s*TOTAL|TOTAL|\bTAX|CHANGE|CASH|VISA|MASTER|DEBIT|CREDIT|BALANCE|AMOUNT|TEND|\bCARD|AUTH|APPROV|REFUND|ITEMS?\s+SOLD|POINTS|MEMBER|REWARD|SAVINGS|YOU\s+SAVED|BOTTLE\s+DEP|CRV/;
+  let total = null; const lines = []; let pending = "";
+  const money2 = x => { const neg = /\(\s*\$?\s*\d/.test(x) || /-\s*\$?\d/.test(x); const v = parseFloat(String(x).replace(/[^0-9.]/g,"")); return isNaN(v) ? null : (neg ? -v : v); };
+  const push = (label, price, qty) => {
+    const LU = label.toUpperCase();
+    if (/(^|\s)(GRAND\s+)?TOTAL/.test(LU) && !/SUB/.test(LU)) { total = Math.abs(price); return; }
+    if (SKIP.test(LU)) return;
+    if (price < 0 || /DISC|COUPON|OFF\b|SAVE|PROMO|\d\s*FOR\s*\$/.test(LU)){ if (lines.length) lines[lines.length-1].price = Math.max(0, Math.round((lines[lines.length-1].price - Math.abs(price))*100)/100); return; }
+    const cl = cleanLabel(label);
+    if (cl.replace(/[^A-Za-z]/g,"").length < 3 || price > 500) return;
+    const prev = lines[lines.length-1];
+    if (prev && aliasKey(prev.text) === aliasKey(label)) { prev.price = Math.round((prev.price + price)*100)/100; prev.n = (prev.n||1) + 1; prev.qty = prev.n + " pcs"; return; }
+    const it = matchItem(label);
+    lines.push({ text: label, id: it ? it.id : null, newName: cl.charAt(0).toUpperCase() + cl.slice(1).toLowerCase(), price, ...(qty ? { qty } : {}) });
+  };
+  for (const raw of txt.split(/\n/)){
+    const ln = raw.replace(/\s+/g," ").trim(); if (!ln) continue;
+    if (/^TARE/i.test(ln)) continue;
+    if (/@/.test(ln) && pending){            // "1.0 @ $15.50/0 $15.50" under a name line
+      const amts = ln.match(/\(?-?\s*\$?\s*\d+[.,]\d{2}\)?/g) || [];
+      const last = amts.length ? money2(amts[amts.length-1]) : null;
+      const q = (ln.match(/^\s*(\d+(?:\.\d+)?)/) || [])[1];
+      if (last != null) push(pending, last, q && +q !== 1 ? (+q % 1 ? q + " lb" : String(+q)) : null);
+      pending = ""; continue;
+    }
+    const m = ln.match(/^(.*?[A-Za-z].*?)[\s$]+(\(?-?\d{1,4}[.,]\d{2}\)?)(?:\s*-)?\s*[A-Z*]{0,2}\s*$/i);
+    if (m && !/@/.test(ln)) { push(m[1].replace(/^[\d\s#*@.-]+/, "").trim(), money2(m[2]), null); pending = ""; continue; }
+    if (/[A-Za-z]{3,}/.test(ln)) pending = ln;      // a name line; its price comes on the next line
+  }
+  return { store, date, total, lines };
+}
+async function shrink(file){
+  try {
+    const bm = await createImageBitmap(file); const sc = Math.min(1, 1700 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bm.width*sc); c.height = Math.round(bm.height*sc);
+    const g = c.getContext("2d"); g.filter = "grayscale(1) contrast(1.4)"; g.drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", 0.92));
+  } catch(e) { return file; }
+}
+let ocrWorker = null, ocrStage = "", ocrLoading = null;
+function ocrLog(m){
+  const names = { "loading tesseract core":"Getting the reader ready", "initializing tesseract":"Getting the reader ready", "loading language traineddata":"Loading English", "initializing api":"Almost ready", "recognizing text":"Reading" };
+  ocrStage = (names[m.status] || m.status || "") + (m.status === "recognizing text" ? " " + Math.round((m.progress||0)*100) + "%" : "");
+  const n = $("#ocrNote"); if (n) n.textContent = ocrStage + "…";
+  if (window.__ocrTick) window.__ocrTick();
+}
+function getOcr(){
+  if (ocrWorker) return Promise.resolve(ocrWorker);
+  if (ocrLoading) return ocrLoading;
+  ocrLoading = Tesseract.createWorker("eng", 1, { workerPath: "vendor/tesseract/worker.min.js", corePath: "vendor/tesseract/", langPath: "vendor/tesseract/lang", gzip: false, cacheMethod: "none", logger: ocrLog,
+      errorHandler: err => { window.__ocrErr = String(err && (err.message || err)); } })
+    .then(async w => { try { await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" }); } catch(e) {} ocrWorker = w; return w; })
+    .catch(e => { ocrLoading = null; throw e; });
+  return ocrLoading;
+}
+if (window.Tesseract && !window.claude) setTimeout(() => getOcr().catch(() => {}), 2500);   // warm up in the background on the phone
+async function ocrScan(files){
+  $("#rcptBody").innerHTML = `<b>Reading your receipt…</b><p class="note" id="ocrNote">${ocrWorker ? "Reading…" : "Getting the reader ready…"}</p><div class="spin"></div><div style="text-align:right"><button class="btn ghost" data-act="rcptclose" id="ocrStop">Stop</button></div>`;
+  $("#rcptDlg").showModal();
+  let stopped = false, last = Date.now();
+  window.__ocrTick = () => { last = Date.now(); };
+  $("#ocrStop").addEventListener("click", () => { stopped = true; });
+  const watchdog = new Promise((_, rej) => { const iv = setInterval(() => { if (stopped) { clearInterval(iv); rej(new Error("stopped")); } else if (Date.now() - last > 60000) { clearInterval(iv); rej(new Error("timeout")); } }, 1000); window.__ocrIv = iv; });
+  try {
+    const run = (async () => {
+      const w = await getOcr(); last = Date.now();
+      let txt = "";
+      for (const f of files){ const img = await shrink(f); last = Date.now(); const { data } = await w.recognize(img); txt += data.text + "\n"; }
+      return txt;
+    })();
+    const txt = await Promise.race([run, watchdog]);
+    clearInterval(window.__ocrIv);
+    const d = parseReceipt(txt);
+    if (!d.lines.length) throw new Error("nothing");
+    rcpt = d; showReview();
+  } catch(e) {
+    clearInterval(window.__ocrIv);
+    if (stopped || (e && e.message === "stopped")) return;
+    const why = e && e.message === "timeout" ? `It got stuck at “${esc(ocrStage || "starting")}”. Close the app fully and try again.${window.__ocrErr ? " (" + esc(window.__ocrErr.slice(0,120)) + ")" : ""}`
+      : e && e.message === "nothing" ? "No prices found on that photo. Lay the receipt flat, use good light, and fill the screen with it. Long receipts read best in 2–3 photos."
+      : "The reader couldn't start: " + esc(String(e && (e.message || e)).slice(0,160));
+    if (e && e.message === "timeout") { try { ocrWorker && ocrWorker.terminate(); } catch(_){} ocrWorker = null; ocrLoading = null; }
+    $("#rcptBody").innerHTML = `<b>Couldn't read it</b><p class="note">${why}</p><div style="text-align:right"><button class="btn" data-act="rcptclose">OK</button></div>`;
+  }
+}
+$("#rcptCam").onchange = e => $("#rcptFile").onchange(e);
+$("#rcptFile").onchange = async e => {
+  const files = [...e.target.files].slice(0, window.__rcptMax || 3); e.target.value = "";
+  if (files.length && ocrMode && !sampleCap) return ocrScan(files);
+  if (!files.length || !sampleCap) return;
+  $("#rcptBody").innerHTML = `<b>Reading your receipt…</b><p class="note">Claude is reading the items and prices. This usually takes 20–60 seconds.</p><div class="spin"></div><div style="text-align:right"><button class="btn ghost" data-act="rcptstop">Stop</button></div>`;
+  $("#rcptDlg").showModal();
+  rcptCtl = new AbortController();
+  const list = items.map(i => i.id + " | " + i.name).join("\n");
+  const prompt = `You are reading a photo of a grocery receipt (it may be several photos of one long receipt). The shopper lives in Milpitas, California and shops at: ${stores().join(", ")}.
+
+Her pantry items (id | name):
+${list}
+
+Reply with ONLY one JSON object, no other text:
+{"store": "<one of her stores if it matches, otherwise the store name printed on the receipt>", "date": "YYYY-MM-DD or null", "total": <number or null>,
+ "lines": [{"text": "<the line as printed>", "id": "<matching pantry id or null>", "newName": "<short clean product name, e.g. 'Methi leaves'>", "category": "<for new items: one of ${Object.keys(EMOJI).join(", ")}>", "price": <final amount paid for this line, number>, "qty": "<quantity or weight if printed, else null>"}]}
+
+Rules: one entry per product bought. Skip tax, bag fees, subtotal, total, payment and change lines. If a discount line follows a product, subtract it from that product's price. Match by meaning, not exact spelling, e.g. "SWAD TOOR DAL 4LB" -> toor-dal, "DEEP BESAN" -> besan, "CORIANDER BUNCH" -> coriander-leaves. Use null for id when unsure. Prices are in US dollars.`;
+  try {
+    const d = await sampleCap.json(prompt, { images: files, signal: rcptCtl.signal });
+    if (!d || !Array.isArray(d.lines) || !d.lines.length) throw { code: "nothing" };
+    rcpt = d; showReview();
+  } catch (err) {
+    if (err && err.code === "cancelled") { $("#rcptDlg").close(); return; }
+    const msg = { not_granted:"Claude wasn't allowed to read the receipt.", rate_limited:"Too many requests right now — try again in a little while.", image_rejected:"That photo couldn't be read. Try a clearer, closer photo.", nothing:"No items found on that photo. Try a clearer, flatter photo with good light.", invalid_json:"The receipt couldn't be read cleanly. Please try again." }[err && err.code] || "Something went wrong reading the receipt. Please try again.";
+    $("#rcptBody").innerHTML = `<b>Couldn't read it</b><p class="note">${esc(msg)}</p><div style="text-align:right"><button class="btn" data-act="rcptclose">OK</button></div>`;
+    if (err && (err.code === "not_granted" || err.code === "sampling_disabled")) document.querySelectorAll(".scanbtn").forEach(b => b.hidden = true);
+  }
+};
+function showReview(){
+  const st = stores();
+  const rs = st.find(x => norm(x) === norm(rcpt.store)) || (rcpt.store || "");
+  const sorted = [...items].sort((a,b)=>a.name.localeCompare(b.name));
+  const opts = (line) => `<option value="__new">➕ New item: ${esc(line.newName || line.text)}</option><option value="__skip">— Skip this line —</option>` +
+    sorted.map(i => `<option value="${esc(i.id)}" ${i.id===line.id?"selected":""}>${esc(i.name)}</option>`).join("");
+  const rows = rcpt.lines.map((l, k) => {
+    const ok = items.some(i => i.id === l.id);
+    if (!ok) l.id = null;
+    return `<div class="rrow"><div class="rt">${esc(l.text||"")}${l.qty?` · ${esc(l.qty)}`:""}</div>
+      <div class="rr"><select data-k="${k}" class="rsel">${opts(l).replace(ok ? "" : '<option value="__new">', ok ? "" : '<option value="__new" selected>')}</select>
+      <input data-k="${k}" class="rprice" type="number" step="0.01" min="0" inputmode="decimal" value="${typeof l.price==="number"?l.price.toFixed(2):""}"></div></div>`;
+  }).join("");
+  const sum = rcpt.lines.reduce((a,l)=>a+(+l.price||0),0);
+  $("#rcptBody").innerHTML = `<b>Check the receipt</b>
+    <p class="note">Fix any wrong match, then Save. ${rcpt.total?`Receipt total ${money(rcpt.total)} · `:""}items add up to ${money(sum)}.</p>
+    <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+      <select id="rStore">${[...new Set([...st, rs].filter(Boolean))].map(x=>`<option ${x===rs?"selected":""}>${esc(x)}</option>`).join("")}</select>
+      <input id="rDate" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(rcpt.date||"") ? rcpt.date : new Date().toISOString().slice(0,10)}">
+    </div>
+    <div class="rlist">${rows}</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0"><input type="checkbox" id="rBought" checked style="width:auto"> Also mark these as bought</label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="rcptclose">Cancel</button><button class="btn" data-act="rcptsave">Save prices</button></div>`;
+}
+async function saveReceipt(){
+  const store = $("#rStore").value, dv = $("#rDate").value;
+  let when_ = dv ? new Date(dv + "T12:00:00").getTime() : Date.now(); if (when_ > Date.now()) when_ = Date.now();
+  const bought = $("#rBought").checked;
+  $("#rcptDlg").close();
+  let n = 0, total = 0; const plines = [];
+  for (const sel of document.querySelectorAll("#rcptBody .rsel")){
+    const k = +sel.dataset.k, l = rcpt.lines[k], v = sel.value;
+    const price = parseFloat(document.querySelector(`#rcptBody .rprice[data-k="${k}"]`).value);
+    if (v === "__skip") continue;
+    let it = v === "__new" ? null : items.find(i => i.id === v);
+    if (!it){
+      const nm = (l.newName || l.text || "").trim(); if (!nm) continue;
+      it = items.find(i => norm(i.name) === norm(nm)) || { id:newId(), name:nm, store, category: (EMOJI[l.category] ? l.category : ""), status:"have", lastBought:null };
+    }
+    const prices = {...(it.prices||{})};
+    if (price > 0){ prices[store] = { p: price, d: when_ }; total += price; }
+    const upd = {...it, prices, store: it.store || store};
+    const ak = aliasKey(l.text || ""); if (ak && v !== "__new" && !(it.aliases||[]).includes(ak)) upd.aliases = [...(it.aliases||[]), ak].slice(-12);
+    if (bought){ upd.status = "have"; upd.lastBought = when_; upd.expiresAt = it.shelfDays ? when_ + it.shelfDays*DAY : null; }
+    await saveItem(upd); n++;
+    plines.push({ itemId: upd.id, name: upd.name, ...(price > 0 ? { price } : {}), ...(l.qty ? { qty: String(l.qty) } : {}) });
+  }
+  if (plines.length){
+    const tapId = "t-" + ymd(when_) + "-" + slugify(store), tap = purchases.find(x => x.id === tapId);
+    if (tap){ const got = new Set(plines.map(l => l.itemId)); await savePurchase({ ...tap, lines: tap.lines.filter(l => !got.has(l.itemId)) }); }
+    await savePurchase({ id: "r-" + newId(), store, date: startOfDay(when_) + 12*3600e3, source: "receipt", total: (rcpt.total > 0 ? rcpt.total : Math.round(total*100)/100), lines: plines });
+  }
+  toast(`🧾 Saved ${n} item${n===1?"":"s"} from ${store} · ${money(total)}`);
+  rcpt = null;
+}
+let editId = null, bulkGroup = null;
+function openEdit(id){
+  const it = items.find(x=>x.id===id); if (!it) return;
+  editId = id; bulkGroup = null;
+  $("#editTitle").textContent = "Edit item";
+  $("#eName").hidden = false; $("#eCat").hidden = false;
+  $("#eName").value = it.name; $("#eStore").value = it.store || ""; $("#eCat").value = it.category || "";
+  $("#eNote").value = it.note || ""; $("#eQty").value = it.qty || ""; $("#ePrice").value = (it.store && it.prices && it.prices[it.store]) ? it.prices[it.store].p : ""; $("#eRep").value = String(rep(it)); $("#eShelf").value = it.shelfDays || "";
+  ["#eNote","#eQty","#eMore","#ePrice"].forEach(x => $(x).hidden = false);
+  $("#eChips").innerHTML = chips("#eStore", it.store);
+  $("#edit").showModal();
+}
+function openBulk(g){
+  bulkGroup = g; editId = null;
+  const n = items.filter(i => (i.category||"Other") === g).length;
+  $("#editTitle").textContent = `Store for all ${n} items in ${g}`;
+  $("#eName").hidden = true; $("#eCat").hidden = true; $("#eName").value = "x"; ["#eNote","#eQty","#eMore","#ePrice"].forEach(x => $(x).hidden = true);
+  $("#eStore").value = ""; $("#eChips").innerHTML = chips("#eStore", "");
+  $("#edit").showModal();
+}
+$("#eCancel").onclick = () => $("#edit").close();
+$("#editForm").onsubmit = async e => {
+  e.preventDefault();
+  if (bulkGroup){
+    const store = $("#eStore").value.trim(); $("#edit").close(); if (!store) return;
+    const list = items.filter(i => (i.category||"Other") === bulkGroup);
+    for (const it of list) await saveItem({...it, store});
+    toast(`${list.length} items set to ${store}`); bulkGroup = null; return;
+  }
+  const it = items.find(x=>x.id===editId); if (!it) return $("#edit").close();
+  const name = $("#eName").value.trim(); if (!name) return;
+  $("#edit").close();
+  const pst = $("#eStore").value.trim(), pv = parseFloat($("#ePrice").value);
+  const prices = {...(it.prices||{})};
+  if (pst && pv > 0 && (!prices[pst] || Math.abs(prices[pst].p - pv) > 0.001)) prices[pst] = { p: pv, d: Date.now() };
+  await saveItem({...it, prices, name, store:$("#eStore").value.trim(), category:$("#eCat").value.trim(), note:$("#eNote").value.trim(), qty:$("#eQty").value.trim(), repeatDays:+$("#eRep").value, weekly:false,
+    shelfDays: +$("#eShelf").value || 0, expiresAt: (+$("#eShelf").value && it.lastBought) ? it.lastBought + (+$("#eShelf").value)*DAY : (it.expiresAt||null)});
+  toast("Saved");
+};
+$("#fStatus").onchange = e => { addStatus = e.target.value; e.target.className = "st st-" + addStatus; };
+$("#fName").addEventListener("input", () => {
+  const n = norm($("#fName").value);
+  const d = n && items.find(i => norm(i.name) === n);
+  $("#dupWarn").innerHTML = d ? `<div class="warn">${esc(d.name)} is already on your list (${esc(d.store)}, ${LABEL[d.status].toLowerCase()}).</div>` : "";
+});
+$("#addForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("#fName").value.trim(), store = $("#fStore").value.trim();
+  if (!name || !store) return;
+  const existing = items.find(i => norm(i.name) === norm(name));
+  if (existing){ toast(`${existing.name} is already in your pantry`); return; }
+  await saveItem({ id:newId(), name, store, category:$("#fCat").value.trim(), status:addStatus, lastBought:null, ...(myId ? {addedBy:myId} : {}) });
+  toast(`Added ${name}`);
+  $("#fName").value = ""; $("#dupWarn").innerHTML = ""; $("#fName").focus();
+};
+
+/* ---------- start ---------- */
+render();
+(async () => {
+  let db = null;
+  try { db = await window.claude?.use?.("db"); } catch(e) {}
+  if (!db){
+    items = loadLocal(); purchases = loadPLocal();
+    try {
+      const sv = +(localStorage.getItem("pantry-seed-v") || 0);
+      if (window.PANTRY_SEED && sv < (window.PANTRY_SEED_VERSION || 1)) {
+        let added = 0;
+        for (const x of window.PANTRY_SEED) if (!items.some(i => i.id === x.id || norm(i.name) === norm(x.name))) { items.push({...x}); added++; }
+        saveLocal(); localStorage.setItem("pantry-seed-v", String(window.PANTRY_SEED_VERSION || 1));
+        if (added && sv) setTimeout(() => toast("✨ " + added + " new items added to your pantry"), 800);
+      }
+    } catch(e) {}
+    render();
+    $("#status").textContent = "Saved on this phone · works offline";
+    return;
+  }
+  col = db.collection("pantry");
+  pcol = db.collection("purchases");
+  pcol.onSnapshot(snap => { purchases = snap.docs.map(d => ({ id:d.id, ...d.data() })).filter(p => Array.isArray(p.lines)); render(); }, () => {});
+  try { userCap = await window.claude.use("user"); if (userCap) myId = await userCap.id(); } catch(e) {}
+  const resolveNames = async () => {
+    if (!userCap) return;
+    const ids = [...new Set(items.map(i=>i.addedBy).filter(x => x && x !== myId && !(x in names)))];
+    if (!ids.length) return;
+    try { const ps = await userCap.profiles(ids); ids.forEach(id => names[id] = (ps[id] && ps[id].name) || ""); render(); } catch(e) {}
+  };
+  const timer = setTimeout(() => { $("#status").textContent = "Still connecting… your list may be out of date."; }, 10000);
+  col.onSnapshot(snap => {
+    items = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    render(); resolveNames();
+    if (!snap.metadata.fromCache){ clearTimeout(timer); $("#status").textContent = "Saved to your account · syncs on phone and computer"; }
+  }, err => {
+    clearTimeout(timer);
+    $("#status").textContent = "Couldn't reach your saved list right now.";
+  });
+})();
+</script>
+</body>
+</html>
