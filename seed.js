@@ -73,3 +73,10 @@ window.SEED_INGREDIENTS.push(
  {"id":"X_BROCCOLI","name":"Broccoli","g":"Vegetables","kcal":34,"p":2.8,"c":6.6,"f":0.4,"src":"USDA raw broccoli"});
 // Ingredient lists for dishes first added as totals, so "Cook again" can fill them in.
 window.MY_RECIPE_ITEMS = [];
+
+/* One set of pantry category names, shared by Katori and Pantry (v3.11). */
+window.PCAT_FIX=function(x){if(!x)return x;let c=x.category;
+ if(c==='MDH Masalas')c='Ground Spices';
+ if(c==='Oil, Ghee & Basics')c=/oil|ghee/i.test(x.name||'')?'Oil & Ghee':'Basics';
+ if(x.id==='frozen-green-peas'&&c==='Vegetables & Fresh')c='Ready-made & Frozen';
+ return c===x.category?x:{...x,category:c}};

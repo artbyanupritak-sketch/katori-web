@@ -319,7 +319,7 @@ let pantryStore = "";
 
 /* ---------- storage ---------- */
 const LKEY = "pantry-items-v1";
-function loadLocal(){ try{ return JSON.parse(localStorage.getItem(LKEY)||"[]").map(x=>x.category==="MDH Masalas"?{...x,category:"Ground Spices"}:x); }catch(e){ return []; } }
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(LKEY)||"[]").map(window.PCAT_FIX||(x=>x)); }catch(e){ return []; } }
 function saveLocal(){ try{ localStorage.setItem(LKEY, JSON.stringify(items)); }catch(e){} }
 
 async function saveItem(it){
@@ -419,7 +419,7 @@ function checkList(shown){const C=useCounts();const has=i=>i.status==="have"||i.
   const row=i=>{const on=has(i),out=i.status==="need";return `<label class="ck ${on?"on":""} ${out?"out":""}"><input type="checkbox" data-ck="${i.id}" ${on?"checked":""}><span class="nm"><b>${esc(i.name)}</b><small>${esc([out?"on your To buy list":i.status==="low"?"running low":i.status==="unknown"?"not checked yet":"", i.category].filter(Boolean).join(" · "))}</small></span>${C[i.id]?`<span class="use">used ${C[i.id]}×</span>`:""}</label>`};
   return `<div class="note" style="margin:0 2px 8px">Tick what you have at home. Untick something when it runs out and it goes on your To buy list. Items you cook with most are at the top.</div>`+(used.length?`<div class="cksec">Used in your cooking</div>`+used.map(row).join(""):"")+(rest.length?`<div class="cksec">Everything else (A–Z)</div>`+rest.map(row).join(""):"")}
 let catFilter = "";
-const EMOJI = {"Dairy":"🥛","Dals & Lentils":"🫘","Flours":"🌾","Fruits":"🍌","Ground Spices":"🌶️","MDH Masalas":"🧂","Namkeen & Snacks":"🥨","Nuts & Dry Fruits":"🥜","Oil, Ghee & Basics":"🫙","Ready-made & Frozen":"❄️","Rice & Grains":"🍚","Seeds":"🌻","Vegetables & Fresh":"🥬","Whole Spices":"✨","Home & Pooja":"🪔"};
+const EMOJI = {"Dairy":"🥛","Dals & Lentils":"🫘","Flours":"🌾","Fruits":"🍌","Ground Spices":"🌶️","MDH Masalas":"🧂","Namkeen & Snacks":"🥨","Nuts & Dry Fruits":"🥜","Oil & Ghee":"🫙","Basics":"🧂","Ready-made & Frozen":"❄️","Rice & Grains":"🍚","Seeds":"🌻","Vegetables & Fresh":"🥬","Whole Spices":"✨","Home & Pooja":"🪔"};
 const SHORT = {"Dals & Lentils":"Dals","Ground Spices":"Spices","Whole Spices":"Whole spice","MDH Masalas":"MDH","Namkeen & Snacks":"Namkeen","Nuts & Dry Fruits":"Dry fruits","Oil, Ghee & Basics":"Oil & ghee","Ready-made & Frozen":"Frozen","Rice & Grains":"Rice","Vegetables & Fresh":"Veggies","Home & Pooja":"Home"};
 const SCOL = {};
 const inCat = i => !catFilter || (i.category||"Other") === catFilter;
@@ -495,7 +495,7 @@ function render(){
   if (catFilter && !cats.includes(catFilter)) catFilter = "";
   const countFor = c => (tab==="shop" ? allBuy : items).filter(i => !c || (i.category||"Other")===c).length;
   $("#cats").hidden = tab==="add" || tab==="hist" || !items.length;
-  $("#cats").innerHTML = ["", ...cats].map(c => `<button class="cat ${c===catFilter?"on":""}" data-act="cat" data-c="${esc(c)}" title="${esc(c||"All")}"><span class="e">${c?(EMOJI[c]||"🛒"):"🛒"}</span><span class="l">${c?esc(SHORT[c]||c):"All"}</span><span class="c">${countFor(c)}</span></button>`).join("");
+  $("#cats").innerHTML = ["", ...cats].map(c => `<button class="cat ${c===catFilter?"on":""}" data-act="cat" data-c="${esc(c)}" title="${esc(c||"All")}"><span class="e">${c?(EMOJI[c]||"🛒"):"🛒"}</span><span class="l">${c?esc(c):"All"}</span><span class="c">${countFor(c)}</span></button>`).join("");
   const buyInCat = allBuy.filter(inCat);
   const shopStores = [...new Set(buyInCat.map(i=>i.store||"Store not set yet"))].sort((a,b)=>a.localeCompare(b));
   if (shopStore && !shopStores.includes(shopStore)) shopStore = "";
