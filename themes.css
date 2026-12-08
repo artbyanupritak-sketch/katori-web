@@ -1,0 +1,48 @@
+/* Katori themes. Default (no data-th) = Warli, defined in each page. Change or add a theme here only. */
+html[data-th="neutral"]{--bg:#F5F5F2;--card:#FFFFFF;--ink:#1F2328;--muted:#5F6368;--line:#E3E3DF;--line2:#CBCBC6;
+--g:#3B5B7A;--g2:#243B52;--gbg:#E7EDF3;--saf:#C08A2E;--safbg:#FBF3E3;--saf2:#6B4A0E;--red:#9A3B2E;--leaf:#5E8C4A;--tur:#D8A23A;
+--track:#E7E7E3;--cline:#E0E0DB;--navink:#6B7075;--navon:#3B5B7A;--onbg:#EEF3F8;--sumsub:#DDE6EF;--h1:#1F2328;--navbg:#FFFFFF;--sum:#3B5B7A;
+--navy:#243B52;--royal:#3B5B7A;--sky:#C08A2E;--teal:#5E8C4A;--ice:#E7EDF3;--accent:#3B5B7A}
+html[data-th="neutral"],html[data-th="neutral"] body{background:var(--bg)!important}
+html[data-th="neutral"] body::before{height:env(safe-area-inset-top);background:none}
+html[data-th="neutral"] .wrap{padding-top:calc(14px + env(safe-area-inset-top))}
+html[data-th="neutral"] h1,html[data-th="neutral"] .yt,html[data-th="neutral"] .pc .vv b,html[data-th="neutral"] .trd .vv b,html[data-th="neutral"] .hero h1,html[data-th="neutral"] .stat b{font-family:Inter,system-ui,sans-serif!important;font-weight:700}
+html[data-th="neutral"] .k,html[data-th="neutral"] h2,html[data-th="neutral"] .btn,html[data-th="neutral"] .tab,html[data-th="neutral"] .hkat,html[data-th="neutral"].pp .store h3,html[data-th="neutral"].pp .cksec{font-family:Inter,system-ui,sans-serif!important}
+html[data-th="neutral"] .btn{font-size:16px;font-weight:600;border-radius:12px}
+html[data-th="neutral"] h2{background:none;padding-bottom:0;font-size:13px;color:var(--muted)}
+html[data-th="neutral"] #app>.row:first-child h1::before,html[data-th="neutral"] .hero h1::before{display:none}
+html[data-th="neutral"] .card{border:1px solid var(--line);border-radius:14px}
+html[data-th="neutral"] .chip{border:1px solid var(--line2)}
+html[data-th="neutral"] nav{border-top:1px solid var(--line)} html[data-th="neutral"] nav::before{display:none}
+html[data-th="neutral"] nav button.on{color:var(--g)} html[data-th="neutral"] nav .plus span+span{color:var(--navink)!important} html[data-th="neutral"] nav .plus.on span+span{color:var(--g)!important}
+html[data-th="neutral"] .hero{background:var(--g)!important}
+html[data-th="neutral"] .tab.on,html[data-th="neutral"] .cat.on,html[data-th="neutral"] .scanrow{background:var(--g)!important;border-color:var(--g)!important}
+html[data-th="neutral"].pp .cat{border-color:var(--line2);background:#fff} html[data-th="neutral"].pp .check,html[data-th="neutral"].pp .ck,html[data-th="neutral"].pp .item,html[data-th="neutral"].pp .trip{border:1px solid var(--line)}
+html[data-th="neutral"].pp .store h3,html[data-th="neutral"].pp .cksec{color:var(--g)} html[data-th="neutral"].pp .storebar,html[data-th="neutral"] .toast{background:var(--g2)} html[data-th="neutral"].pp .pv button.on{color:var(--g2)} html[data-th="neutral"].pp .ck .use{color:var(--g2)}
+
+html[data-th="madhubani"]{--bg:#F7EDD8;--card:#FFFAF0;--ink:#24201C;--muted:#5A5048;--line:#E0D2B8;--line2:#BFAE8E;
+--g:#B73A22;--g2:#7E2412;--gbg:#F7E1D6;--saf:#E1A225;--safbg:#FBEDCC;--saf2:#6A4A08;--red:#8E1F14;--leaf:#3E7A3A;--tur:#E1A225;
+--track:#EADCC0;--cline:#24201C;--navink:#6A5E52;--navon:#B73A22;--onbg:#FFF3DC;--sumsub:#F7D8CC;--h1:#26386A;--navbg:#FFFAF0;--sum:#26386A;
+--navy:#26386A;--royal:#B73A22;--sky:#E1A225;--teal:#3E7A3A;--ice:#F7E1D6;--accent:#B73A22}
+html[data-th="madhubani"],html[data-th="madhubani"] body{background:#F7EDD8 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.35%20%200%200%200%200%20.25%20%200%200%200%200%20.15%20%200%200%200%200.08%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27220%27%20height%3D%27220%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E")!important}
+html[data-th="madhubani"] body::before{height:calc(18px + env(safe-area-inset-top));background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2718%27%3E%3Crect%20width%3D%2720%27%20height%3D%2718%27%20fill%3D%27%23F7EDD8%27/%3E%3Cpath%20d%3D%27M0%201.2H20M0%203.6H20M0%2014.4H20M0%2016.8H20%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%271.1%27/%3E%3Cpath%20d%3D%27M0%2014.4%20L5%204.6%20L10%2014.4Z%27%20fill%3D%27%23E1A225%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%27.9%27/%3E%3Cpath%20d%3D%27M10%2014.4%20L15%204.6%20L20%2014.4Z%27%20fill%3D%27%23B73A22%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%27.9%27/%3E%3C/svg%3E") repeat-x left bottom;background-size:20px 18px}
+html[data-th="madhubani"] #app>.row:first-child h1::before,html[data-th="madhubani"] .hero h1::before{background-image:url(katori-icon-madhubani.png)}
+html[data-th="madhubani"] h2{background:none;padding-bottom:0;font-size:16px;color:#B73A22;display:flex;align-items:center;gap:8px}
+html[data-th="madhubani"] h2::after{content:'';flex:1;height:8px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%276%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M1%208%20L5%200%27%20stroke%3D%27%23B73A22%27%20stroke-width%3D%271.1%27/%3E%3C/svg%3E") repeat-x;background-size:6px 8px;opacity:.8}
+html[data-th="madhubani"] .card{border:1.5px solid #24201C;border-radius:10px}
+html[data-th="madhubani"] .card:not(.pc):not(.cr):not(.trd){outline:1px solid #24201C;outline-offset:-5px}
+html[data-th="madhubani"] .btn{border-radius:10px;border:1.5px solid #24201C;box-shadow:inset 0 0 0 2px #B73A22,inset 0 0 0 3px #FFD9A0;font-family:'Yatra One',serif;font-weight:400}
+html[data-th="madhubani"] .btn.ghost{background:#FFFAF0;color:#B73A22;box-shadow:none}
+html[data-th="madhubani"] .step{border:1.5px solid #24201C;color:#24201C}
+html[data-th="madhubani"] .chip{border:1.5px solid #24201C;border-radius:8px}
+html[data-th="madhubani"] .chip.sel,html[data-th="madhubani"] .bc .chip.sel,html[data-th="madhubani"] .tvs .chip.sel{background:#E1A225;color:#24201C;border-color:#24201C}
+html[data-th="madhubani"] .pickb{border:1.5px dashed #24201C;border-radius:10px}
+html[data-th="madhubani"] nav{border-top:1.5px solid #24201C}
+html[data-th="madhubani"] nav::before{top:-19px;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2718%27%3E%3Crect%20width%3D%2720%27%20height%3D%2718%27%20fill%3D%27%23F7EDD8%27/%3E%3Cpath%20d%3D%27M0%201.2H20M0%203.6H20M0%2014.4H20M0%2016.8H20%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%271.1%27/%3E%3Cpath%20d%3D%27M0%2014.4%20L5%204.6%20L10%2014.4Z%27%20fill%3D%27%23E1A225%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%27.9%27/%3E%3Cpath%20d%3D%27M10%2014.4%20L15%204.6%20L20%2014.4Z%27%20fill%3D%27%23B73A22%27%20stroke%3D%27%2324201C%27%20stroke-width%3D%27.9%27/%3E%3C/svg%3E") repeat-x;background-size:20px 18px}
+html[data-th="madhubani"] nav button.on{color:#B73A22} html[data-th="madhubani"] nav button.on::after{background:#B73A22}
+html[data-th="madhubani"] nav .plus span:first-child{background:#E1A225;color:#24201C;box-shadow:0 0 0 1.5px #24201C} html[data-th="madhubani"] nav .plus.on span:first-child{background:#B73A22;color:#fff}
+html[data-th="madhubani"] nav .plus span+span{color:var(--navink)!important} html[data-th="madhubani"] nav .plus.on span+span{color:#B73A22!important}
+html[data-th="madhubani"] .hero{background:#26386A!important}
+html[data-th="madhubani"] .tab.on,html[data-th="madhubani"] .cat.on,html[data-th="madhubani"] .scanrow{background:#B73A22!important;border-color:#24201C!important}
+html[data-th="madhubani"].pp .cat{border:1.5px solid #24201C;background:#FFFAF0;border-radius:8px} html[data-th="madhubani"].pp .check,html[data-th="madhubani"].pp .ck,html[data-th="madhubani"].pp .item,html[data-th="madhubani"].pp .trip{border:1.5px solid #24201C}
+html[data-th="madhubani"].pp .store h3,html[data-th="madhubani"].pp .cksec{color:#B73A22} html[data-th="madhubani"].pp .storebar,html[data-th="madhubani"] .toast{background:#26386A} html[data-th="madhubani"].pp .ck .use{color:#7E2412}

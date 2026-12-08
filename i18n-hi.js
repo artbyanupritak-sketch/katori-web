@@ -1,0 +1,27 @@
+// Hindi labels for Katori (Setup › Language). Main buttons and headings; longer help notes stay in English.
+window.HI_EXACT={'Meal calendar':'भोजन कैलेंडर','This week':'इस हफ़्ते','Next week':'अगले हफ़्ते','What to buy for this week':'इस हफ़्ते क्या ख़रीदना है','What to buy for next week':'अगले हफ़्ते क्या ख़रीदना है','Copy this menu to the week after':'यह मेन्यू अगले हफ़्ते में कॉपी करें','Clear this week':'यह हफ़्ता साफ़ करें',
+'Today':'आज','Day':'दिन','Week':'हफ़्ता','Month':'महीना','Calories':'कैलोरी','Protein':'प्रोटीन','Carbs':'कार्ब्स','Fat':'फ़ैट','Steps':'कदम','Weight':'वज़न',
+'Plate':'थाली','＋ Log a meal':'＋ खाना जोड़ें','Cook':'रसोई','Pantry':'पैंट्री','Setup':'सेटअप','Breakfast':'नाश्ता','Lunch':'दोपहर','Snack':'स्नैक','Dinner':'रात','Edit':'बदलें',
+'on pace':'सही रफ़्तार','behind':'पीछे','over':'ज़्यादा','fine':'ठीक','short':'कम','on target':'लक्ष्य पर','not logged':'नहीं लिखा','not entered':'नहीं डाला',
+'＋ Add':'＋ जोड़ें','⚖ Add weight':'⚖ वज़न जोड़ें','Add weight':'वज़न जोड़ें','💡 Weekly tips':'💡 हफ़्ते के सुझाव','Your plate':'आपकी थाली','Add a dish':'डिश जोड़ें','Add a snack or dish':'स्नैक या डिश जोड़ें','🔍 search':'🔍 खोजें',
+'Add to the plate':'थाली में जोड़ें','+ Papad':'+ पापड़','+ Ghee 1 tsp':'+ घी 1 छोटा चम्मच','+ Curd katori':'+ दही कटोरी','+ Something else':'+ कुछ और','🍽 Eating out':'🍽 बाहर खाना','📷 Scan':'📷 स्कैन',
+'+ 5 soaked almonds':'+ 5 भीगे बादाम','This meal':'यह खाना','This tiffin':'यह टिफ़िन','Log breakfast':'नाश्ता लिखें','Log lunch':'दोपहर का खाना लिखें','Log snack':'स्नैक लिखें','Log dinner':'रात का खाना लिखें',
+'Roti':'रोटी','Katori':'कटोरी','or type exact grams':'या ग्राम लिखें','Use katoris instead':'कटोरी से गिनें','Kitchen':'रसोई','Cook a new batch':'नया बैच पकाएँ','📖 Recipes':'📖 रेसिपी',
+'Cook once, then everyone takes katoris from the batch.':'एक बार पकाइए, फिर सब बैच से कटोरी लें।','Finished':'खत्म','Weigh again':'फिर तौलें','Share with family':'परिवार से शेयर','🎨 Share recipe':'🎨 रेसिपी शेयर',
+'Compare recipe versions':'रेसिपी के वर्ज़न मिलाएँ','↻ Cook again':'↻ फिर पकाएँ','💪 Plan this week\'s cooking':'💪 इस हफ़्ते का खाना प्लान करें','This week:':'इस हफ़्ते:','clear':'हटाएँ',
+'Look':'रूप','Measures':'माप','Quick-add on Plate':'थाली में झटपट जोड़ें','People on this phone':'इस फ़ोन पर लोग','Rotis':'रोटी','Curd':'दही','Daily checklist':'रोज़ की सूची','Evening reminder':'शाम का रिमाइंडर',
+'Ingredients':'सामग्री','Family sharing':'परिवार में शेयर','Backup':'बैकअप','Language':'भाषा','Save backup':'बैकअप सेव करें','Restore':'बैकअप वापस लाएँ','I have a kitchen scale':'मेरे पास रसोई का तराज़ू है',
+'Your katori':'आपकी कटोरी','Yes':'हाँ','No':'नहीं','On':'चालू','Off':'बंद','Time':'समय','Cancel':'रद्द करें','Save':'सेव करें','Close':'बंद करें','‹ Back':'‹ वापस','Back':'वापस','Next':'आगे','Done':'हो गया',
+'(using now)':'(अभी)','+ Add a person':'+ व्यक्ति जोड़ें','See the list':'सूची देखें','Add a shared batch':'शेयर किया बैच जोड़ें','Import history from MyFitnessPal':'MyFitnessPal से पुराना डेटा लाएँ',
+'Change, or pick by region':'बदलें, या इलाके से चुनें','About the numbers':'ये नंबर कहाँ से','🍱 Packing a tiffin?':'🍱 टिफ़िन पैक कर रहे हैं?','🍱 Packing a tiffin':'🍱 टिफ़िन पैक हो रहा है','Tomorrow':'कल',
+'The week\'s walk':'हफ़्ते की सैर','This week':'यह हफ़्ता','Tap a day to see its plate':'किसी दिन को छूकर उसकी थाली देखें','📄 Weekly report (PDF) for a doctor':'📄 डॉक्टर के लिए हफ़्ते की रिपोर्ट (PDF)',
+'What went in?':'क्या डाला?','Dish name':'डिश का नाम','Or search':'या खोजें','Whole batch':'पूरा बैच','Recipe book':'रेसिपी बुक','Collections':'संग्रह','All':'सब','Yours':'आपकी','High protein':'ज़्यादा प्रोटीन',
+'Vrat':'व्रत','Jain':'जैन','Vegan':'वीगन','Non-veg':'नॉन-वेज','Dals':'दालें','Sabzis':'सब्ज़ियाँ','Eating out?':'बाहर खा रहे हैं?','Half':'आधा','Full':'पूरा','Logged':'लिख लिया','Copied to today':'आज में कॉपी हो गया',
+'↻ Copy to today':'↻ आज में कॉपी करें','Copy':'कॉपी करें','yours':'आपकी','starter':'शुरुआती','Look changed':'रूप बदल गया','Weekly tips':'हफ़्ते के सुझाव','Snacks':'स्नैक्स','Recent for lunch':'दोपहर में हाल में','Still in your kitchen':'अभी रसोई में','Other recipes':'और रेसिपी','Breads':'रोटी-पराठे','Sides & chutneys':'साथ में, चटनी','Soups':'सूप','Sweets':'मिठाई','classic':'पारंपरिक','starter':'शुरुआती','Rice & one-pot':'चावल, एक बर्तन','Egg, chicken & fish':'अंडा, चिकन, मछली'};
+window.HI_RE=[
+[/^of ([\d,.]+)( g)?$/,'$1$2 में से'],[/^\/ ([\d,.]+)( g)?$/,'/ $1$2'],[/(\d[\d,.]*) g left/g,'$1 g बचा'],[/(\d[\d,.]*) left/g,'$1 बचा'],[/\bkatoris?\b/g,'कटोरी'],[/cooked today/g,'आज पका'],[/(\d+) days old/g,'$1 दिन पुराना'],
+[/\byesterday\b/g,'कल का'],[/eat by tomorrow/g,'कल तक खा लें'],[/use today/g,'आज खा लें'],[/(\d+) days? logged in a row/g,'लगातार $1 दिन लिखा'],[/% of the day/g,'% दिन का'],[/(\d+) g short of 20/g,'20 से $1 g कम'],
+[/^protein ✓$/,'प्रोटीन ✓'],[/\bper 100 g\b/g,'प्रति 100 g'],[/In the kitchen now/g,'अभी रसोई में'],[/(\d+) of (\d+) days logged/g,'$2 में से $1 दिन लिखे'],
+[/^Add to (breakfast|lunch|snack|dinner)$/i,'थाली में जोड़ें'],[/average per day/g,'रोज़ का औसत'],[/(\d+) days? logged/g,'$1 दिन लिखे'],[/Last 7 days: ([\d.]+) g protein a day of ([\d.]+) g/g,'पिछले 7 दिन: रोज़ $1 g प्रोटीन, लक्ष्य $2 g'],
+[/Pack tiffin · logs tomorrow/g,'टिफ़िन पैक · कल में लिखें'],[/Pack tiffin · logs today/g,'टिफ़िन पैक · आज में लिखें'],[/Log at least 3 days/g,'कम से कम 3 दिन लिखें']];
+window.HI_PH={'Search your dishes…':'अपनी डिश खोजें…','Search: palak, jeera, moong…':'खोजें: पालक, जीरा, मूंग…','Search: dal, paneer, poha…':'खोजें: दाल, पनीर, पोहा…','e.g. Toor dal':'जैसे तूर दाल'};
