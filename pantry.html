@@ -25,7 +25,8 @@
 <script src="pantry-seed.js"></script>
 <script src="seed.js"></script>
 <script src="fz.js"></script>
-<script>document.documentElement.classList.add("pp");try{var th=localStorage.getItem("katori.theme");if(th&&th!=="warli")document.documentElement.dataset.th=th}catch(e){}</script>
+<script src="sugg.js"></script>
+<script>document.documentElement.classList.add("pp");</script><script>window.KFEST=[["sankranti","2027-01-12","2027-01-16","Sankranti"],["holi","2027-03-19","2027-03-23","Holi"],["navratri","2027-04-07","2027-04-15","Navratri"],["navratri","2027-09-30","2027-10-09","Navratri"],["diwali","2027-10-25","2027-11-01","Diwali"]];try{var th=localStorage.getItem("katori.theme")||"warli",h=new Date().getHours();if(localStorage.getItem("katori.autoNight")==="1"&&(h>=19||h<6))th="night";if(th!=="warli")document.documentElement.dataset.th=th;if(localStorage.getItem("katori.fest")!=="0"){var d=new Date(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);for(var i=0;i<KFEST.length;i++)if(k>=KFEST[i][1]&&k<=KFEST[i][2])document.documentElement.dataset.fest=KFEST[i][0]}}catch(e){}</script>
 <style>
 @supports(-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
 
@@ -252,7 +253,7 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
     <div id="storeBar" class="storebar" hidden><div><b id="sbName"></b><span id="sbLeft"></span></div><button class="btn" data-act="leavestore">Done</button></div>
     <div class="scanbtn scanrow" hidden><span>🧾 Scan a receipt</span><button class="btn" type="button" data-act="scancam">📷 Take photo</button><button class="btn" type="button" data-act="scan">🖼 Gallery</button></div>
     <form id="quickAdd" class="qa" autocomplete="off">
-      <input id="qaName" list="nameList" placeholder="＋ Add to list">
+      <input id="qaName" data-sugg="nameList" autocomplete="off" placeholder="＋ Add to list">
       <select id="qaStore"></select>
       <button class="btn" type="submit">Add</button>
     </form>
@@ -265,8 +266,8 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
     <form class="form" id="addForm">
       <input id="fName" placeholder="Item name (e.g. Basmati rice)" required>
       <div class="two">
-        <input id="fStore" list="storeList" placeholder="Where you buy it" required>
-        <input id="fCat" list="catList" placeholder="Category (optional)">
+        <input id="fStore" data-sugg="storeList" autocomplete="off" placeholder="Where you buy it" required>
+        <input id="fCat" data-sugg="catList" autocomplete="off" placeholder="Category (optional)">
       </div>
       <datalist id="storeList"></datalist>
       <datalist id="catList"></datalist>
@@ -302,8 +303,8 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
     <b id="editTitle">Edit item</b>
     <input id="eName" placeholder="Item name" required>
     <div id="eChips"></div>
-    <input id="eStore" list="storeList" placeholder="Or type another store">
-    <input id="eCat" list="catList" placeholder="Category">
+    <input id="eStore" data-sugg="storeList" autocomplete="off" placeholder="Or type another store">
+    <input id="eCat" data-sugg="catList" autocomplete="off" placeholder="Category">
     <input id="eQty" placeholder="How much to buy (e.g. 2 packets, 10 lb bag)">
     <input id="ePrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Price at this store ($)">
     <input id="eNote" placeholder="Note (brand, who it's for)">
@@ -733,7 +734,7 @@ try {
     if (shopStore) { shopStore = ""; render(); window.scrollTo({top:0}); return; }
     if (catFilter) { catFilter = ""; render(); return; }
     if (tab !== "shop") { switchTab("shop"); window.scrollTo({top:0}); return; }
-    AppP.exitApp();
+    location.replace("index.html"); // back from Pantry goes to Today, never closes the app
   });
 } catch(e) {}
 /* ---------- receipt scanning ---------- */
@@ -1042,5 +1043,28 @@ render();
   });
 })();
 </script>
+<style id="knavcss">/* v6.9: same bottom bar as the rest of Katori */
+#knav{position:fixed;left:0;right:0;bottom:0;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:50;background:var(--navbg,#5C2414)}
+#knav::before{content:'';position:absolute;left:0;right:0;top:-6px;height:6px;background:repeating-linear-gradient(90deg,var(--navbg,#5C2414) 0 8px,transparent 8px 12px)}
+#knav button{flex:1;height:64px;border:0;background:none;font-size:12px;font-weight:600;color:var(--navink,#E7C9B6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;z-index:0;isolation:isolate;font-family:inherit}
+#knav button.on{color:#fff}
+#knav button.on::before{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:58px;height:30px;border-radius:15px;background:rgba(255,255,255,.16);z-index:-1}
+#knav svg{width:26px;height:26px}
+#knav .plus span:first-child{width:26px;height:26px;border-radius:50%;border:1.8px solid currentColor;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#knav .plus span:first-child svg{width:15px;height:15px}
+#knav .plus span+span{color:inherit!important}
+#knav .plus span:first-child{background:transparent!important;box-shadow:none!important;color:inherit!important}
+html[data-th="neutral"] #knav{border-top:1px solid var(--line)} html[data-th="neutral"] #knav::before{display:none}
+html[data-th] #knav button.on{color:var(--navon)} html[data-th] #knav button.on::before{background:var(--onbg)}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+</style>
+<nav id="knav">
+  <button type="button" onclick="location.replace('index.html#go=today')" data-go="today"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='14' cy='14' r='5.5'/><path d='M14 3v3M14 22v3M3 14h3M22 14h3M6.2 6.2l2 2M19.8 19.8l2-2M6.2 21.8l2-2M19.8 8.2l2-2'/></svg>Today</button>
+  <button type="button" onclick="location.replace('index.html#go=plate')" data-go="plate" class="plus"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span style="width:auto;height:auto;background:none;color:var(--muted)">Plate</span></button>
+  <button type="button" onclick="location.replace('index.html#go=cook')" data-go="cook"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M5 11h18l-2 9a4 4 0 0 1-4 3h-6a4 4 0 0 1-4-3z'/><path d='M10 7c-1-1.5 1-2 0-4M15 7c-1-1.5 1-2 0-4M8 26l3-3 3 3 3-3 3 3'/></svg>Cook</button>
+  <button type="button" class="on" data-pantry="1"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M9 4h10v3l2 3v14H7V10l2-3z'/><path d='M7 15l3.5-3 3.5 3 3.5-3 3.5 3'/></svg>Pantry</button>
+  <button type="button" onclick="location.replace('index.html#go=setup')" data-go="setup"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='14' cy='5' r='2.6'/><path d='M9 9h10l-5 6zM14 15l-4.5 6h9z M9 9.5L5 14M19 9.5l4 4.5M11.5 21l-1 5M16.5 21l1 5'/></svg>Setup</button>
+</nav>
 </body>
 </html>

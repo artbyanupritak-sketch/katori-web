@@ -322,3 +322,60 @@ const OV='Grill on a tawa, grill pan, oven (220 °C) or air fryer, turning once,
  N('gr16','Chicken shashlik','North','Delhi',[['N003',400],['D033',100],['G017',100],['D075',100],['T012',10],['X_ZERO',3]],560,'skewer',6,['Marinate chicken in spiced curd 1 hour.','Thread with vegetables.',OV,'Cook through (74 °C inside).'])
 ].forEach(x=>{if(!R.some(y=>y.name.toLowerCase()===x.name.toLowerCase()))R.push(x)});
 })();
+
+/* ---- Laddus and batch sweets (v6.4, her ask 2026-12-08): made in big batches, counted at the end; weigh the batch (or one laddu) and divide ---- */
+(function(){
+const I=window.SEED_INGREDIENTS;const has=new Set(I.map(i=>i.id));
+[{id:'X_OLIVE',name:'Olive oil',g:'Oils & ghee',kcal:884,p:0,c:0,f:100,src:'USDA olive oil'},
+{id:'X_HONEY',name:'Honey',g:'Nuts & sweet',kcal:304,p:0.3,c:82.4,f:0,src:'USDA honey'},
+{id:'X_CHIA',name:'Chia seeds',g:'Nuts & sweet',kcal:486,p:16.5,c:42.1,f:30.7,src:'USDA chia seeds, dried'},
+ {id:'X_PUMPKINSEED',name:'Pumpkin seeds (pepitas)',g:'Nuts & sweet',kcal:559,p:30.2,c:10.7,f:49.1,src:'USDA pumpkin seed kernels, dried'},
+ {id:'X_MAGAZ',name:'Melon seeds (magaz)',g:'Nuts & sweet',kcal:557,p:28.3,c:15.3,f:47.4,src:'USDA watermelon seed kernels, dried (stand-in)'},
+ {id:'X_FIGDRY',name:'Figs, dried (anjeer)',g:'Fruits',kcal:249,p:3.3,c:63.9,f:0.9,src:'USDA figs, dried'},
+ {id:'X_MILKPOWDER',name:'Milk powder',g:'Dairy',kcal:496,p:26.3,c:38.4,f:26.7,src:'USDA dry whole milk'},
+ {id:'X_WHEY',name:'Whey protein powder (check your label)',g:'Nuts & sweet',kcal:400,p:78,c:8,f:6,src:'Typical whey label; use your own tub\'s values'},
+ {id:'X_GOND',name:'Gond (edible gum)',g:'Nuts & sweet',kcal:330,p:1.5,c:85,f:0.2,src:'Katori estimate (no IFCT/USDA entry)'}
+].forEach(x=>{if(!has.has(x.id)){I.push(x);has.add(x.id)}});
+const R=window.STARTER_RECIPES,C=window.BOOK_CATS,LD='Laddus and batch sweets';
+if(!C.some(c=>c[0]===LD)){const k=C.findIndex(c=>c[0]==='Grilled and tandoori')+1;C.splice(k,0,[LD,'🟠']);window.BOOK_SECS=C.map(c=>c[0])}
+R.forEach(r=>{if(['besan_ladoo','coconut_ladoo','sc363','sc383'].includes(r.id)){r.sec=LD;if(r.unit==='ladoo'||r.id==='sc383')r.unit='laddu'}});
+const END='When they are set, count the laddus. Katori divides the batch by your count, or weigh one laddu.';
+const N=(id,name,reg,regTxt,items,cookedG,unit,count,steps,hv)=>Object.assign({id,name,sec:LD,reg,regTxt:hv?'':regTxt,est:1,coll:[],items,steps,cookedG,unit,count},hv?{hv:1}:{cls:1});
+R.push(
+ N('ld01','Dry fruit laddu (dates and nuts)','North','North India',[['E018',250],['H001',60],['H005',60],['H018',30],['H021',40],['E058',30],['T013',10],['G020',2]],475,'laddu',20,['Seed and chop the dates; chop the nuts.','Warm the ghee, toast the nuts lightly, then add the dates and stir till soft and sticky.','Cool a little and roll into balls.',END]),
+ N('ld02','Til laddu','West','Maharashtra, Gujarat',[['H011',250],['H012',50],['I001',200],['T013',10]],495,'laddu',22,['Dry-roast the sesame till it pops; roast and crush the peanuts.','Melt the jaggery with the ghee to a soft-ball stage.','Stir in the seeds and roll quickly with wet hands while warm.',END]),
+ N('ld03','Peanut laddu (shengdana)','West','Maharashtra',[['H012',300],['I001',180],['T013',10]],480,'laddu',20,['Roast the peanuts, rub off the skins and grind coarse.','Pound or pulse with the jaggery and ghee till it holds.','Shape into balls.',END]),
+ N('ld04','Rava laddu','South','Karnataka, Tamil Nadu',[['A022',250],['X_SUGAR',200],['T013',100],['H006',50],['H005',25],['E058',20],['L002',60]],680,'laddu',24,['Roast the rava in ghee on low heat till fragrant; add the coconut.','Fry the cashews and raisins; powder the sugar.','Mix everything, sprinkle warm milk and shape while warm.',END]),
+ N('ld05','Atta laddu','North','Punjab, Uttar Pradesh',[['A019',300],['T013',150],['X_SUGAR',200],['H001',30],['G020',2]],660,'laddu',24,['Roast the atta in ghee on low heat till golden and nutty, 20 to 25 minutes.','Cool till warm; add powdered sugar, chopped almonds and cardamom.','Shape into firm balls.',END]),
+ N('ld06','Pinni','North','Punjab',[['A019',300],['T013',200],['X_SUGAR',200],['X_KHOYA',100],['H001',40],['X_GOND',20]],820,'laddu',28,['Fry the gond in a little ghee till it puffs; crush it.','Roast the atta in the rest of the ghee till deep golden; add the khoya and roast 5 minutes more.','Cool till warm, mix in sugar, almonds and gond, and press into pinnis.',END]),
+ N('ld07','Gond laddu','North','Rajasthan, Punjab',[['A019',250],['X_GOND',50],['T013',180],['X_SUGAR',200],['H001',50],['H006',40]],750,'laddu',26,['Fry the gond in ghee in small lots till puffed; crush.','Roast the atta in the same ghee till golden.','Mix with sugar, nuts, coconut and gond; shape while warm.',END]),
+ N('ld08','Methi laddu','West','Maharashtra, Gujarat',[['G026',50],['A019',250],['T013',180],['I001',250],['X_GOND',30],['H001',40],['H006',40]],820,'laddu',30,['Soak the powdered methi seeds in a little warm milk or ghee overnight to soften the bitterness.','Fry the gond; roast the atta in ghee till golden; add the methi.','Melt in the jaggery off the heat, add the nuts and coconut, and shape.',END]),
+ N('ld09','Ragi laddu','South','Karnataka',[['A010',250],['I001',180],['T013',80],['H012',50],['H006',30]],575,'laddu',20,['Roast the ragi flour in ghee on low heat till it smells toasty.','Add crushed roasted peanuts and coconut.','Mix in grated jaggery while warm and shape.',END]),
+ N('ld10','Moong dal laddu','North','Rajasthan, Uttar Pradesh',[['B010',250],['T013',150],['X_SUGAR',200],['H001',30],['G020',2]],615,'laddu',24,['Dry-roast the moong dal till golden and grind fine.','Roast the flour in ghee till fragrant.','Cool till warm, add powdered sugar, almonds and cardamom, and shape.',END]),
+ N('ld11','Sattu laddu','East','Bihar, Jharkhand',[['B001',250],['I001',180],['T013',100],['H012',40]],555,'laddu',22,['Warm the sattu (roasted chana flour) in ghee for a few minutes.','Add crushed peanuts and grated jaggery.','Shape while warm.',END]),
+ N('ld12','Churma laddu','West','Rajasthan',[['A019',300],['T013',180],['X_SUGAR',180],['H001',20],['G020',3]],650,'laddu',20,['Knead a stiff atta dough with a little ghee; shape thick discs and cook them slowly on a tawa or bake till crisp.','Crush the discs to coarse crumbs and mix with melted ghee.','Add powdered sugar, almonds and cardamom; shape.',END]),
+ N('ld13','Narkel naru (coconut jaggery laddu)','East','West Bengal, Assam',[['H007',400],['I001',200],['G020',2]],480,'laddu',20,['Grate fresh coconut.','Cook with jaggery on low heat, stirring, till it leaves the pan.','Cool a little and roll into small balls.',END]),
+ N('ld14','Boondi laddu','South','Andhra Pradesh, Tamil Nadu',[['B001',250],['X_SUGAR',350],['T012',100],['T013',20],['H005',20],['E058',20]],820,'laddu',25,['Make a thin besan batter and fry small boondi drops; drain well.','Make a one-string sugar syrup and add the boondi, cashews and raisins.','Rest 10 minutes and shape while warm.',END]),
+ N('ld15','Murmura laddu','West','Maharashtra, Bengal',[['A012',150],['I001',200],['T013',10]],350,'laddu',18,['Crisp the murmura in a dry pan.','Melt the jaggery with ghee to a hard-ball stage.','Toss in the murmura and shape fast with wet hands.',END]),
+ N('ld16','Alsi (flax seed) laddu','North','Punjab, Bihar',[['H014',150],['A019',150],['I001',200],['T013',100],['H001',40],['X_GOND',20]],645,'laddu',24,['Dry-roast the flax seeds and grind coarse.','Roast the atta in ghee; fry and crush the gond.','Mix with jaggery and almonds; shape while warm.',END]),
+ N('ld17','Seeds laddu','Home kitchens','A home variation',[['H014',60],['X_PUMPKINSEED',60],['H020',60],['H011',60],['X_CHIA',30],['E018',200],['H001',40],['T013',10]],510,'laddu',22,['Dry-roast each kind of seed lightly.','Grind the dates with the almonds to a sticky paste.','Mix in the seeds and roll into balls.',END],1),
+ N('ld18','Oats and dates laddu','Home kitchens','A home variation',[['X_OATS',200],['E018',150],['H001',50],['H014',20],['I001',60],['T013',30]],500,'laddu',20,['Roast the oats in ghee till golden; pulse coarse.','Blend the dates and jaggery to a paste.','Mix with the almonds and flax, and roll.',END],1),
+ N('ld19','Protein laddu (starter)','Home kitchens','A home variation',[['H012',100],['H001',50],['X_OATS',100],['X_WHEY',90],['E018',150],['L002',30]],515,'laddu',20,['Roast the peanuts, almonds and oats; pulse to a coarse meal.','Blend with the dates, then mix in the whey powder and a little milk till it holds.','Roll into balls and keep in the fridge.',END,'Change the whey to your own protein powder, and use its label values.'],1),
+ N('ld20','Makhana dry fruit laddu','Home kitchens','A home variation',[['X_MAKHANA',100],['E018',200],['H001',50],['H005',40],['H006',30],['T013',20]],430,'laddu',18,['Roast the makhana in a little ghee till crisp; crush.','Soften the dates in the rest of the ghee.','Mix in the nuts, coconut and makhana, and shape.',END],1),
+ N('ld21','Anjeer (fig) and nut laddu','Home kitchens','A home variation',[['X_FIGDRY',200],['E018',100],['H001',50],['H021',40],['H018',30],['X_MAGAZ',20],['T013',10]],440,'laddu',18,['Soak the figs 30 minutes; drain and blend with the dates.','Cook the paste in ghee till it thickens.','Add the chopped nuts and seeds, cool a little and shape.',END],1),
+ N('ld22','Nankhatai','West','Gujarat, Maharashtra',[['A018',150],['B001',50],['A022',25],['T013',120],['X_SUGAR',100],['G020',2]],420,'piece',24,['Beat the ghee and powdered sugar till light.','Fold in the flours and cardamom; shape small rounds.','Bake at 170 °C for 15 to 18 minutes. Count them when cool.']),
+ N('ld23','Shakarpara','North','North and West India',[['A018',300],['T013',50],['X_SUGAR',100],['L002',80],['T012',70]],520,'piece',120,['Warm the milk with the sugar till it dissolves; rub the ghee into the maida.','Knead a firm dough with the milk, roll thick and cut diamonds.','Fry on medium-low heat till golden. Weigh the batch; count pieces or use grams.']),
+ N('ld24','Kulkuls (Goan Christmas sweet)','West','Goa',[['A018',250],['X_COCOMILK',100],['T013',30],['X_SUGAR',60],['T012',60]],450,'piece',80,['Knead maida, ghee and coconut milk into a soft dough.','Roll small pieces over a fork to curl them; fry till golden.','Toss in a thick sugar glaze and let it set. Weigh the jar; count pieces or use grams.'])
+);
+const pl=R.find(r=>r.id==='ld19');if(pl){pl.steps.pop();pl.notes='Change the whey to your own protein powder and its label values.';pl.steps.push(END)}
+})();
+
+// v6.9: one-tap rough plates for eating out (Katori's own rough estimates per plate; logged as "estimate").
+window.ROUGH_PLATES=[
+ ['Restaurant thali','dal, sabzi, rice, 2 roti, a sweet',850,26,105,36],
+ ['Party or wedding plate','a bit of everything, plus dessert',1000,28,115,48],
+ ['Biryani plate','biryani with raita',750,24,90,32],
+ ['Dosa with sambar','1 masala dosa, sambar, chutney',450,12,62,17],
+ ['Chaat or street snack','1 plate',350,8,48,14],
+ ['Pizza, 2 slices','regular crust',550,24,64,22]];
+window.ROUGH_PLATES.forEach(([n,d,k,p,c,f],i)=>window.SEED_INGREDIENTS.push({id:'X_RP'+(i+1),name:n+' (rough)',g:'Eating out',kcal:k,p,c,f,pieceG:100,serv:'1 plate',src:"Katori's rough estimate for a typical plate (not weighed)"}));
