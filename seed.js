@@ -379,3 +379,6 @@ window.ROUGH_PLATES=[
  ['Chaat or street snack','1 plate',350,8,48,14],
  ['Pizza, 2 slices','regular crust',550,24,64,22]];
 window.ROUGH_PLATES.forEach(([n,d,k,p,c,f],i)=>window.SEED_INGREDIENTS.push({id:'X_RP'+(i+1),name:n+' (rough)',g:'Eating out',kcal:k,p,c,f,pieceG:100,serv:'1 plate',src:"Katori's rough estimate for a typical plate (not weighed)"}));
+
+// v6.9.7 links: pantry items that had no ingredient match
+Object.assign(window.PANTRY_LINK,{"coconut-milk":"X_COCOMILK","vinegar":"X_VINEGAR","butter":"X_BUTTER","unsalted-butter":"X_BUTTER","sabudana":"X_SABUDANA"});

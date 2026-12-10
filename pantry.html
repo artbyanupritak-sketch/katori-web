@@ -220,14 +220,48 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
 .pv{background:#F5DFD2}.pv button.on{background:#FFF6E8;color:#5C2414}
 </style>
 <link rel="stylesheet" href="themes.css">
+<style id="shell698">/* v6.9.8 one app shell: Pantry header looks like Today, Plate, Cook and Setup */
+/* same top band as the other tabs */
+body::before{content:'';display:block;height:calc(34px + env(safe-area-inset-top));background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2730%27%20height%3D%2740%27%3E%3Crect%20width%3D%2730%27%20height%3D%2740%27%20fill%3D%27%23A3472A%27/%3E%3Cg%20transform%3D%27translate%280%203%29%27%3E%3Cg%20fill%3D%27%23FFF6E8%27%20stroke%3D%27%23FFF6E8%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%276%27%20r%3D%273.2%27%20stroke%3D%27none%27/%3E%3Cpath%20d%3D%27M9.5%2011%20L20.5%2011%20L15%2017.5Z%20M15%2017.5%20L9.8%2025%20L20.2%2025Z%27%20stroke%3D%27none%27/%3E%3Cpath%20d%3D%27M9.5%2011.5%20L0%2015.5%20M20.5%2011.5%20L30%2015.5%20M12%2025%20L10%2033%20M18%2025%20L20.5%2033%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat-x left bottom;background-size:26px 34px;background-color:var(--g)}
+html header.hero.hero{background:none!important;color:inherit!important;padding:10px 16px 4px!important;box-shadow:none!important;border:0!important}
+html header.hero.hero svg.pat,html header.hero.hero .hkat{display:none!important}
+html header.hero.hero .in{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 6px;max-width:640px}
+html header.hero.hero h1{grid-column:1;grid-row:1;margin:0!important;font-family:'Yatra One',serif;font-weight:400;font-size:26px!important;color:var(--h1,#5C2414)!important}
+html header.hero.hero .hbk{grid-column:2;grid-row:1;position:static!important;background:var(--card,#FFF6E8)!important;color:var(--h1,#5C2414)!important;border:1px solid var(--line,#E0D2B8)!important;font-family:inherit!important;font-size:12.5px!important}
+html.pp header.hero.hero .fz{grid-column:3;grid-row:1;margin:0!important;background:var(--card,#fff)!important;border-color:var(--line2,#ccc)!important}
+html.pp header.hero.hero .fz button{color:var(--h1,#5C2414)!important}
+html header.hero.hero .sub{display:block!important;grid-column:1/4;color:inherit!important;opacity:.75;font-size:14px;margin:2px 0 0!important}
+html header.hero.hero .stats{grid-column:1/4;margin-top:8px!important}
+html header.hero.hero .stat{background:var(--card,#FFF6E8)!important;color:inherit!important;border:1.5px solid var(--line,#E0D2B8)!important;backdrop-filter:none}
+html header.hero.hero .stat span{color:inherit!important;opacity:.75}html header.hero.hero .stat b{color:var(--h1,#5C2414)!important}
+html .wrap.wrap{margin-top:8px!important}
+html.pp:not([data-th]){--bg:#F3E3D1;--card:#FFF6E8;--ink:#2C1A12;--muted:#6B5446;--line:#E2CDB8;--line2:#CDAE93;
+--g:#A3472A;--g2:#5C2414;--gbg:#F5DFD2;--saf:#C98D1E;--safbg:#FBEFD6;--saf2:#6A4510;--red:#8E1F14;--leaf:#4E8A3A;--tur:#E0A526;
+--track:#EAD9C6;--cline:#D9B79C;--navink:#E7C9B6;--navon:#F2C14E;--onbg:#FBE9DD;--sumsub:#F6D9C6;--h1:#5C2414;--navbg:#5C2414;--sum:#A3472A}
+html.pp body{background:var(--bg)!important;color:var(--ink)!important}
+html.pp .tab.tab{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;font-size:14px!important;border:1.5px solid var(--line2)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:22px!important;box-shadow:none!important;min-height:44px;padding:6px 4px!important;line-height:1.2}
+html.pp .tab.tab.on{background:var(--g)!important;border-color:var(--g)!important;color:#fff!important}
+html.pp .tabs.tabs{background:var(--bg)!important}
+html.pp .cat.cat,html.pp .schip.schip{min-height:40px;border:1.5px solid var(--line2)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:20px!important;font-family:Inter,system-ui,sans-serif!important;font-weight:500!important;font-size:13px!important;padding:0 12px!important}
+html.pp .cat.cat.on,html.pp .schip.schip.on{background:var(--gbg)!important;border-color:var(--g)!important;color:var(--g2)!important;font-weight:600!important}
+html.pp .check.check{box-shadow:none!important;border:1.5px solid var(--cline,var(--line))!important;background:var(--card)!important;border-radius:16px!important}
+html.pp .check.check input{background:var(--bg)!important;border:1px solid var(--line2)!important}
+html.pp .item.item{border:1.5px solid var(--cline,var(--line))!important;border-left-width:4px!important;box-shadow:none!important;border-radius:14px!important;background:var(--card)!important}
+html.pp .btn.btn{background:var(--g)!important;color:#fff!important;border-radius:24px!important;font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;font-size:15px!important}
+html.pp .store h3,html.pp .cksec{font-family:Kalam,cursive!important;font-weight:700!important;color:var(--g)!important;text-transform:none!important;letter-spacing:0!important;font-size:15px!important}
+html.pp .storebar{background:var(--g2)!important}
+</style>
+
+<style id="tidy699">html header.hero.hero .stats{display:flex!important;flex-wrap:nowrap;gap:5px}html header.hero.hero .stat{flex:1 1 0;min-width:0;padding:4px 7px!important;white-space:nowrap;overflow:hidden;justify-content:center}html header.hero.hero .stat b{font-size:16px!important}html header.hero.hero .stat span{font-size:11px!important;text-transform:none!important;letter-spacing:0!important}
+.catmore{opacity:.85;border-style:dashed!important}html.pp .cat.cat,html.pp .schip.schip{min-height:42px!important}.pill{min-height:38px}.check{min-width:44px;min-height:44px}.scanrow{margin-top:12px}</style>
 </head>
 <body>
 <header class="hero"><svg class="pat" aria-hidden="true"><defs><pattern id="bp" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="28" cy="28" r="5"/><path d="M28 10c4 6 4 10 0 13-4-3-4-7 0-13zM28 46c4-6 4-10 0-13-4 3-4 7 0 13zM10 28c6-4 10-4 13 0-3 4-7 4-13 0zM46 28c-6-4-10-4-13 0 3 4 7 4 13 0z"/><circle cx="0" cy="0" r="3"/><circle cx="56" cy="0" r="3"/><circle cx="0" cy="56" r="3"/><circle cx="56" cy="56" r="3"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#bp)"/></svg>
   <div class="in">
     <button class="hbk" data-act="backup" title="Save a backup">💾 Backup</button>
     <button class="hkat" onclick="location.replace('index.html')">‹ Katori</button><span class="fz" role="group" aria-label="Text size"><button type="button" data-fz="-1" aria-label="Smaller text">t</button><button type="button" data-fz="1" aria-label="Bigger text">T</button></span>
-    <h1>My Pantry</h1>
-    <div class="sub">Check before you buy · mark what you bought</div>
+    <h1>Pantry</h1>
+    <div class="sub">Check before you buy, mark what you bought.</div>
     <div class="stats"><button class="stat" data-act="stat" data-go="buy"><b id="sBuy">0</b><span>To buy ›</span></button><button class="stat" data-act="stat" data-go="stores"><b id="sStores">0</b><span>Stores ›</span></button><button class="stat" data-act="stat" data-go="week"><b id="sWeek">0</b><span>Bought this wk ›</span></button></div>
   </div>
 </header>
@@ -251,7 +285,6 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
 
   <section id="shop">
     <div id="storeBar" class="storebar" hidden><div><b id="sbName"></b><span id="sbLeft"></span></div><button class="btn" data-act="leavestore">Done</button></div>
-    <div class="scanbtn scanrow" hidden><span>🧾 Scan a receipt</span><button class="btn" type="button" data-act="scancam">📷 Take photo</button><button class="btn" type="button" data-act="scan">🖼 Gallery</button></div>
     <form id="quickAdd" class="qa" autocomplete="off">
       <input id="qaName" data-sugg="nameList" autocomplete="off" placeholder="＋ Add to list">
       <select id="qaStore"></select>
@@ -259,6 +292,7 @@ body{background:#F3E3D1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www
     </form>
     <datalist id="nameList"></datalist>
     <div id="shopList"></div>
+    <div class="scanbtn scanrow" hidden><span>🧾 Scan a receipt</span><button class="btn" type="button" data-act="scancam">📷 Take photo</button><button class="btn" type="button" data-act="scan">🖼 Gallery</button></div>
   </section>
   <section id="pantry" hidden></section>
   <section id="hist" hidden></section>
@@ -523,7 +557,8 @@ function render(){
   if (catFilter && !cats.includes(catFilter)) catFilter = "";
   const countFor = c => (tab==="shop" ? allBuy : items).filter(i => !c || (i.category||"Other")===c).length;
   $("#cats").hidden = tab==="add" || tab==="hist" || !items.length;
-  $("#cats").innerHTML = ["", ...cats].map(c => `<button class="cat ${c===catFilter?"on":""}" data-act="cat" data-c="${esc(c)}" title="${esc(c||"All")}"><span class="e">${c?(EMOJI[c]||"🛒"):"🛒"}</span><span class="l">${c?esc(c):"All"}</span><span class="c">${countFor(c)}</span></button>`).join("");
+  let catAll = window.__catAll; const shownCats = cats.filter(c => catAll || c===catFilter || countFor(c)>0); const hiddenN = cats.length - shownCats.length;
+  $("#cats").innerHTML = ["", ...shownCats].map(c => `<button class="cat ${c===catFilter?"on":""}" data-act="cat" data-c="${esc(c)}" title="${esc(c||"All")}"><span class="e">${c?(EMOJI[c]||"🛒"):"🛒"}</span><span class="l">${c?esc(c):"All"}</span><span class="c">${countFor(c)}</span></button>`).join("") + (hiddenN||catAll ? `<button class="cat catmore" data-act="catall"><span class="l">${catAll?"Fewer ▴":"All categories ▾"}</span><span class="c">${catAll?"":"+"+hiddenN}</span></button>` : "");
   const buyInCat = allBuy.filter(inCat);
   const shopStores = [...new Set(buyInCat.map(i=>i.store||"Store not set yet"))].sort((a,b)=>a.localeCompare(b));
   if (shopStore && !shopStores.includes(shopStore)) shopStore = "";
@@ -655,6 +690,7 @@ document.body.addEventListener("click", async e => {
   else if (b.dataset.act === "delpur"){ const pu = purchases.find(x=>x.id===b.dataset.id); if (pu && await ask(`Delete this ${pu.store} purchase from your history? Your pantry items stay as they are.`)) deletePurchase(pu.id); }
   else if (b.dataset.act === "leavestore"){ shopStore = ""; render(); window.scrollTo({top:0}); }
   else if (b.dataset.act === "shopstore"){ shopStore = b.dataset.s; render(); window.scrollTo({top:0}); }
+  else if (b.dataset.act === "catall"){ window.__catAll = !window.__catAll; render(); }
   else if (b.dataset.act === "cat"){ catFilter = b.dataset.c; render(); window.scrollTo({top: Math.min(window.scrollY, $(".tabs").offsetTop), behavior:"smooth"}); }
   else if (b.dataset.act === "bulk"){ e.preventDefault(); openBulk(b.dataset.g); }
   else if (b.dataset.act === "chip"){ $(b.dataset.for).value = b.dataset.v; b.parentNode.innerHTML = chips(b.dataset.for, b.dataset.v); }
