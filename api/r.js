@@ -15,7 +15,9 @@ export default async function handler(req, res) {
       const k = b && b.k === 'z' ? 'z' : 'r', c = b && b.c;
       if (!ok(c)) return res.status(400).json({ error: 'bad' });
       const id = newId();
-      await put('r/' + id + '.txt', k + ':' + c, { access: 'public', addRandomSuffix: false, contentType: 'text/plain' });
+      const o = { addRandomSuffix: false, contentType: 'text/plain' };
+      try { await put('r/' + id + '.txt', k + ':' + c, { ...o, access: 'public' }); }
+      catch (e) { await put('r/' + id + '.txt', k + ':' + c, { ...o, access: 'private' }); } // store made as Private
       // tidy up: links older than 30 days are removed
       try { const L = await list({ prefix: 'r/', limit: 200 }); const old = L.blobs.filter(x => Date.now() - new Date(x.uploadedAt).getTime() > KEEP).map(x => x.url); if (old.length) await del(old); } catch (e) {}
       return res.status(200).json({ id });
@@ -23,7 +25,7 @@ export default async function handler(req, res) {
     const id = String((req.query && req.query.id) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
     if (!id) return res.redirect(302, '/');
     let txt = '';
-    try { const h = await head('r/' + id + '.txt'); const r = await fetch(h.url, { cache: 'no-store' }); txt = await r.text(); } catch (e) { txt = ''; }
+    try { const h = await head('r/' + id + '.txt'); let r = await fetch(h.url, { cache: 'no-store' }); if (!r.ok && process.env.BLOB_READ_WRITE_TOKEN) r = await fetch(h.url, { cache: 'no-store', headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN } }); txt = await r.text(); } catch (e) { txt = ''; }
     const m = txt.match(/^([rz]):([A-Za-z0-9_\-]+)$/);
     if (req.query && req.query.json) return m ? res.status(200).json({ k: m[1], c: m[2] }) : res.status(404).json({ error: 'gone' });
     if (!m) return res.redirect(302, '/#gone');

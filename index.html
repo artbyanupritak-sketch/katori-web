@@ -1572,7 +1572,7 @@ function vSetupAll(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.4.5 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.4.6 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.4.5 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.4.6 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -3588,7 +3588,7 @@ eAddV=function(){if(!smMeal)smMeal=eMealNow();const sent=eHome().find(b=>b.share
  <div class="btabs">${tab('home',smL('Cooked at home','घर का बना'))}${tab('recent',smL('Ate recently','हाल में खाया'))}${tab('freq',smL('Most frequent','सबसे ज़्यादा'))}</div>
  <div class="tbody">${R.showAll?`<p class="note" style="margin:6px 0 2px">${smL(`Nothing you usually have at ${mnl}. Showing everything cooked today.`,`${mn} का रोज़ का कुछ नहीं। आज का सारा खाना दिखा रहे हैं।`)}</p>`:''}
   ${eRows.length?eRows.map((r,i)=>`<button class="eli" data-act="eRe" data-i="${i}"><span class="eln">${r.i||'🍽'} ${esc(r.n)}</span><span class="elr">${esc(r.r||'')}</span><span class="elp" aria-hidden="true">＋</span></button>`).join(''):`<p class="note" style="margin:10px 0">${empty}</p>`}
-  ${eTabK==='home'&&!eHome().length?`<p class="note" style="margin:6px 0">${smL('Typical home cooking (estimate). Your family cooks? Ask them to tap <b>Send to family</b> in Katori for real numbers.','आम घर का खाना (अंदाज़न)। असली गिनती के लिए परिवार से Katori में <b>Send to family</b> दबाने को कहें।')}</p>`:''}
+  ${eTabK==='home'&&!eHome().length&&!kFamAny()?`<p class="note" style="margin:6px 0">${smL('Typical home cooking (estimate). Your family cooks? Ask them to tap <b>Send to family</b> in Katori for real numbers.','आम घर का खाना (अंदाज़न)। असली गिनती के लिए परिवार से Katori में <b>Send to family</b> दबाने को कहें।')}</p>`:''}
   ${eTabK==='home'&&sent?`<div class="esent">✓ ${smL('Sent by','भेजा')} ${esc(sent.from)}${sent.rcv?', '+new Date(sent.rcv).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</div>`:''}</div>
  <button class="edd ${eQaOpen?'open':''}" data-act="eQaTog"><span>⚡ ${smL('My quick add-ons','मेरे झटपट')} (${Q.length})</span><span>${eQaOpen?'▴':'▾'}</span></button>
  ${eQaOpen?`<div class="eddb"><div class="chips equick">${Q.map(q=>{const v=eQaVal(q);return `<button class="chip" data-act="eQa" data-k="${esc(q.k||'')}" data-i="${qaList().indexOf(q)}">+ ${esc(q.n)} <span class="sub" style="font-size:11px;margin-left:3px">${r0(v.n.kcal)}</span></button>`}).join('')}${Q.length?'':`<span class="sub">${smL('None yet.','अभी कुछ नहीं।')}</span>`}</div><button class="link" data-act="eQaEd" style="padding:6px 0 0;font-weight:600">✎ ${smL('Edit my quick add-ons','झटपट बदलें')}</button></div>`:''}
@@ -3940,7 +3940,7 @@ async function rInbox(){if(rBusy||!S.people.length)return;let c=null;try{c=local
  if(!o||!Array.isArray(o.r)||!o.r.length){toast(smL('That link could not be read','यह लिंक पढ़ा नहीं जा सका'));return}
  const show=o.r.slice(0,8);const per=x=>{const v=rToIng(x,o.f,0);return v.pieceG?`1 ${esc(v.unit)} · ${r0(v.kcal/100)}`:`1 katori · ${r0(v.kcal*v.servingG/100)}`};
  sheet(`<div class="ep"><h1 style="font-size:21px;margin:0 0 4px">📚 ${o.r.length} ${smL(o.r.length===1?'recipe':'recipes','रेसिपी')} ${o.f?smL('from '+esc(o.f),esc(o.f)+' से'):''}</h1>
- <p class="sub" style="margin:0 0 10px">${smL('They go into your food list. Search finds them first, with their real calories.','ये आपकी खाने की सूची में जाएँगी। खोजने पर सबसे पहले दिखेंगी।')}</p>
+ <p class="sub" style="margin:0 0 10px">${smL('They show under Add food › Home › Cooked, and search finds them first.','ये आपकी खाने की सूची में जाएँगी। खोजने पर सबसे पहले दिखेंगी।')}</p>
  <div class="card" style="padding:2px 12px;margin:0">${show.map(x=>`<div class="rrow"><span class="rn">${esc(x[0])}</span><span class="sub rk">${per(x)} ${smL('cal','कैलोरी')}</span></div>`).join('')}${o.r.length>8?`<div class="sub" style="padding:8px 2px;border-top:1px solid var(--line)">+ ${o.r.length-8} ${smL('more','और')}</div>`:''}</div>
  <div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:12px"><button class="btn ghost" data-act="closeSheet">${smL('Not now','अभी नहीं')}</button><button class="btn" id="rok">${smL('Add all '+o.r.length,'सब जोड़ें')}</button></div></div>`);
  $('#rok').onclick=()=>{const n=rAdd(o);sheet('');render();toast(n+' '+smL(n===1?'recipe added':'recipes added','रेसिपी जुड़ गईं'))}}
@@ -4080,6 +4080,18 @@ async function kOpenShort(id){try{const r=await fetch((window.__KAPI||E_URL.repl
  if(j.k==='r'){rTake(j.c);rInbox()}else{localStorage.setItem('katori.inbox',j.c);eInbox()}}catch(e){toast(smL('That link has expired. Ask them to send it again.','यह लिंक पुराना हो गया। फिर से भेजने को कहें।'))}}
 {const _ku=kUrlIn;kUrlIn=function(u){const m=String(u||'').match(/\/r\/([A-Za-z0-9]{4,12})/);if(m)return kOpenShort(m[1]);return _ku(u)}}
 try{if(location.hash==='#gone'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(smL('That link has expired. Ask them to send it again.','यह लिंक पुराना हो गया। फिर से भेजने को कहें।')),1500)}}catch(e){}
+
+/* ---- 8.4.6: family recipes show under Home › Cooked (per meal); hint when short link falls back ---- */
+function kFamAny(){return (S.ings||[]).some(i=>i.fam)}
+function kFamRows(m){const F=(S.ings||[]).filter(i=>i.fam&&i.name);if(!F.length)return[];
+ let atM=new Set();try{atM=new Set(eHist(m,0,1).map(eKeyOf))}catch(e){}
+ const ok=i=>{const k=i.name.toLowerCase();if(atM.has(k))return true;if(m==='Breakfast')return E_BF_RX.test(i.name);if(m==='Snack')return E_SN_RX.test(i.name);return !E_BFO_RX.test(i.name)};
+ return F.filter(ok).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,14).map(i=>{const pg=+i.pieceG>1?i.pieceG:0;const u=i.unit&&i.pieceG?i.unit:'katori';const g=i.pieceG?(+i.pieceG||1):(+i.servingG||150);
+  return{t:'i',id:i.id,n:eShort(i.name),i:smEmo(i.name),r:'1 '+esc(u)+' · '+r0(i.kcal*g/100)+' '+smL('cal','कैलोरी')}})}
+{const _rf=eRowsFor;eRowsFor=function(m){const R=_rf(m);if(eTabK!=='home'||(typeof eSrc!=='undefined'&&eSrc!=='home'))return R;
+ const fam=kFamRows(m);if(!fam.length)return R;const B=(R.rows||[]).filter(r=>r.t==='b');const seen=new Set(B.map(r=>String(r.n).toLowerCase()));
+ return{rows:B.concat(fam.filter(r=>!seen.has(String(r.n).toLowerCase())))}}}
+{const _ks=kShort;kShort=async function(kind,code,longLink){const v=await _ks(kind,code,longLink);if(v===longLink)setTimeout(()=>toast(smL('Long link sent. Short links start once Katori web storage is set up.','लंबा लिंक भेजा गया।')),300);return v}}
 
 const AppP=window.Capacitor?.Plugins?.App;
 if(AppP)AppP.addListener('backButton',()=>{kBack(false)});
