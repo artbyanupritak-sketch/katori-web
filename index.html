@@ -637,9 +637,9 @@ function sameYday(meals,quiet){const y=dAgo(1),td=day();let n=0;for(const m of m
    S.log.push(nn);n++}}
   if(n){save();viewDay=td;tv='day';render();if(!quiet)toast('Copied from yesterday')}else if(!quiet)toast('Nothing to copy');return n}
 function mini4(t,T,title,sub){const C={kcal:'#DE957A',p:'#8FA3CC',c:'#EBC66E',f:'#E6AF86'};const b=(k,w)=>`<div style="height:${w}px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:${Math.min(1,(t[k]||0)/(T[k]||1))*100}%;background:${C[k]}"></i></div>`;
-  const sm=(n,k,u)=>`<div style="flex:1;min-width:0"><div class="row sp" style="flex-wrap:nowrap;font-size:12.5px"><span>${n}</span><span class="num"><b>${r0(t[k]||0)}</b>/${r0(T[k])}${u}</span></div>${b(k,7)}</div>`;
+  const sm=(n,k,u)=>`<div><div class="m4n">${n}</div><div class="m4v num"><b>${r0(t[k]||0)}</b> / ${r0(T[k])}${u}</div>${b(k,7)}</div>`;
   return `<div class="card" style="padding:8px 12px;margin-bottom:6px">${title?`<div class="row sp"><b class="k" style="color:var(--g);font-size:15px">${title}</b><span class="sub" style="font-size:11.5px">${sub||''}</span></div>`:''}<div class="row sp" style="margin-top:${title?4:0}px"><b class="k" style="font-size:15px">Calories</b><span class="num"><b class="yt" style="font-size:17px">${r0(t.kcal||0).toLocaleString()}</b> <span class="sub" style="font-size:12px">/ ${T.kcal.toLocaleString()}</span></span></div>${b('kcal',10)}
-   <div style="display:flex;gap:8px;margin-top:7px">${sm('Protein','p',' g')}${sm('Carbs','c',' g')}${sm('Fat','f',' g')}</div></div>`}
+   <div class="m4">${sm('Protein','p',' g')}${sm('Carbs','c',' g')}${sm('Fat','f',' g')}</div></div>`}
 let calmOpen=false;
 function calmDay(t,p){const T=macroT(p);const Y=ydayMeals();
   return `<div class="tgrid calm"><div>${kynCard()}${mini4(N0,T)}</div><div>${checkCard()}
@@ -885,7 +885,7 @@ async function weekPDF(){const J=window.jspdf;if(!J){toast('Report maker still l
   doc.setFillColor(163,71,42);doc.rect(0,0,595,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(92,36,20);doc.text('Weekly food report',40,48);
   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(90);doc.text(A(`${p.name} - ${fd(keys[0])} to ${fd(keys[6])} ${keys[6].slice(0,4)} - from the Katori app`),40,66);
   doc.setDrawColor(163,71,42);doc.setLineWidth(2);doc.line(40,76,555,76);
-  const cols=[['Day',40,'l'],['kcal',250,'r'],['Protein',320,'r'],['Carbs',390,'r'],['Fat',450,'r'],['Steps',555,'r']];let y=98;
+  const cols=[['Day',40,'l'],['cal',250,'r'],['Protein',320,'r'],['Carbs',390,'r'],['Fat',450,'r'],['Steps',555,'r']];let y=98;
   doc.setFillColor(245,223,210);doc.rect(36,y-13,523,19,'F');doc.setFont('helvetica','bold');doc.setTextColor(40);doc.setFontSize(10.5);cols.forEach(([h,x,al])=>doc.text(h,x,y,{align:al==='r'?'right':'left'}));y+=20;doc.setFont('helvetica','normal');
   const L=keys.map(k=>({k,t:totOf(k),st:stepsOf(k)}));for(const d of L){const has=d.t.kcal>0;const v=[A(fd(d.k)),has?r0(d.t.kcal).toLocaleString():'-',has?r0(d.t.p)+' g':'-',has?r0(d.t.c)+' g':'-',has?r0(d.t.f)+' g':'-',d.st?d.st.toLocaleString():'-'];
    cols.forEach(([h,x,al],i)=>doc.text(String(v[i]),x,y,{align:al==='r'?'right':'left'}));doc.setDrawColor(230);doc.setLineWidth(.5);doc.line(40,y+5,555,y+5);y+=19}
@@ -1572,7 +1572,7 @@ function vSetupAll(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.3.2 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.4.1 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.3.2 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.4.1 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -3521,11 +3521,11 @@ A.eQuitW=()=>{wz=null;render()};
 {const _wd=A.wzDone;A.wzDone=e=>{const w=wz;if(!w){_wd(e);return}const sel=new Set(w.sel||[]);const keys=eStKeys(w).filter(k=>sel.has(k));const own=w.own||[];
  const applyQA=()=>{S.staples=keys;S.qa=null;const L=qaList();for(const o of own)L.push(o);S.qa=L;S.simple=w.simple?1:0;if(w.simple)eV='today'};
  if(w.again){const p=me();if(p){if(+w.kcal)p.kcal=+w.kcal;if(+w.prot)p.prot=+w.prot;if(w.name)p.name=w.name}S.noScale=!w.scale;if(w.kml)S.katoriMl=w.kml;S.region=w.region;applyQA();wz=null;save();render();window.scrollTo(0,0);toast(smL('Setup saved. Your data is all here.','सेटअप सेव। आपका सारा डेटा यहीं है।'));return}
- window.__wzSimple=!!w.simple;_wd(e);applyQA();save();render();window.scrollTo(0,0);toast(w.simple?smL('All set. Tap + Add what I ate.','तैयार। + जो खाया वो जोड़ें दबाएँ।'):smL('All set. Tap Plate to log a meal.','तैयार। खाना लिखने के लिए Plate दबाएँ।'));setTimeout(eInbox,200)}}
+ window.__wzSimple=!!w.simple;_wd(e);applyQA();save();render();window.scrollTo(0,0);toast(w.simple?smL('All set. Tap + Add what I ate.','तैयार। + जो खाया वो जोड़ें दबाएँ।'):smL('All set. Tap Plate to log a meal.','तैयार। खाना लिखने के लिए Plate दबाएँ।'));setTimeout(()=>eInbox(),200)}}
 /* Setup (full app): app style card uses the new names; "Try the setup again" */
 {const _vs=vSetup;vSetup=function(){let h=_vs();if(setupPg)return h;h=h.replace(/<div class="card smstyle">[\s\S]*?<\/p><\/div>/,`<div class="card smstyle"><b>${smL('App style','ऐप का तरीका')}</b><div class="chips" style="margin-top:6px"><button class="chip sel">🍳 ${smL('I cook','मैं बनाती/बनाता हूँ')}</button><button class="chip" data-act="smOn">🍽 ${smL('I mostly eat','मैं ज़्यादातर खाता/खाती हूँ')}</button></div><p class="note" style="margin:6px 0 0">${smL("I mostly eat = 3 simple tabs (Today, Add food, Me). Your dishes, meals and logs stay. Switch back any time in Me.",'मैं ज़्यादातर खाता हूँ = 3 आसान टैब। आपका डेटा वैसा ही रहेगा। Me से कभी भी वापस।')}</p><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="sub">${smL('Ghee or butter','घी या मक्खन')}</span><button class="chip ${S.fat!=='butter'?'sel':''}" data-act="eFat" data-v="ghee">Ghee</button><button class="chip ${S.fat==='butter'?'sel':''}" data-act="eFat" data-v="butter">Butter</button><span style="flex:1"></span><button class="link" data-act="eAgain" style="padding:0">${smL('Try the setup again','सेटअप फिर से')} ›</button></div></div>`);return h}}
 {const _ss=smSet;smSet=function(on){_ss(on);if(on){eV='today';eDay=null}toast(on?smL('I mostly eat: Today, Add food, Me','मैं ज़्यादातर खाता हूँ'):smL('Full app','पूरा ऐप'))}}
-setTimeout(eInbox,400);
+setTimeout(()=>eInbox(),400);
 {const st=document.createElement('style');st.textContent=`
 body.eat #app{padding-bottom:150px}body:has(.ecard.ecalm) #fab{display:none!important}body.eat #fab{display:none!important}
 .ehd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.ehd h1{margin:0;font-size:24px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3626,8 +3626,250 @@ function eRemSheet(){sheet(`<div class="ep"><div class="row sp"><h1 style="font-
 {const _et=eToday;eToday=function(){const h=_et();if(!checks().length||smDay()!==day())return h;const i=h.indexOf('<button class="btn ebtn"');return i>=0?h.slice(0,i)+checkCard()+h.slice(i):h}}
 A.eRem=()=>eRemSheet();
 
+/* ===== Katori 8.3.3: Large text fixes; no old "New in" cards ===== */
+newCard=()=>'';
+{const st=document.createElement('style');st.textContent=`
+.tvs{flex-wrap:wrap!important;row-gap:8px}.tvs>*{flex-shrink:0}
+.m4{display:flex;gap:10px;margin-top:8px}.m4>div{flex:1;min-width:0}.m4 .m4n{font-size:12.5px;color:var(--muted);white-space:nowrap}.m4 .m4v{font-size:13px;white-space:nowrap}
+html.fzL .m4{flex-direction:column;gap:6px}html.fzL .m4>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}html.fzL .m4 .m4n{grid-row:1}html.fzL .m4 .m4v{grid-row:1;text-align:right}html.fzL .m4>div>div:last-child{grid-column:1/3}
+html.fzL .crow .step{width:40px!important;min-width:40px!important;height:40px!important}html.fzL .crow .qty{min-width:20px!important;width:auto!important}html.fzL .crow{gap:4px}
+html.fzL .cn>.sub{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important}html.fzL .cn{min-width:0;flex:1 1 auto}
+.ehd h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.fzL .ehd{flex-wrap:wrap;row-gap:4px}html.fzL .ehd h1{white-space:normal}`;document.head.appendChild(st)}
+
+/* ===== Katori 8.4: calmer Plate for cooks (same layout as "I mostly eat" Add food) ===== */
+let pTab='home',pQaO=false;
+const pLogged=()=>{const d=viewDay||day();return S.log.filter(e=>e.person===S.me&&e.day===d&&e.meal===plate.meal)};
+const pQty=q=>String(q||'').replace(/\s*\(\d+ g\)/,'').replace(/^🍱 /,'');
+{const _vp=vPlate;vPlate=function(){if(S.plateClassic||!plate)return _vp();const h=_vp();
+ const cut=(a,b)=>{const i=h.indexOf(a);if(i<0)return '';const j=b?h.indexOf(b,i):-1;return h.slice(i,j<0?h.length:j)};
+ const grp=cut('<div class="pgrp">','<div class="row sp" style="align-items:center;flex-wrap:nowrap"><h2 style="flex:1">Add to the plate');
+ const qa=cut('<div class="qag">','<div class="foot pfoot">');const foot=cut('<div class="foot pfoot">');
+ const m=plate.meal,ml=m.toLowerCase();const L=plate.tiffin?[]:pLogged();const lt=L.reduce((a,e)=>addN(a,e),N0);const pl=plateLines();const pt=pl.reduce((a,e)=>addN(a,e),N0);
+ const U=!plate.tiffin&&usualOf(S.me,14).meal[m];
+ const row=(e,x)=>`<div class="row sp" style="flex-wrap:nowrap"><span style="min-width:0">${esc(shortN(e.label))} <span class="sub">· ${esc(pQty(e.qty))}</span></span><span class="row" style="gap:8px;align-items:center;flex:none;flex-wrap:nowrap"><b class="num">${r0(e.kcal)}</b>${x?`<button class="x smx" data-act="pDel" data-id="${e.id}" aria-label="Remove">×</button>`:''}</span></div>`;
+ const box=!L.length&&!pl.length?`<div class="einm empty"><div class="row sp" style="flex-wrap:nowrap"><b class="einh">In your ${ml}</b><span class="sub">nothing yet</span></div>${U?`<button class="chip pusual" data-act="usualMeal">⚡ My usual ${ml} · ~${r0(U.n.kcal)}</button>`:''}</div>`
+  :`<div class="einm ${pl.length?'pplt':''}">${L.length?`<div class="row sp" style="flex-wrap:nowrap"><b class="einh">In your ${ml}</b><span class="num"><b>${r0(lt.kcal)}</b> cal · ${r1(lt.p)} g protein</span></div><div class="einl">${L.map(e=>row(e,1)).join('')}</div>`:''}
+   ${pl.length?`<div class="row sp" style="flex-wrap:nowrap;${L.length?'margin-top:6px':''}"><b class="einh pph">${plate.tiffin?'In the tiffin':'On your plate'} <span class="sub" style="font-family:inherit;font-weight:400;font-size:12px">(not logged)</span></b><span class="num"><b>${r0(pt.kcal)}</b> cal</span></div><div class="einl">${pl.map(e=>row(e,0)).join('')}</div>`:''}</div>`;
+ let body='';if(pTab==='home')body=grp||`<p class="note" style="margin:10px 0">Nothing cooked today. Search, or use <b>Cook</b> to add a batch.</p>`;
+ else{const sv=eTabK,sm=smMeal;eTabK=pTab;smMeal=m;const R=eRowsFor(m);eTabK=sv;smMeal=sm;eRows=R.rows;
+  body=eRows.length?eRows.map((r,i)=>`<button class="eli" data-act="pRe" data-i="${i}"><span class="eln">${r.i||'🍽'} ${esc(r.n)}</span><span class="elr">${esc(r.r||'')}</span><span class="elp" aria-hidden="true">＋</span></button>`).join(''):`<p class="note" style="margin:10px 0">Nothing at ${ml} ${pTab==='recent'?'in the last 2 weeks ':''}yet. What you log shows up here.</p>`}
+ const tab=(k,l)=>`<button class="${pTab===k?'on':''}" data-act="pTab" data-v="${k}">${l}</button>`;
+ const qo=pQaO||qaEd||plate.extras.length>0;
+ return `<div class="ehd"><h1>${plate.tiffin?'Tiffin':'Add to'} ${m}</h1><button class="chip pmore" data-act="pMore">⋯ More</button></div>
+ ${S.people.length>1?`<p class="sub" style="margin:2px 0 0">for <b>${esc(me().name)}</b></p>`:''}
+ ${plate.tiffin?tiffinCard():''}${vratOn()?vratCard():''}
+ <div class="eseg">${MEALS.map(x=>`<button class="${x===m?'on':''}" data-act="meal" data-m="${x}">${x}</button>`).join('')}</div>
+ ${box}
+ <button class="t esrch psrch" data-act="picker">🔍 Search: dal, bread, Maggi, banana…</button>
+ <div class="btabs">${tab('home','Cooked at home')}${tab('recent','Ate recently')}${tab('freq','Most frequent')}</div>
+ <div class="tbody ${pTab==='home'?'phome':''}">${body}</div>
+ <button class="edd ${qo?'open':''}" data-act="pQaTog"><span>⚡ My quick add-ons</span><span>${qo?'▴':'▾'}</span></button>
+ ${qo?`<div class="eddb">${qa}<button class="link" data-act="qaMode" style="padding:8px 0 0;font-weight:600">${qaEd?'✓ Done editing':'✎ Edit my quick add-ons'}</button></div>`:''}
+ <div class="etwo"><button class="etile" data-act="scan"><span class="e">📦</span><b>Packet food</b><span class="sub">scan the barcode</span></button><button class="etile" data-act="eatOut"><span class="e">🍽</span><b>Ate outside</b><span class="sub">restaurants</span></button></div>
+ ${foot}`}}
+function pMoreSheet(){const r=(e,t,s,a,x='')=>`<button class="set pmr" data-act="pM" data-a="${a}" ${x}><span style="font-size:20px;width:28px">${e}</span><span style="flex:1;text-align:left">${t}<br><span class="sub" style="font-size:12px">${s}</span></span></button>`;
+ const tp=todayPlan(plate.meal);
+ sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">More for ${plate.meal.toLowerCase()}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
+ <div class="card" style="padding:2px 12px;margin-top:8px">
+ ${r('🔍','Other dish','any recipe or ingredient, by grams','picker')}
+ ${S.noScale?'':r('⚖','Weigh my plate','scale to 0, add each dish','weighPlate')}
+ ${r('📷','Scan a packet','barcode','scan')}
+ ${r('🍽','Eating out','restaurants','eatOut')}
+ ${plate.tiffin?r('🍱','Stop packing a tiffin','back to a normal meal','tifOff'):r('🍱','Packing a tiffin','log it for later','tifOn')}
+ ${vratOn()?r('🙏','Not fasting today','show all foods','vratSet','data-v="0"'):r('🙏','Fasting today','vrat foods only','vratSet','data-v="1"')}
+ ${tp.length?r('🗓',"On today's menu",esc(tp.map(e=>shortN(e.name)).join(', ')),'weekMenu'):''}
+ ${S.people.length>1?r('👤','Logging for: '+esc(me().name),'switch person','switchMe'):''}
+ ${r('↩','Old plate layout','the 8.3 Plate page','pClassic')}
+ </div><div class="row sp" style="margin-top:12px;align-items:center"><span>Text size</span>${fzCtl()}</div></div>`)}
+Object.assign(A,{pMore:()=>pMoreSheet(),pM:e=>{const a=e.dataset.a;sheet('');if(A[a])A[a](e)},
+ pTab:e=>{pTab=e.dataset.v;render()},pQaTog:()=>{pQaO=!(pQaO||qaEd||plate.extras.length>0);if(!pQaO&&qaEd)qaEd=false;render()},
+ pClassic:()=>{S.plateClassic=1;save();render();toast('Old plate layout. Setup › App style switches back.')},
+ pDel:e=>{smUndo(e.dataset.id);render()},
+ pRe:e=>{const r=eRows[+e.dataset.i];if(!r)return;if(r.t==='h'){const B=eOpenByName(eKeyOf(r.e));if(B){if(isPc(B))plate.b[B.id]=(plate.b[B.id]||0)+1;else{plate.b[B.id]=(plate.b[B.id]||0)+1;delete plate.bg[B.id]}render();toast('On your plate: '+shortN(B.name));return}
+  const sm=smMeal;smMeal=plate.meal;eReAdd(r);smMeal=sm}}});
+{const _vs=vSetup;vSetup=function(){const h=_vs();if(!S.plateClassic)return h;return h.replace('<button class="link" data-act="eAgain"','<button class="link" data-act="pNew" style="display:block;margin-bottom:6px">Use the new Plate layout ›</button><button class="link" data-act="eAgain"')}}
+{const _lp=A.logPlate;A.logPlate=e=>{if(S.plateClassic||!plate||plate.tiffin||view!=='plate'||S.simple)return _lp(e);const m=plate.meal,sy=window.scrollY;_lp(e);if(view!=='plate'||!plate){plate=newPlate();plate.meal=m;view='plate';render();window.scrollTo(0,0)}}}
+A.pNew=()=>{delete S.plateClassic;save();go('plate')};
+{const _m=A.meal;A.meal=e=>{pTab=pTab;return _m(e)}}
+{const st=document.createElement('style');st.textContent=`
+.pmore{min-height:40px;font-weight:600;flex:none}.ehd{gap:8px}
+.psrch{display:block;width:100%;text-align:left;color:var(--muted);margin-top:10px;font:inherit;min-height:46px;cursor:pointer}
+.einm.pplt{border-color:var(--g);border-style:solid}.pph{font-size:15px}
+.pusual{margin-top:8px;border-color:var(--g)!important;font-weight:600}
+.tbody.phome{padding:4px 0}.tbody.phome .card{box-shadow:none;margin:0;border:0;border-top:1px solid var(--line);border-radius:0}.tbody.phome .card:first-child{border-top:0}
+.eddb .qag{margin-top:0}.pmr{display:flex;gap:10px;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;padding:6px 0}.pmr:first-child{border-top:0}
+body:not(.eat) .einm{top:6px}`;document.head.appendChild(st)}
+
+/* ===== Katori 8.4.1: Send to family = picture card + short link; phone Back steps back ===== */
+async function zPack(o){const raw=new TextEncoder().encode(JSON.stringify(o));let bytes=raw,z=0;
+ try{if(window.CompressionStream){const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(cs).arrayBuffer());z=1}}catch(e){bytes=raw;z=0}
+ let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return (z?'z':'j')+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function zUnpack(t){const z=t[0]==='z';let s=t.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ let out=u;if(z){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));out=new Uint8Array(await new Response(ds).arrayBuffer())}return JSON.parse(new TextDecoder().decode(out))}
+/* short form: {f:from,t:atSec36,b:[[name,remG,katoriG,unit,kcal,p,c,f,atSec36]]} -> old v2 object */
+function zToV2(o){return{v:2,from:o.f||'',at:parseInt(o.t||'0',36)*1000,b:(o.b||[]).map(x=>({n:x[0],r:+x[1],k:+x[2],u:x[3]||'katori',m:[+x[4],+x[5],+x[6],+x[7]],at:parseInt(x[8]||'0',36)*1000}))}}
+async function eRecvAny(code){if(/^[zj]/.test(code)&&!/^eyJ/.test(code)){try{const o=zToV2(await zUnpack(code));return eRecv(eB64(o))}catch(e){toast('That link could not be read');return 0}}return eRecv(code)}
+function eCard(B,from){const W=1080,RH=150,H=330+B.length*RH+150;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#F6EEDF';g.fillRect(0,0,W,H);g.fillStyle='#A3472A';g.fillRect(0,0,W,20);g.fillRect(0,H-20,W,20);
+ g.fillStyle='#A3472A';g.font="400 64px 'Yatra One', serif";g.fillText('Katori',70,120);
+ g.fillStyle='#4A1F10';g.font="600 44px Inter, sans-serif";g.fillText("Today from "+(from?from+"'s":'my')+' kitchen',70,200);
+ g.fillStyle='#7A5B4A';g.font="400 30px Inter, sans-serif";g.fillText(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),70,250);
+ let y=300;for(const b of B){const pc=isPc(b);const per=scale(perG(b),pc?(b.katoriG||1):(b.katoriG||150));
+  g.fillStyle='#FFF6EA';g.strokeStyle='#E2CBB4';g.lineWidth=3;const r=24,x0=60,w=W-120,h=RH-20;g.beginPath();g.roundRect?g.roundRect(x0,y,w,h,r):g.rect(x0,y,w,h);g.fill();g.stroke();
+  g.fillStyle='#2B1A12';g.font="600 42px Inter, sans-serif";let nm=eShort(b.name);while(g.measureText(nm).width>w-60&&nm.length>4)nm=nm.slice(0,-2);if(nm!==eShort(b.name))nm+='…';g.fillText(nm,x0+30,y+58);
+  g.fillStyle='#A3472A';g.font="600 32px Inter, sans-serif";g.fillText(`${r0(per.kcal)} cal · ${r1(per.p)} g protein per ${pc?un(b):'katori'}`,x0+30,y+105);y+=RH}
+ g.fillStyle='#7A5B4A';g.font="400 28px Inter, sans-serif";g.textAlign='center';g.fillText('Weighed at home · counted with Katori',W/2,H-60);
+ return c.toDataURL('image/png').split(',')[1]}
+eSend=async function(){const B=eSendList();if(!B.length){toast(smL('Cook and weigh a dish first','पहले कुछ पकाएँ और तौलें'));return}
+ const p=me()||{};const s36=t=>Math.round((t||Date.now())/1000).toString(36);
+ const o={f:p.name||'',t:s36(),b:B.map(b=>{const rem=addN(b.tot,b.eaten,-1);return[eShort(b.name).slice(0,40),r0(b.remG),r0(b.katoriG),un(b)==='katori'?'':un(b),r0(rem.kcal),r0(rem.p),r0(rem.c),r0(rem.f),s36(b.at)]})};
+ const base=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)?location.origin+'/':E_URL;
+ const link=base+'#z='+await zPack(o);
+ const txt=`🍲 ${p.name?p.name+"'s":'My'} kitchen today: ${B.map(b=>eShort(b.name)).join(' · ')}\n\nAdd to Katori ›\n${link}`;
+ try{await document.fonts.load("400 64px 'Yatra One'");await document.fonts.load("600 42px Inter")}catch(e){}
+ const b64=eCard(B,p.name);const name='katori-today.png';
+ const FS=window.Capacitor?.Plugins?.Filesystem,Sh=window.Capacitor?.Plugins?.Share;
+ if(FS&&Sh){try{const r=await FS.writeFile({path:name,data:b64,directory:'CACHE'});await Sh.share({title:'Katori',text:txt,files:[r.uri]});return}catch(e){if(String(e).toLowerCase().includes('cancel'))return}}
+ try{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ shareText(txt,'Katori')};
+A.eSend=()=>eSend();
+/* receive #z= links */
+try{const h=location.hash||'';const m=h.match(/^#z=([A-Za-z0-9_\-]+)/);if(m){localStorage.setItem('katori.inbox',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+eInbox=async function(){let c=null;try{c=localStorage.getItem('katori.inbox')}catch(e){}if(!c||!S.people.length)return;try{localStorage.removeItem('katori.inbox')}catch(e){}
+ const n=await eRecvAny(c);if(n){if(S.simple){eV='add';smMeal=mealNow()}render();toast(n>0?(n+' '+smL(n>1?'dishes added':'dish added','खाना जुड़ गया')):smL('Already added','पहले से जुड़ा है'))}};
+{const _ei=eImpSheet;eImpSheet=function(){_ei();const b=$('#eimg');if(!b)return;const old=b.onclick;b.onclick=async()=>{const t=$('#eim').value;const m=t.match(/#z=([A-Za-z0-9_\-]+)/);if(!m)return old();const n=await eRecvAny(m[1]);sheet('');if(S.simple)eV='add';render();toast(n>0?n+' '+smL('dishes added','खाना जुड़ गया'):smL('Already added','पहले से जुड़ा है'))}}}
+/* ---- phone Back: one step back, never straight out ---- */
+let kBackAt=0;
+function kBack(web){if($('#sheet').innerHTML){sheet('');return 1}
+ if(typeof draft!=='undefined'&&draft){if(draft.step===2){draft.step=1;render();return 1}draft=null;render();return 1}
+ if(S.simple&&S.people.length){if(eV!=='today'||eDay){eV='today';eQ='';eDay=null;render();window.scrollTo(0,0);return 1}}
+ else{if(view!=='today'||tv!=='day'||viewDay!==day()||(typeof setupPg!=='undefined'&&setupPg)){setupPg=null;tv='day';viewDay=day();go('today');window.scrollTo(0,0);return 1}}
+ if(web)return 0;
+ if(Date.now()-kBackAt<2500){AppP.exitApp();return 1}kBackAt=Date.now();toast(smL('Press back again to close Katori','Katori बंद करने के लिए फिर से back दबाएँ'));return 1}
+/* web: browser Back walks the same steps */
+if(!window.Capacitor?.isNativePlatform?.()){let kKey='',kPop=false;const key=()=>S.simple?'e/'+eV:view+'/'+tv+'/'+(view==='setup'&&setupPg?setupPg:'');
+ const _r=render;render=function(){_r();try{const k=key();if(!kKey){kKey=k;history.replaceState({kv:k},'');return}if(k!==kKey&&!kPop){history.pushState({kv:k},'')}kKey=k}catch(e){}};
+ window.addEventListener('popstate',e=>{if(e.state&&e.state.ks)return;kPop=true;const had=!!$('#sheet').innerHTML;if(!had)kBack(true);kPop=false;try{kKey=key()}catch(x){}})}
+/* ---- Today: Edit + Add per meal, no big add button ---- */
+eMealsCard=function(L,act,addAct='eAdd'){return `<div class="card emeals">${E_MEALS.map(([m])=>{const E=L.filter(e=>e.meal===m);const k=E.reduce((a,e)=>a+(+e.kcal||0),0);
+ return `<div class="emr emr2 emr3"><div class="emt"><span class="eml" style="white-space:nowrap"><b>${eMN(m)}</b></span><span class="emact">${E.length?`<button class="chip emed" data-act="${act}" data-m="${m}">✎ ${smL('Edit','बदलें')}</button>`:''}<button class="chip emad" data-act="${addAct}" data-m="${m}">+ ${smL('Add','जोड़ें')}</button></span></div>${E.length?`<span class="sub emit"><b style="color:var(--ink)">${r0(k)} ${smL('cal','कैलोरी')}</b> · ${esc(E.map(eNameQ).join(' · '))}</span>`:''}</div>`}).join('')}</div>`};
+{const _et=eToday;eToday=function(){return _et().replace(/<button class="btn ebtn" data-act="eAdd">[\s\S]*?<\/button>/,'')}}
+{const _vt=vToday;vToday=function(){const h=_vt();return h.replace(/<button class="btn ebtn" data-act="eCookAdd">[\s\S]*?<\/button>/,'')}}
+{const st=document.createElement('style');st.textContent=`.emr2{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}.emr2 .eml{min-width:0;flex:1}.emact{display:flex;gap:6px;flex:none}.emact .chip{min-height:40px;font-weight:700}.emad{border-color:var(--g)!important;color:var(--g)}.emr3{flex-direction:column;align-items:stretch!important;gap:4px}.emt{display:flex;justify-content:space-between;align-items:center;gap:8px}.emt .eml{min-width:0;display:flex!important;flex-direction:row!important;align-items:baseline;gap:5px;white-space:nowrap}.emit{display:block;font-size:13.5px;line-height:1.35}.emr3 .emact .chip{min-height:38px;padding:0 12px}#sheet [data-eid] input+span.sub{width:auto!important;min-width:30px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 4px}`;document.head.appendChild(st)}
+/* ---- safer remove: ✎ opens a small sheet, and every removal can be undone ---- */
+{const _su=smUndo;smUndo=function(id){const e=S.log.find(x=>x.id===id);_su(id);if(e)eUndoBar(e)}}
+function eUndoBar(e){let d=document.getElementById('eundo');if(!d){d=document.createElement('div');d.id='eundo';document.body.appendChild(d)}
+ d.innerHTML=`<span>${smL('Removed','हटाया')} ${esc(eShort(e.label||''))}</span><button>${smL('Undo','वापस')}</button>`;d.className='on';clearTimeout(window.__eut);window.__eut=setTimeout(()=>{d.className=''},7000);
+ d.querySelector('button').onclick=()=>{if(!S.log.find(x=>x.id===e.id)){S.log.push(e);const b=e.batchId&&S.batches.find(x=>x.id===e.batchId);if(b&&!b.done){b.remG=Math.max(0,(+b.remG||0)-(e.g||0));b.eaten=addN(b.eaten||N0,e)}save()}d.className='';render()}}
+function eEdSheet(id){const e=S.log.find(x=>x.id===id);if(!e)return;sheet(`<div class="ep"><div class="row sp" style="flex-wrap:nowrap"><h1 style="font-size:21px;margin:0">${esc(eShort(e.label))}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
+ <p class="sub" style="margin:4px 0 12px">${esc(String(e.qty||''))} · ${r0(e.kcal)} ${smL('cal','कैलोरी')} · ${r1(e.p)} g ${smL('protein','प्रोटीन')}</p>
+ <div class="row" style="gap:10px;flex-wrap:nowrap"><button class="btn ghost" data-act="closeSheet">${smL('Keep it','रहने दें')}</button><button class="btn" id="erm" style="background:#B3261E;border-color:#B3261E">${smL('Remove','हटाएँ')}</button></div></div>`);
+ $('#erm').onclick=()=>{sheet('');smUndo(id);render()}}
+{const _a=eAddV;eAddV=function(){return _a().replace(/<button class="x smx" data-act="eDel" data-id="([^"]+)" aria-label="[^"]*">×<\/button>/g,(m,id)=>`<button class="chip eedb" data-act="eEd" data-id="${id}" aria-label="${smL('Change or remove','बदलें या हटाएँ')}">✎</button>`)}}
+{const _p=vPlate;vPlate=function(){return _p().replace(/<button class="x smx" data-act="pDel" data-id="([^"]+)" aria-label="Remove">×<\/button>/g,(m,id)=>`<button class="chip eedb" data-act="eEd" data-id="${id}" aria-label="Change or remove">✎</button>`)}}
+A.eEd=e=>eEdSheet(e.dataset.id);
+/* ---- meal-appropriate foods when nothing matching was cooked ---- */
+const E_FB={Breakfast:[['g','poha'],['i','S_UPMA'],['i','S_WHITEBREAD','Bread / toast'],['i','M004'],['i','X_OATS','Oats (dry)'],['i','E012','Banana'],['g','chai'],['i','X_COFFEE'],['i','S_CORNFLAKES','Cornflakes'],['i','S_FROZPARATHA','Paratha']],
+ Snack:[['g','chai'],['i','X_COFFEE'],['i','E012','Banana'],['i','E001','Apple'],['i','S_NAMKEEN','Namkeen'],['i','S_DIGESTIVE','Biscuit'],['i','H001','Almonds']],
+ Lunch:[['g','dal'],['g','sabzi'],['g','rice'],['r'],['g','dahi']],Dinner:[['g','dal'],['g','sabzi'],['r'],['g','rice'],['g','dahi']]};
+function eFbRows(m){return (E_FB[m]||E_FB.Lunch).map(([t,k,nm])=>{if(t==='g'){const g=SM_GEN.find(x=>x.k===k);return g&&{t:'g',g,n:smL(g.n,g.hi),i:g.e,r:smL('typical','अंदाज़न')}}
+ if(t==='r')return{t:'r',n:smL('Roti','रोटी'),i:'🫓',r:''};const I=ING(k);if(!I)return null;const pg=pieceOf(k),sv=+I.servingG||0;
+ return{t:'i',id:k,n:nm||I.name,i:smEmo(nm||I.name),r:pg?r0(I.kcal*pg/100)+' '+smL('each','प्रति'):sv?r0(I.kcal*sv/100)+' '+smL('per serving','प्रति सर्विंग'):r0(I.kcal)+' / 100 g'}}).filter(Boolean)}
+{const _rf=eRowsFor;eRowsFor=function(m){if(eTabK!=='home')return _rf(m);const {f,all}=eHomeFor(m);const rows=f.map(b=>({t:'b',b,n:eShort(b.name),i:smEmo(b.name),r:eUnitKcal(b)}));
+ if(rows.length)return{rows};if(all.length&&(m==='Lunch'||m==='Dinner'))return _rf(m);return{rows:eFbRows(m),fb:1}}}
+{const _ra=eReAdd;eReAdd=function(r){if(r.t==='i')return eIngSheet(r.id);if(r.t==='r')return smPick({t:'roti',n:'Roti',e:'🫓'});return _ra(r)}}
+{const st=document.createElement('style');st.textContent=`.eedb{min-width:40px;min-height:36px;padding:0 10px;font-size:15px}
+#eundo{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:#2B1A12;color:#fff;border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#eundo.on{display:flex}#eundo button{background:none;border:0;color:#FFC98A;font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 6px}`;document.head.appendChild(st)}
+/* ---- one unit: "cal" everywhere on screen and in shared text ---- */
+{const fix=n=>{if(n.nodeType===3){if(/\bkcal\b/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bkcal\b/g,'cal').replace(/\bKcal\b/g,'Cal').replace(/\bKCAL\b/g,'CAL');return}
+  if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){if(n.placeholder&&/\bkcal\b/.test(n.placeholder))n.placeholder=n.placeholder.replace(/\bkcal\b/g,'cal');const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(/\bkcal\b/i.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/\bkcal\b/g,'cal').replace(/\bKcal\b/g,'Cal').replace(/\bKCAL\b/g,'CAL');
+   n.querySelectorAll&&n.querySelectorAll('[placeholder*="kcal"]').forEach(x=>x.placeholder=x.placeholder.replace(/\bkcal\b/g,'cal'))}};
+ try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix(document.body)}catch(e){}}
+{const _st=shareText;shareText=function(t,ti){return _st(String(t||'').replace(/\bkcal\b/g,'cal'),ti)}}
+{const _sf=shareFile;shareFile=function(n,b,m,ti,tx){return _sf(n,b,m,ti,typeof tx==='string'?tx.replace(/\bkcal\b/g,'cal'):tx)}}
+/* ---- compact "In your meal" box ---- */
+{const st=document.createElement('style');st.textContent=`.einm .einh{font-size:15px}.einm>.row>.num,.einm>.row>.sub{font-size:12.5px;white-space:nowrap}.einm>.row>.num b{font-size:13.5px}
+.einl{max-height:104px!important}.einl>.row{font-size:13px!important;padding:3px 0!important}.einl>.row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fzL .einl{max-height:120px!important}`;document.head.appendChild(st)}
+{const _a=eAddV;eAddV=function(){return _a().replace(/(<b>\d[\d,]*<\/b>) (cal|कैलोरी) · ([\d.]+) g (protein|प्रोटीन)/,(m,k,c,p)=>`${k} ${c} · ${Math.round(+p)} g P`)}}
+{const _p=vPlate;vPlate=function(){return _p().replace(/(<b>\d[\d,]*<\/b>) cal · ([\d.]+) g protein/,(m,k,p)=>`${k} cal · ${Math.round(+p)} g P`)}}
+/* ---- no "typical" on rows ---- */
+const eNoTyp=n=>String(n||'').replace(/\s*\((home, )?typical\)/ig,'').replace(/,?\s*typical\b/ig,'').trim();
+function eGenKcal(g){return g.cup?r0(g.cup.kcal)+' '+smL('per cup','प्रति कप'):r0(g.per.kcal*(+S.katoriMl||150)/100)+' '+smL('per katori','प्रति कटोरी')}
+{const _rf=eRowsFor;eRowsFor=function(m){const R=_rf(m);R.rows=R.rows.map(r=>({...r,n:eNoTyp(r.n),r:r.t==='g'?eGenKcal(r.g):eNoTyp(r.r)}));return R}}
+{const _a=eAddV;eAddV=function(){return _a().replace(/Typical home cooking \(estimate\)\. /,'').replace(/आम घर का खाना \(अंदाज़न\)। /,'')}}
+{const _s=eSearchRes;eSearchRes=function(q){return _s(q).replace(/\s*\((home, )?typical\)/ig,'')}}
+/* ---- rows show a rough portion: "1 katori · 195 cal" ---- */
+eUnitKcal=function(b){const pc=isPc(b);const k=r0(scale(perG(b),pc?(b.katoriG||1):(b.katoriG||+S.katoriMl||150)).kcal);return (pc?'1 '+un(b):smL('1 katori','1 कटोरी'))+' · '+k+' '+smL('cal','कैलोरी')};
+eGenKcal=function(g){return g.cup?smL('1 cup','1 कप')+' · '+r0(g.cup.kcal)+' '+smL('cal','कैलोरी'):smL('1 katori','1 कटोरी')+' · '+r0(g.per.kcal*(+S.katoriMl||150)/100)+' '+smL('cal','कैलोरी')};
+{const _fb=eFbRows;eFbRows=function(m){return _fb(m).map(r=>{if(r.t!=='i')return r;const I=ING(r.id);const pg=pieceOf(r.id),sv=+I.servingG||0;
+ const u=pg?(/slice|bread|toast/i.test(r.n+I.name)?smL('1 slice','1 स्लाइस'):/egg|banana|apple|paratha|biscuit/i.test(r.n)?'1 '+(r.n.match(/egg|banana|apple|paratha|biscuit/i)[0].toLowerCase()):smL('1 piece','1 पीस')):sv?(/coffee|chai|tea/i.test(r.n)?smL('1 cup','1 कप'):smL('1 bowl','1 कटोरी')):'40 g';
+ const g=pg||sv||40;return{...r,r:u+' · '+r0(I.kcal*g/100)+' '+smL('cal','कैलोरी')}})}}
+{const _rf2=eRowsFor;eRowsFor=function(m){const R=_rf2(m);if(eTabK==='home')R.rows=R.rows.map(r=>r.t==='r'?{...r,r:smL('1 roti','1 रोटी')+' · '+r0(addN(ingN('A019',S.roti.attaG),N0).kcal)+' '+smL('cal','कैलोरी')}:r);return R}}
+{const st=document.createElement('style');st.textContent=`.elr{font-size:11.5px!important;white-space:nowrap;max-width:48%!important}.eln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`;document.head.appendChild(st)}
+/* ---- search with the keyboard open: results right under the box ---- */
+try{const mv=document.querySelector('meta[name=viewport]');if(mv&&!/interactive-widget/.test(mv.content))mv.content+=', interactive-widget=resizes-content'}catch(e){}
+{const _a=eAddV;eAddV=function(){const h=_a();const L=smToday().filter(e=>e.meal===smMeal);const k=L.reduce((a,e)=>a+(+e.kcal||0),0);
+ return h.replace('<input class="t esrch" id="es"',`<div class="eslim">${curLang()==='hi'?eMN(smMeal)+' में':'In your '+eMN(smMeal).toLowerCase()}: <b>${r0(k)} ${smL('cal','कैलोरी')}</b></div><div class="esw"><input class="t esrch" id="es"`).replace('<div id="eres">',`<button class="esx" data-act="eSx" aria-label="${smL('Close search','खोज बंद')}">✕</button></div><div id="eres">`)}}
+{const _b=eBind;eBind=function(){_b();const s=$('#es');const B=document.body;if(!s){B.classList.remove('esrch-on');return}
+ if(!eQ&&document.activeElement!==s)B.classList.remove('esrch-on');
+ s.onfocus=()=>{B.classList.add('esrch-on');setTimeout(()=>{const y=s.getBoundingClientRect().top+window.scrollY-12;window.scrollTo({top:Math.max(0,y)})},60);setTimeout(()=>{const y=s.getBoundingClientRect().top+window.scrollY-12;window.scrollTo({top:Math.max(0,y)})},400)};
+ s.onblur=()=>setTimeout(()=>{if(!eQ&&document.activeElement!==s)B.classList.remove('esrch-on')},250)}}
+A.eSx=()=>{eQ='';document.body.classList.remove('esrch-on');render()};
+{const st=document.createElement('style');st.textContent=`.esrch:focus,.esrch:focus-visible{outline:none!important;box-shadow:none!important}
+.esw{position:relative}.esw .esrch{padding-right:44px}.esx{display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;font-size:18px;color:var(--muted)}
+.eslim{display:none;font-size:13px;color:var(--muted);margin:8px 2px 0}
+body.esrch-on .einm,body.esrch-on .btabs,body.esrch-on .tbody,body.esrch-on .edd,body.esrch-on .eddb,body.esrch-on .etwo,body.esrch-on .edone,body.esrch-on .enav,body.esrch-on .efoot{display:none!important}
+body.esrch-on .eslim{display:block}body.esrch-on .esx{display:block}body.esrch-on #app{padding-bottom:40vh!important}`;document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent=`.einm .eedb{border:0!important;background:none!important;min-width:36px;min-height:30px;height:30px;padding:0 4px;font-size:15px;color:var(--muted);margin:0 -6px 0 0}
+.einl>.row{min-height:32px;padding:0!important}.einl{max-height:172px!important;overflow:auto}html.fzL .einl{max-height:190px!important}
+.einl>.row .num{font-size:12.5px}.einl>.row>span:first-child{font-size:13px}`;document.head.appendChild(st)}
+/* ---- meal box: title = meal name, one Edit in the corner, plain rows ---- */
+function eMealEd(m,toAdd){if(S.simple)viewDay=smDay();editMeal(m);const c=$('#sheet .row:last-child');if(c&&!$('#emadd')){const d=document.createElement('button');d.id='emadd';d.className='link';d.style.cssText='display:block;margin:10px auto 0;font-weight:700;font-size:15px';d.textContent='+ '+smL('Add more to','और जोड़ें:')+' '+eMN(m).toLowerCase();c.after(d);
+ d.onclick=()=>{sheet('');if(S.simple){smMeal=m;eV='add';render()}else{if(!plate)plate=newPlate();plate.meal=m;go('plate')}}}}
+const eBoxFix=(h,m)=>h.replace(/<button class="chip eedb"[^>]*>✎<\/button>/g,'').replace(/<b class="einh">[^<]*<\/b>/,`<b class="einh">${eMN(m)}</b>`).replace(/(<div class="einm[^"]*"><div class="row sp" style="flex-wrap:nowrap">)(<b class="einh">[^<]*<\/b>)(<span class="num">[\s\S]*?<\/span>)(<\/div>)/,(x,a,b,c,d)=>`${a}${b}<span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap">${c}<button class="link emeb" data-act="eMealEd" data-m="${m}">✎ ${smL('Edit','बदलें')}</button></span>${d}`);
+{const _a=eAddV;eAddV=function(){return eBoxFix(_a(),smMeal)}}
+{const _p=vPlate;vPlate=function(){const h=_p();if(S.plateClassic||!plate)return h;return eBoxFix(h,plate.meal)}}
+A.eMealEd=e=>eMealEd(e.dataset.m);
+{const _em=A.eMeal;A.eMeal=e=>eMealEd(e.dataset.m)}
+{const st=document.createElement('style');st.textContent=`.emeb{padding:0 2px;min-height:36px;font-weight:700;font-size:13.5px;white-space:nowrap}`;document.head.appendChild(st)}
+/* hide the keyboard as soon as results are scrolled or touched; typed text stays */
+{const _b=eBind;eBind=function(){_b();const s=$('#es'),r=$('#eres');if(!s||!r)return;const hide=()=>{if(document.activeElement===s&&eQ)s.blur()};
+ r.addEventListener('touchstart',hide,{passive:true});r.addEventListener('pointerdown',hide);}}
+window.addEventListener('touchmove',()=>{const s=document.getElementById('es');if(s&&document.activeElement===s&&eQ&&document.body.classList.contains('esrch-on'))s.blur()},{passive:true});
+/* ---- Cooked at home: only foods that belong to the meal ---- */
+const E_BF_RX=/poha|upma|chilla|cheela|dosa|idli|uttapam|paratha|thepla|dhokla|khaman|oats|daliya|dalia|sheera|sabudana|pancake|toast|sandwich|omelette|bhurji|egg|muesli|granola|smoothie|chai|coffee|tea|milk|vada|appam|puttu|pongal|halwa|kheer|fruit/i;
+const E_SN_RX=/chai|coffee|tea|pakora|bhaji|samosa|dhokla|khaman|chivda|namkeen|chaat|bhel|sev|laddu|ladoo|cake|cookie|biscuit|fruit|makhana|chana|sprout|sandwich|toast|tikki|cutlet|vada|smoothie|shake|lassi|chaas|poha|upma/i;
+const E_BFO_RX=/poha|upma|oats|daliya|dalia|sheera|muesli|granola|cornflakes|pancake|chai|coffee|\btea\b|smoothie/i;
+{const _h=eHomeFor;eHomeFor=function(m){const R=_h(m);const atM=new Set(eHist(m,0,1).map(eKeyOf));
+ if(m!=='Breakfast'&&m!=='Snack'){const ok=b=>atM.has(eShort(b.name).toLowerCase())||!E_BFO_RX.test(b.name);R.f=R.f.filter(ok);R.all=R.all.filter(ok);return R}const rx=m==='Breakfast'?E_BF_RX:E_SN_RX;
+ R.f=R.all.filter(b=>{const k=eShort(b.name).toLowerCase();return atM.has(k)||rx.test(b.name)});return R}}
+/* ---- Edit sheet: "1 cup", "2 slices", "1 katori" instead of "× portion" ---- */
+const eFr={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function eQtyNum(q){const m=String(q||'').replace(/^🍱 /,'').match(/^(\d+(?:\.\d+)?)?\s*([½¼¾⅓⅔])?\s+([^(×]+?)\s*(?:\(.*)?$/);if(!m||(!m[1]&&!m[2]))return null;return{v:(+m[1]||0)+(eFr[m[2]]||0),u:m[3].trim()}}
+{const _am=amtOf;amtOf=function(e){const a=_am(e);const b=e.batchId&&S.batches.find(x=>x.id===e.batchId);
+ if(b&&e.g>0&&!isPc(b)&&b.katoriG>0){const v=r1(e.g/b.katoriG);return{v,u:v===1?smL('katori','कटोरी'):smL('katoris','कटोरी'),base:e.g/b.katoriG}}
+ if(a.u==='× portion'){const q=eQtyNum(e.qty);if(q&&q.v>0)return{v:r1(q.v),u:q.u,base:q.v,qn:1}}return a}}
+function ePlu(u,n){u=String(u||'');if(n>1&&!/s$/i.test(u)&&/^[a-z]+$/i.test(u))return u+(/(ch|sh)$/i.test(u)?'es':'s');if(n<=1&&/[^s]s$/i.test(u)&&!/(glass|katoris?)$/i.test(u))return u.replace(/es$/i,m=>/(ches|shes)$/i.test(u)?'':'e').replace(/s$/i,'');return u}
+{const _ed=editMeal;editMeal=function(m){_ed(m);const L=S.log.filter(e=>e.person===S.me&&e.day===viewDay&&e.meal===m);const go=$('#emgo');if(!go)return;const orig=go.onclick;
+ go.onclick=()=>{const fix=L.map(e=>{const a=amtOf(e);const inp=$(`[data-eid="${e.id}"] input`);return a.qn&&inp?{e,nv:+inp.value,u:a.u,v:a.v}:null}).filter(Boolean);orig();
+  for(const x of fix){if(x.nv>0&&Math.abs(x.nv-x.v)>1e-9&&S.log.includes(x.e)){x.e.qty=frac(x.nv)+' '+ePlu(x.u,x.nv);delete x.e.mul}}save();render()}}}
+/* ---- no empty space at the bottom: pages end just above the bottom bar ---- */
+function kNavH(){const n=[...document.querySelectorAll('nav,.enav')].find(x=>getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>0);
+ const h=n?Math.ceil(window.innerHeight-n.getBoundingClientRect().top):0;document.documentElement.style.setProperty('--knavh',Math.max(0,Math.min(h,140))+'px')}
+window.addEventListener('resize',()=>kNavH());
+{const _r=render;render=function(){_r.apply(this,arguments);try{kNavH();setTimeout(kNavH,30);const f=document.getElementById('fab');const fv=f&&getComputedStyle(f).display!=='none'&&f.getBoundingClientRect().height>0;document.body.classList.toggle('kfab',!!fv)}catch(e){}}}
+{const st=document.createElement('style');st.textContent=`body{padding-bottom:calc(var(--knavh,64px) + 10px)!important}html body:not(.kfab):not(.kx1):not(.kx2) #app{padding-bottom:6px!important}html body.kfab:not(.kx1):not(.kx2) #app{padding-bottom:76px!important}html body.esrch-on:not(.kx1):not(.kx2) #app{padding-bottom:40vh!important}`;document.head.appendChild(st)}
+/* ---- search rows speak the same way: "1 slice · 83 cal", "100 g · 331 cal" ---- */
+{const _s2=eSearchRes;eSearchRes=function(q){return _s2(q).replace(/<span>([^<]*)<\/span><span class="sub num">(\d[\d,.]*) \/ (piece|serving|100 g)<\/span>/g,(w,n,k,u)=>{
+ const uu=u==='100 g'?'100 g':u==='serving'?smL('1 serving','1 सर्विंग'):/slice/i.test(n)?smL('1 slice','1 स्लाइस'):/restaurant/i.test(n)?smL('1 plate','1 प्लेट'):smL('1 piece','1 पीस');
+ return `<span>${n}</span><span class="sub num">${uu} · ${k} ${smL('cal','कैलोरी')}</span>`})}}
+{const st=document.createElement('style');st.textContent=`.eres button{display:flex!important;align-items:center;justify-content:space-between;gap:8px;text-align:left}.eres button>span:first-child{flex:1;min-width:0}.eres button>.sub.num{flex:none;white-space:nowrap;font-size:12px!important;max-width:46%;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)}
+
 const AppP=window.Capacitor?.Plugins?.App;
-if(AppP)AppP.addListener('backButton',()=>{if($('#sheet').innerHTML){sheet('');return}if(draft){if(draft.step===2){draft.step=1;render();return}draft=null;render();return}if(view==='setup'&&setupPg){setupPg=null;render();window.scrollTo(0,0);return}if(view!=='today'){go('today');return}AppP.exitApp()});
+if(AppP)AppP.addListener('backButton',()=>{kBack(false)});
 {const h=(location.hash.match(/go=(\w+)/)||[])[1];if(h&&['today','plate','cook','setup'].includes(h)&&S.people.length){view=h;if(h==='plate'&&!plate)plate=newPlate();try{history.replaceState(null,'','index.html')}catch(e){}}}
 render();
 setTimeout(()=>{try{setReminder(true)}catch(e){}},1500);setTimeout(()=>{try{setDin(true)}catch(e){}},2200);
