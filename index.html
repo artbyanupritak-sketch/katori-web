@@ -1064,7 +1064,7 @@ function nudge(t,p){if(viewDay!==day())return '';const T=macroT(p);const h=new D
   if(h<11||pl<10)return '';
   const x=protOpts(true).filter(x=>x.n.kcal<=Math.max(kl,0))[0];const nm=mealNow()==='Snack'?'as a snack':'at '+mealNow().toLowerCase();
   return x?`<div class="nudge"><span>💪</span><span><b>${r0(pl)} g protein to go.</b> ${esc(x.t)} ${nm} adds ${r0(x.n.p)} g for ${r0(x.n.kcal)} kcal.</span></div>`:''}
-const CK0=[{id:'wat',name:'Water, 8 glasses'},{id:'vit',name:'Vitamins'}];
+const CK0=[];const CK_OLD=[{id:'wat',name:'Water, 8 glasses'},{id:'vit',name:'Vitamins'}];
 const checks=()=>S.checks||CK0;
 const ckDone=(d)=>((S.ckDone||{})[S.me]||{})[d||day()]||[];
 function checkCard(){const L=checks();if(!L.length)return '';const D=ckDone(viewDay);
@@ -1562,7 +1562,7 @@ function vSetupAll(){
    <p class="note" style="margin:8px 0 0">Measure once: weigh the atta before kneading, count the rotis you make, divide. ${r0(ingN('A019',S.roti.attaG).kcal)} kcal per roti without ghee. <button class="link" data-act="rotiW" style="padding:4px 0;font-weight:700">⚖ Weigh to find it</button></p></div>
   <h2>Curd</h2><div class="card"><div class="row sp"><span class="n">Curd in one katori</span><input class="g num" inputmode="decimal" data-set="curdKatoriG" value="${esc(S.curdKatoriG||150)}" aria-label="Curd grams per katori"><span class="sub">g</span></div></div>
   ${HC()?`<h2>Steps</h2>${hcBlock(day()).replace('margin:10px 0;','margin:0 0 8px;')}${hcOn()?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="chip" data-act="hcRefresh">⟳ Refresh now</button><button class="chip" data-act="hcSettings">Health Connect settings</button><button class="chip" data-act="hcStop">Stop automatic steps</button></div><p class="note">Updates when you open or return to Katori, and every 5 minutes while it is open. Samsung Health shares steps with Health Connect every so often, so the newest steps can take a little while to appear. Steps never change your calorie budget.</p>`:''}`:''}
-  <h2>Daily checklist</h2><div class="card"><p class="note" style="margin:0 0 4px">Ticked on Today. No calories.</p>${checks().map(c=>`<div class="item"><span class="n">${esc(c.name)}</span><button class="x" data-act="ckDel" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')}<div class="row" style="margin-top:6px"><input class="t" id="ckNew" placeholder="Add: e.g. Vitamin D, 2 L water" style="height:40px"><button class="btn small" data-act="ckAdd">Add</button></div></div>
+  <h2>Reminders</h2><div class="card"><p class="note" style="margin:0 0 4px">Off unless you add one: medicine, water, vitamins, anything. Each shows as a tick on Today. No calories.</p>${checks().map(c=>`<div class="item"><span class="n">${esc(c.name)}</span><button class="x" data-act="ckDel" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')}<div class="row" style="margin-top:6px"><input class="t" id="ckNew" placeholder="Add a reminder: e.g. medicine, water" style="height:40px"><button class="btn small" data-act="ckAdd">Add</button></div></div>
   <h2>Weight</h2><div class="chips" style="margin:0 0 6px"><button class="chip ${wU()==='kg'?'sel':''}" data-act="wzUnit" data-u="kg">kg · cm</button><button class="chip ${wU()==='lb'?'sel':''}" data-act="wzUnit" data-u="lb">lb · feet and inches</button></div>${weightCard()}
   <h2>Feature use</h2><div class="card"><button class="link" data-act="fuOpen" style="padding:0">See which features you use, and which you haven't tried</button></div>
   <h2>What's new</h2><div class="card"><button class="link" data-act="wnShow" style="padding:0">Show the "New in 6.9" card on Today again</button></div>
@@ -1572,7 +1572,7 @@ function vSetupAll(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.3.1 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.3.2 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.3.1 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.3.2 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -3612,6 +3612,19 @@ Object.assign(A,{eTabK:e=>{eTabK=e.dataset.v;render()},eQaTog:()=>{eQaOpen=!eQaO
 .edd{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin-top:12px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font:inherit;font-weight:600;font-size:15px;color:inherit}
 .edd.open{border-radius:14px 14px 0 0}.eddb{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:8px 12px 10px}
 .edone{margin-top:14px}body.eat #app{padding-bottom:96px}`;document.head.appendChild(st)}
+
+/* ===== Katori 8.3.2: reminders are opt-in (no water/vitamin defaults) ===== */
+try{if(!S.checks){const used=new Set();Object.values(S.ckDone||{}).forEach(P=>Object.values(P||{}).forEach(L=>(L||[]).forEach(id=>used.add(id))));S.checks=CK_OLD.filter(c=>used.has(c.id));save()}}catch(e){}
+function eRemSheet(){sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('Reminders','याद दिलाएँ')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
+ <p class="note" style="margin:4px 0 8px">${smL('Off unless you add one: medicine, water, vitamins, anything. Each shows as a tick on Today. No calories.','जब तक आप न जोड़ें, बंद। दवा, पानी, विटामिन, कुछ भी। हर एक आज वाले पेज पर टिक बनकर दिखेगा। कैलोरी नहीं।')}</p>
+ <div class="card" style="padding:4px 12px">${checks().map(c=>`<div class="row sp smli" style="flex-wrap:nowrap"><span>${esc(c.name)}</span><button class="x smx" data-rdel="${c.id}" aria-label="${smL('Remove','हटाएँ')}">×</button></div>`).join('')||`<p class="sub" style="margin:8px 0">${smL('No reminders yet.','अभी कोई नहीं।')}</p>`}</div>
+ <div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><input class="t" id="erN" placeholder="${smL('Add: e.g. medicine, water','जोड़ें: जैसे दवा, पानी')}" style="flex:1"><button class="btn small" id="erA" style="width:auto">${smL('Add','जोड़ें')}</button></div></div>`);
+ $('#sheet').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{S.checks=checks().filter(c=>c.id!==b.dataset.rdel);save();render();eRemSheet()});
+ $('#erA').onclick=()=>{const v=($('#erN').value||'').trim();if(!v)return;S.checks=[...checks(),{id:uid(),name:v.slice(0,40)}];save();render();eRemSheet();try{setReminder(true)}catch(e){}}}
+{const _me=eMeV;eMeV=function(){const h=_me();const n=checks().length;const r=`<button class="set" data-act="eRem"><span>⏰ ${smL('Reminders','याद दिलाएँ')}</span><span class="sub">${n?n+' ›':smL('Off ›','बंद ›')}</span></button>`;
+ const i=h.indexOf('<button class="set" data-act="eQaEd"');return i>=0?h.slice(0,i)+r+h.slice(i):h+r}}
+{const _et=eToday;eToday=function(){const h=_et();if(!checks().length||smDay()!==day())return h;const i=h.indexOf('<button class="btn ebtn"');return i>=0?h.slice(0,i)+checkCard()+h.slice(i):h}}
+A.eRem=()=>eRemSheet();
 
 const AppP=window.Capacitor?.Plugins?.App;
 if(AppP)AppP.addListener('backButton',()=>{if($('#sheet').innerHTML){sheet('');return}if(draft){if(draft.step===2){draft.step=1;render();return}draft=null;render();return}if(view==='setup'&&setupPg){setupPg=null;render();window.scrollTo(0,0);return}if(view!=='today'){go('today');return}AppP.exitApp()});
