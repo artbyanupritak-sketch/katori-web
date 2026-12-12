@@ -1572,7 +1572,7 @@ function vSetupAll(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.4.6 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.4.8 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -3287,7 +3287,7 @@ function eUnitKcal(b){return isPc(b)?r0(scale(perG(b),b.katoriG||1).kcal)+' '+sm
 function eMealNow(){return eDay&&eDay!==day()?'Lunch':mealNow()}
 /* ---- eater Today ---- */
 function eDayCard(t,p){const goal=+p.kcal||1800,pg=+p.prot||60;const left=r0(goal-t.kcal);const f=Math.min(100,t.kcal/goal*100);
- return `<div class="card ecard"><div class="ebig">${left>=0?`<b>${left.toLocaleString()}</b> <span>${smL('calories left','कैलोरी बाकी')}</span>`:`<b class="over">${(-left).toLocaleString()}</b> <span>${smL('calories over','कैलोरी ज़्यादा')}</span>`}</div>
+ return `<div class="card ecard"><div class="ebig">${left>=0?`<b>${left.toLocaleString()}</b> <span>${smL('Cal left','कैलोरी बाकी')}</span>`:`<b class="over">${(-left).toLocaleString()}</b> <span>${smL('Cal over','कैलोरी ज़्यादा')}</span>`}</div>
  <div class="sub" style="margin-top:4px">${curLang()==='hi'?`${goal.toLocaleString()} में से ${r0(t.kcal).toLocaleString()} खाया`:`${r0(t.kcal).toLocaleString()} eaten of ${goal.toLocaleString()}`}</div><div class="ebar"><i style="width:${f}%"></i></div>
  <div class="row sp" style="margin-top:10px;flex-wrap:nowrap"><span><b>${smL('Protein','प्रोटीन')}</b> ${curLang()==='hi'?`${pg} में से ${r0(t.p)} ग्राम`:`${r0(t.p)} of ${pg} g`}</span><button class="link" data-act="eMore" style="padding:0;font-weight:600;flex:none">${eMore?smL('Less ▴','कम ▴'):smL('More ›','और ›')}</button></div><div class="ebar g"><i style="width:${Math.min(100,t.p/pg*100)}%"></i></div>
  ${eMore?`<div class="row sp sub" style="margin-top:8px"><span>${smL('Carbs','कार्ब्स')} ${r0(t.c)} g</span><span>${smL('Fat','फैट')} ${r0(t.f)} g</span></div>`:''}</div>`}
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.4.6 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.4.8 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -3783,12 +3783,12 @@ function eFbRows(m){return (E_FB[m]||E_FB.Lunch).map(([t,k,nm])=>{if(t==='g'){co
 #eundo{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:#2B1A12;color:#fff;border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #eundo.on{display:flex}#eundo button{background:none;border:0;color:#FFC98A;font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 6px}`;document.head.appendChild(st)}
 /* ---- one unit: "cal" everywhere on screen and in shared text ---- */
-{const fix=n=>{if(n.nodeType===3){if(/\bkcal\b/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bkcal\b/g,'cal').replace(/\bKcal\b/g,'Cal').replace(/\bKCAL\b/g,'CAL');return}
-  if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){if(n.placeholder&&/\bkcal\b/.test(n.placeholder))n.placeholder=n.placeholder.replace(/\bkcal\b/g,'cal');const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(/\bkcal\b/i.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/\bkcal\b/g,'cal').replace(/\bKcal\b/g,'Cal').replace(/\bKCAL\b/g,'CAL');
-   n.querySelectorAll&&n.querySelectorAll('[placeholder*="kcal"]').forEach(x=>x.placeholder=x.placeholder.replace(/\bkcal\b/g,'cal'))}};
+{const fix=n=>{if(n.nodeType===3){if(/\b(kcal|Kcal|KCAL|cal)\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\b(kcal|Kcal|KCAL|cal)\b/g,'Cal');return}
+  if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){if(n.placeholder&&/\bkcal\b/.test(n.placeholder))n.placeholder=n.placeholder.replace(/\b(kcal|cal)\b/g,'Cal');const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(/\b(kcal|Kcal|KCAL|cal)\b/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/\b(kcal|Kcal|KCAL|cal)\b/g,'Cal');
+   n.querySelectorAll&&n.querySelectorAll('[placeholder*="kcal"]').forEach(x=>x.placeholder=x.placeholder.replace(/\b(kcal|cal)\b/g,'Cal'))}};
  try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix(document.body)}catch(e){}}
-{const _st=shareText;shareText=function(t,ti){return _st(String(t||'').replace(/\bkcal\b/g,'cal'),ti)}}
-{const _sf=shareFile;shareFile=function(n,b,m,ti,tx){return _sf(n,b,m,ti,typeof tx==='string'?tx.replace(/\bkcal\b/g,'cal'):tx)}}
+{const _st=shareText;shareText=function(t,ti){return _st(String(t||'').replace(/\b(kcal|cal)\b/g,'Cal'),ti)}}
+{const _sf=shareFile;shareFile=function(n,b,m,ti,tx){return _sf(n,b,m,ti,typeof tx==='string'?tx.replace(/\b(kcal|cal)\b/g,'Cal'):tx)}}
 /* ---- compact "In your meal" box ---- */
 {const st=document.createElement('style');st.textContent=`.einm .einh{font-size:15px}.einm>.row>.num,.einm>.row>.sub{font-size:12.5px;white-space:nowrap}.einm>.row>.num b{font-size:13.5px}
 .einl{max-height:104px!important}.einl>.row{font-size:13px!important;padding:3px 0!important}.einl>.row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4092,6 +4092,121 @@ function kFamRows(m){const F=(S.ings||[]).filter(i=>i.fam&&i.name);if(!F.length)
  const fam=kFamRows(m);if(!fam.length)return R;const B=(R.rows||[]).filter(r=>r.t==='b');const seen=new Set(B.map(r=>String(r.n).toLowerCase()));
  return{rows:B.concat(fam.filter(r=>!seen.has(String(r.n).toLowerCase())))}}}
 {const _ks=kShort;kShort=async function(kind,code,longLink){const v=await _ks(kind,code,longLink);if(v===longLink)setTimeout(()=>toast(smL('Long link sent. Short links start once Katori web storage is set up.','लंबा लिंक भेजा गया।')),300);return v}}
+
+/* ---- 8.4.7: one clear "I cook / I mostly eat" switch at the top of Setup (cook) and Me (eater) ---- */
+function kModeCard(){const on=!!S.simple;
+ const b=(me,ic,t,s,act)=>`<button class="kmb${me?' sel':''}" ${me?'aria-pressed="true"':`data-act="${act}"`}><span class="kmi">${ic}</span><b>${t}</b><small>${s}</small>${me?`<span class="kmk">✓ ${smL('On','चालू')}</span>`:''}</button>`;
+ return `<div class="card kmode"><div class="kmh">${smL('How do you use Katori?','आप Katori कैसे इस्तेमाल करते हैं?')}</div><div class="kmr">`
+  +b(!on,'🍳',smL('I cook','मैं बनाती/बनाता हूँ'),smL('Cook, weigh, recipes, pantry','पकाना, तौलना, रेसिपी, पैंट्री'),'smFull')
+  +b(on,'🍽',smL('I mostly eat','मैं ज़्यादातर खाता/खाती हूँ'),smL('Just tap what you ate','जो खाया उस पर टैप करें'),'smOn')
+  +`</div><p class="note" style="margin:8px 2px 0">${smL('Switch any time. Your dishes and logs stay.','कभी भी बदलें। आपका खाना और रिकॉर्ड रहेंगे।')}</p></div>`}
+{const _vs=vSetup;vSetup=function(){let h=_vs();if(typeof setupPg!=='undefined'&&setupPg)return h;
+ h=h.replace(/<b>App style<\/b><div class="chips"[\s\S]*?<\/p>/,'').replace(/<b>ऐप का तरीका<\/b><div class="chips"[\s\S]*?<\/p>/,'');
+ let sm='';const m=h.match(/<div class="card smstyle">[\s\S]*?<\/div><\/div>/);if(m){sm=m[0];h=h.replace(sm,'')}
+ const k='<input class="t" id="sgq"';return h.includes(k)?h.replace(k,kModeCard()+sm+k):kModeCard()+sm+h}}
+{const _me=eMeV;eMeV=function(){let h=_me();h=h.replace(/<div class="card eset"><button class="set" data-act="smFull"[\s\S]*?<\/div>/,'');
+ const i=h.indexOf('</div>',h.indexOf('class="ehd"'));return i>0?h.slice(0,i+6)+kModeCard()+h.slice(i+6):kModeCard()+h}}
+{const st=document.createElement('style');st.textContent=`.kmode{padding:14px}.kmh{font-weight:700;font-size:1.05em;margin:0 2px 10px}
+.kmr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kmb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);color:inherit;font:inherit;min-height:44px}
+.kmb .kmi{font-size:1.5em;line-height:1}.kmb b{font-size:1em;line-height:1.2}.kmb small{font-size:.85em;color:var(--sub,#777);line-height:1.25}
+.kmb.sel{border:2.5px solid var(--g);background:color-mix(in srgb,var(--g) 9%,transparent)}
+.kmb .kmk{position:absolute;top:8px;right:10px;font-size:.8em;font-weight:700;color:var(--g)}`;document.head.appendChild(st)}
+/* ---- 8.4.7 search: always find the closest foods (word by word, plurals, spelling slips, Katori's own recipe book), source tag on each row ---- */
+let kSrchOn=0,KH=null;
+const KSYN0={doughnut:'donut',doughnuts:'donut',golgappa:'pani puri',golgappe:'pani puri',puchka:'pani puri',phuchka:'pani puri',ladoo:'laddu',laddoo:'laddu',ladu:'laddu',burfi:'barfi',barfee:'barfi',momo:'momos',chapati:'roti',chapatti:'roti',phulka:'roti',curd:'dahi',yogurt:'dahi',yoghurt:'dahi',brinjal:'baingan',eggplant:'baingan',aubergine:'baingan',ladyfinger:'bhindi',okra:'bhindi',cottage:'paneer',biscuit:'cookie',biscuits:'cookie',soda:'cola',coke:'cola',frankie:'roll',kathi:'roll',kati:'roll',wrap:'roll',chola:'chole',chana:'chole',rajmah:'rajma',dosai:'dosa',idly:'idli',upma:'upma',poori:'puri',pastries:'pastry',sevpuri:'sev puri',bhelpuri:'bhel'};
+const KSYN=Object.fromEntries(Object.entries(KSYN0).filter(([k])=>!/^(curd|yogurt|yoghurt|cottage|biscuit|biscuits|soda|coke|chana|frankie|kathi|kati|wrap|chapati|chapatti|phulka)$/.test(k)));
+const KSTOP=new Set(['and','with','the','of','a','in','my','home','made','homemade','fresh','plain','one','1','2','piece','pieces','plate','bowl','cup','glass','slice','small','big','large','medium','veg','style','indian','desi','masala','fried','tandoori']);
+const kStem=w=>w.length>4?w.replace(/ies$/,'y').replace(/(es|s)$/,''):w;
+function kLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
+function kHome(){if(KH)return KH;KH=[];try{for(const r of window.STARTER_RECIPES||[]){if(!r||!r.name||!Array.isArray(r.items)||!(+r.cookedG>0))continue;const t={kcal:0,p:0,c:0,f:0};
+ for(const [id,g] of r.items){const I=allIngs().find(i=>i.id===id);if(!I)continue;t.kcal+=(+I.kcal||0)*g/100;t.p+=(+I.p||0)*g/100;t.c+=(+I.c||0)*g/100;t.f+=(+I.f||0)*g/100}
+ if(!(t.kcal>0))continue;const k=100/r.cookedG;const pc=r.unit&&!/katori|bowl|cup|serving|glass/i.test(r.unit)&&+r.count>0;
+ KH.push({id:'H_'+r.id,name:r.name,g:'Home recipe',kcal:+(t.kcal*k).toFixed(1),p:+(t.p*k).toFixed(1),c:+(t.c*k).toFixed(1),f:+(t.f*k).toFixed(1),...(pc?{pieceG:+(r.cookedG/r.count).toFixed(1),unit:r.unit}:{servingG:+S.katoriMl||150}),src:'Katori recipe book (estimate)'})}}catch(e){}return KH}
+function kWith(f){const L0=window.SEED_INGREDIENTS;window.SEED_INGREDIENTS=(L0||[]).concat(kHome());kSrchOn=1;try{return f()}finally{window.SEED_INGREDIENTS=L0;kSrchOn=0}}
+{const _ei=eIngSheet;eIngSheet=function(id){if(String(id).startsWith('H_')&&!(S.ings||[]).some(i=>i.id===id)){const h=kHome().find(x=>x.id===id);if(h){S.ings=S.ings||[];S.ings.push({...h});save()}}return _ei(id)}}
+function kWords(q){return String(q||'').toLowerCase().replace(/[^a-z0-9ऀ-ॿ ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>KSYN[w]||w).join(' ').split(' ')}
+function kNameW(nm){return nm.toLowerCase().replace(/[^a-z0-9ऀ-ॿ ]+/g,' ').split(/\s+/).filter(Boolean)}
+const KALT={curd:['curd','dahi','yogurt'],yogurt:['yogurt','dahi','curd'],biscuit:['biscuit','cookie'],cookie:['cookie','biscuit'],coke:['coke','cola','soda'],chapati:['chapati','roti'],chana:['chana','chole','chickpea'],pastry:['pastry','cake'],pastries:['pastry','cake'],cheesecake:['cheesecake','cake'],cupcake:['cupcake','muffin','cake'],brownie:['brownie','cake'],milkshake:['milkshake','shake','smoothie'],shake:['shake','smoothie','lassi'],falooda:['falooda','kulfi','ice cream'],khari:['khari','puff','rusk'],puff:['puff','samosa','patty'],donut:['donut','doughnut'],roll:['roll','wrap','kathi'],bar:['bar'],cola:['cola','soda'],fries:['fries','fry']};
+function kWordHit(w,NW,nm){let best=0;for(const a of (KALT[w]||[w])){const s=kStem(a);let v=0;
+  if(NW.includes(a)||a.includes(' ')&&nm.includes(a))v=1;else if(s.length>=3&&NW.some(x=>kStem(x)===s||(x.startsWith(s)&&x.length-s.length<=3)))v=.95;
+  else if(a.length>=5&&NW.some(x=>x.length>=4&&kLev(a,x)<=(a.length>=7?2:1)))v=.8;else if(a.length>=4&&nm.includes(a))v=.4;
+  if(a!==w)v*=.85;if(v>best)best=v}return best}
+{const _sb=sbFind;sbFind=function(q,n){if(!kSrchOn)return _sb(q,n);const W=kWords(q);const key=W.filter(w=>!KSTOP.has(w));const K=key.length?key:W;if(!K.length)return _sb(q,n);
+ const ql=W.join(' ');const raw=/dough|wrapper|sheet|\bmix\b|batter|flour|sauce|powder|\bdry\b|paste|seeds?\b|pulp|leaves/;const qRaw=raw.test(ql);const sc=[];
+ for(const i of allIngs()){if(i.id==='X_ZERO'||String(i.id).startsWith('X_RP'))continue;const nm=i.name.toLowerCase();const NW=kNameW(nm);let h=0,last=0;
+  K.forEach((w,j)=>{const v=kWordHit(w,NW,nm);h+=v;if(v>=.8&&j===K.length-1)last=1});if(h<.4)continue;
+  const all=K.every(w=>kWordHit(w,NW,nm)>=.8);let s=h*20+(all?40:0)+last*4-nm.length/30;
+  if(nm.startsWith(ql))s+=30;if(i.g==='Store-bought'||i.g==='Packaged'||String(i.id).startsWith('U_'))s+=6;if(i.fam)s+=25;
+  if(i.g==='Spices'||i.g==='Base')s-=12;if(!qRaw&&raw.test(nm))s-=15;sc.push([s,i])}
+ sc.sort((a,b)=>b[0]-a[0]);return sc.slice(0,n).map(x=>x[1])}}
+function kSrcOf(id){const s=String(id);if(s.startsWith('H_'))return['🏠',smL('Home recipe','घर की रेसिपी')];const I=ING(id);
+ if(I.fam)return['🏠',smL('From family','परिवार से')];if(I.g==='Eating out'||/^(C\d|R\d)/.test(s))return['🍽',smL('Outside','बाहर')];
+ if(I.g==='Store-bought'||I.g==='Packaged'||s.startsWith('U_'))return['📦',smL('Packet','पैकेट')];return['🥕',smL('Ingredient','सामग्री')]}
+{const _e=eSearchRes;eSearchRes=function(q){let h=kWith(()=>_e(q));if(!h)return h;
+ const t=document.createElement('template');t.innerHTML=h;const box=t.content.querySelector('.eres');if(!box)return h;
+ box.querySelectorAll('[data-er]').forEach(b=>{const v=b.dataset.er;if(v==='new')return;const sp=b.querySelector('span');if(!sp)return;
+  let tg;if(v.startsWith('b:'))tg=['🏠',smL('Cooked at home','घर का बना')];else tg=kWith(()=>kSrcOf(v.slice(2)));
+  sp.innerHTML=sp.innerHTML.replace(/^(🛒|🍲) /,'');sp.insertAdjacentHTML('beforeend',`<small class="ksrc">${tg[0]} ${tg[1]}</small>`)});
+ const nw=box.querySelector('[data-er="new"]');const ql=String(q).trim();
+ if(nw&&ql.length>=3){const w=document.createElement('button');w.dataset.er='web';w.innerHTML=`<span>🌐 ${smL('Search packets online for','पैकेट ऑनलाइन खोजें')} "${esc(ql)}"</span>`;box.insertBefore(w,nw)}
+ if(!box.querySelector('[data-er^="i:"],[data-er^="b:"]'))box.insertAdjacentHTML('afterbegin',`<p class="note" style="margin:4px 2px 8px">${smL('Nothing close yet. Try one word, like "pastry" or "puff".','अभी कुछ नहीं मिला। एक शब्द लिखें।')}</p>`);
+ return t.innerHTML}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#eres [data-er="web"]');if(!b)return;ev.stopPropagation();ePlate();offSheet(eQ)},true);
+{const st=document.createElement('style');st.textContent=`.eres .ksrc{display:block;font-size:.78em;color:var(--sub,#777);font-weight:400;margin-top:1px}`;document.head.appendChild(st)}
+/* ---- 8.4.7: "Cal" with a capital C everywhere (screens, share text, picture cards, PDFs) ---- */
+const kCalFix=t=>typeof t==='string'?t.replace(/\b(kcal|Kcal|KCAL|cal)\b/g,'Cal'):t;
+{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){return f.call(this,kCalFix(t),...a)}}
+{const hook=()=>{const J=window.jspdf;if(!J||!J.jsPDF||J.jsPDF.__kc)return !!(J&&J.jsPDF&&J.jsPDF.__kc);const A=J.jsPDF.API,o=A.text;A.text=function(t,...a){return o.call(this,Array.isArray(t)?t.map(kCalFix):kCalFix(t),...a)};J.jsPDF.__kc=1;return true};
+ if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},1500)}}
+/* ---- 8.4.7: tap a food you ate -> Cal, protein, carbs, fat for that amount ---- */
+{const _ed=eEdSheet;eEdSheet=function(id){_ed(id);const e=S.log.find(x=>x.id===id);const sh=$('#sheet');if(!e||!sh)return;const p=sh.querySelector('p.sub');if(!p)return;
+ p.textContent=String(e.qty||'').replace(/^🍱 /,'');
+ const cell=(v,u,l)=>`<div class="knc"><b>${v}<small>${u}</small></b><span>${l}</span></div>`;
+ p.insertAdjacentHTML('afterend',`<div class="knut">${cell(r0(e.kcal),'',smL('Cal','कैलोरी'))}${cell(r1(e.p),' g',smL('Protein','प्रोटीन'))}${cell(r1(e.c),' g',smL('Carbs','कार्ब्स'))}${cell(r1(e.f),' g',smL('Fat','फैट'))}</div>`+(e.fib>0?`<p class="sub" style="margin:-4px 0 12px">${smL('Fibre','फाइबर')} ${r1(e.fib)} g</p>`:''))}}
+/* ---- 8.4.7: protein bar split by meal ---- */
+const KMC={Breakfast:'#E0A030',Lunch:'#4E8A3E',Snack:'#C0603A',Dinner:'#3F6E9A'};
+{const _dc=eDayCard;eDayCard=function(t,p){const h=_dc(t,p);try{const pg=+p.prot||60;const d=S.simple&&typeof smDay==='function'?smDay():(typeof viewDay!=='undefined'?viewDay:today());
+ const L=S.log.filter(e=>e.person===S.me&&e.day===d);const by=E_MEALS.map(([m])=>[m,L.filter(e=>e.meal===m).reduce((a,e)=>a+(+e.p||0),0)]);
+ const bar=`<div class="ebar kpbar">${by.map(([m,v])=>v>0?`<i style="width:${Math.min(100,v/pg*100)}%;background:${KMC[m]}"></i>`:'').join('')}</div>
+ <div class="kpleg">${by.map(([m,v])=>`<span><i style="background:${KMC[m]}"></i>${eMN(m)}<b>${v>0?r0(v)+' g':'—'}</b></span>`).join('')}</div>`;
+ return h.replace(/<div class="ebar g"><i style="width:[^"]*"><\/i><\/div>/,bar)}catch(e){return h}}}
+{const st=document.createElement('style');st.textContent=`.knut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 14px}.knc{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;background:var(--card,#fff)}
+.knc b{display:block;font-size:1.15em}.knc b small{font-size:.7em;font-weight:600}.knc span{font-size:.78em;color:var(--sub,#777)}
+.kpbar{display:flex;gap:2px}.kpbar i{border-radius:0!important}.kpbar i:first-child{border-radius:6px 0 0 6px!important}
+.kpleg{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px;font-size:.85em;color:var(--sub,#777)}.kpleg span{display:flex;align-items:center;gap:6px;line-height:1.3}.kpleg span b{margin-left:auto}
+.kpleg i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}.kpleg b{color:var(--ink,#222);font-size:1.05em}`;document.head.appendChild(st)}
+
+/* ---- 8.4.8: every food on Today is its own row; tap it for Cal / protein / carbs / fat ---- */
+eMealsCard=function(L,act,addAct='eAdd'){return `<div class="card emeals">${E_MEALS.map(([m])=>{const E=L.filter(e=>e.meal===m);const k=E.reduce((a,e)=>a+(+e.kcal||0),0);
+ return `<div class="emr emr2 emr3"><div class="emt"><span class="eml" style="white-space:nowrap"><b>${eMN(m)}</b></span><span class="emact">${E.length?`<button class="chip emed" data-act="${act}" data-m="${m}">✎ ${smL('Edit','बदलें')}</button>`:''}<button class="chip emad" data-act="${addAct}" data-m="${m}">+ ${smL('Add','जोड़ें')}</button></span></div>${E.length?`<div class="kits">${E.map(e=>`<button class="kit" data-act="eEd" data-id="${e.id}"><span class="kin">${esc(eNameQ(e))}</span><span class="kik">${r0(e.kcal)} Cal ›</span></button>`).join('')}${E.length>1?`<div class="ktot">${smL('Total','कुल')} <b>${r0(k)} Cal</b></div>`:''}</div>`:''}</div>`}).join('')}</div>`};
+{const st=document.createElement('style');st.textContent=`.ktot{text-align:right;font-size:.85em;color:var(--sub,#777);padding:6px 2px 0;border-top:1px solid var(--line)}.ktot b{color:var(--ink,#222);margin-left:4px}.kmt{font-size:.8em;font-weight:700;color:var(--ink,#222);margin-left:8px;font-family:Inter,system-ui,sans-serif}
+.kits{display:flex;flex-direction:column;margin-top:2px}.kit{display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;border-top:1px dashed var(--line);padding:8px 2px;min-height:40px;font:inherit;color:inherit;text-align:left;width:100%}
+.kit:first-child{border-top:0}.kin{flex:1;min-width:0;font-size:.92em}.kik{flex:none;font-size:.85em;color:var(--sub,#777);white-space:nowrap}.kit:active{background:color-mix(in srgb,var(--g) 8%,transparent)}`;document.head.appendChild(st)}
+/* Edit sheet rows show protein / carbs / fat too */
+{const _em=editMeal;editMeal=function(m){_em(m);const sh=$('#sheet');if(!sh)return;sh.querySelectorAll('.item[data-eid]').forEach(it=>{const e=S.log.find(x=>x.id===it.dataset.eid);const s=it.querySelector('.n .sub');
+ if(e&&s&&!s.querySelector('.kpcf'))s.insertAdjacentHTML('beforeend',`<span class="kpcf"><br>${smL('Protein','प्रोटीन')} ${r1(e.p)} g · ${smL('Carbs','कार्ब्स')} ${r1(e.c)} g · ${smL('Fat','फैट')} ${r1(e.f)} g</span>`)})}}
+/* Add food meal box: tap a row to see its numbers */
+{const _a=eAddV;eAddV=function(){const h=_a();try{const L=smToday().filter(e=>e.meal===smMeal);const t=document.createElement('template');t.innerHTML=h;
+ const R=[...t.content.querySelectorAll('.einl > .row')];if(R.length===L.length)R.forEach((r,i)=>{r.dataset.act='eEd';r.dataset.id=L[i].id;r.classList.add('ktap')});return t.innerHTML}catch(e){return h}}}
+{const st=document.createElement('style');st.textContent='.ktap{cursor:pointer}.ktap:active{background:color-mix(in srgb,var(--g) 8%,transparent)}';document.head.appendChild(st)}
+/* ---- 8.4.8: calories card is calm by default; ▸ opens protein (own colour) with each meal's grams ---- */
+eDayCard=function(t,p){const goal=+p.kcal||1800,pg=+p.prot||60;const left=r0(goal-t.kcal);const f=Math.min(100,t.kcal/goal*100);
+ const d=S.simple&&typeof smDay==='function'?smDay():(typeof viewDay!=='undefined'?viewDay:today());const L=S.log.filter(e=>e.person===S.me&&e.day===d);
+ const by=E_MEALS.map(([m])=>[m,L.filter(e=>e.meal===m).reduce((a,e)=>a+(+e.p||0),0)]);
+ return `<div class="card ecard"><div class="ebig">${left>=0?`<b>${left.toLocaleString()}</b> <span>${smL('Cal left','कैलोरी बाकी')}</span>`:`<b class="over">${(-left).toLocaleString()}</b> <span>${smL('Cal over','कैलोरी ज़्यादा')}</span>`}</div>
+ <div class="sub" style="margin-top:4px">${curLang()==='hi'?`${goal.toLocaleString()} में से ${r0(t.kcal).toLocaleString()} खाया`:`${r0(t.kcal).toLocaleString()} eaten of ${goal.toLocaleString()}`}</div><div class="ebar"><i style="width:${f}%"></i></div>
+ <button class="kexp" data-act="eMore" aria-expanded="${eMore?'true':'false'}"><span class="ktri">${eMore?'▾':'▸'}</span>${eMore?smL('Hide protein','प्रोटीन छिपाएँ'):`${smL('Protein','प्रोटीन')} <b>${r0(t.p)} g</b> ${smL('of','में से')} ${pg} g`}</button>
+ ${eMore?`<div class="kpro"><div class="row sp" style="flex-wrap:nowrap"><span><b>${smL('Protein','प्रोटीन')}</b> ${r0(t.p)} ${smL('of','में से')} ${pg} g</span></div><div class="ebar kpb"><i style="width:${Math.min(100,t.p/pg*100)}%"></i></div>
+ <div class="kpm">${by.map(([m,v])=>`<span>${eMN(m)}</span><b>${v>0?r1(v)+' g':'—'}</b>`).join('')}</div>
+ <div class="kcf sub">${smL('Carbs','कार्ब्स')} ${r0(t.c)} g · ${smL('Fat','फैट')} ${r0(t.f)} g</div></div>`:''}</div>`};
+{const st=document.createElement('style');st.textContent=`.ehd{flex-wrap:wrap;row-gap:2px}.ehd h1{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0}
+.kexp{display:flex;align-items:center;gap:8px;background:none;border:0;padding:10px 0 2px;font:inherit;color:#2F6B5E;min-height:40px;text-align:left;width:100%}
+.kexp b{color:#2F6B5E}.ktri{display:inline-block;width:1em;font-size:.9em}
+.kpro{margin-top:4px;padding:10px 12px;border-radius:12px;background:#EAF3EF;color:#1F3B33}
+.kpb{background:#D3E5DD!important}.kpb i{background:#2F6B5E!important}
+.kpm{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:10px}.kpm span{color:#47625A}.kpm b{text-align:right}
+.kcf{margin-top:8px;padding-top:8px;border-top:1px solid #CFE0D8}`;document.head.appendChild(st)}
 
 const AppP=window.Capacitor?.Plugins?.App;
 if(AppP)AppP.addListener('backButton',()=>{kBack(false)});
