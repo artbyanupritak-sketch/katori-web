@@ -382,3 +382,38 @@ window.ROUGH_PLATES.forEach(([n,d,k,p,c,f],i)=>window.SEED_INGREDIENTS.push({id:
 
 // v6.9.7 links: pantry items that had no ingredient match
 Object.assign(window.PANTRY_LINK,{"coconut-milk":"X_COCOMILK","vinegar":"X_VINEGAR","butter":"X_BUTTER","unsalted-butter":"X_BUTTER","sabudana":"X_SABUDANA"});
+
+// v7.3 packet mixes: label values converted to per 100 g (her photo, 2026-12-10: per 30 g = 100 kcal, 5 g P, 19 g C, 1 g F, 3 g fibre, 540 mg sodium)
+window.SEED_INGREDIENTS.push({id:'X_GITSDHOKLA',name:'Gits khaman dhokla mix',g:'Packaged',kcal:333.3,p:16.7,c:63.3,f:3.3,barcode:'8901155107410',servingG:30,src:'Gits packet label (per 30 g: 100 kcal)'});
+window.STARTER_RECIPES.push({id:'gitsdhokla',name:'Khaman dhokla (Gits mix, as on the box)',sec:'Steamed and fermented foods',reg:'West',regTxt:'Gujarat',unit:'piece',count:120,
+ items:[['X_GITSDHOKLA',500],['T012',78],['X_WATER',640],['T012',110],['X_WATER',125],['X_ZERO',5]],cookedG:2400,
+ steps:['Batter: mix the oil and water, then add the mix slowly and stir gently until smooth.','Pour into greased steaming trays and steam on high for about 15 min. Let them cool for 10 min.','Tempering: heat the oil, add mustard seeds; when they crackle add green chilli and sesame, then the water, and bring to a boil.','Spread the tempering over the dhokla and cut into pieces (about 120 of 20 g for one 500 g pack). Weigh the finished dhokla before cutting.']});
+
+// v7.4 eating out: more rough plates by cuisine (Katori's rough estimates) and popular US chains.
+window.ROUGH_PLATES.push(
+ ['Indian restaurant meal','a curry, rice and a naan',1100,32,120,52],
+ ['Mexican meal','burrito or bowl, with chips or not',950,38,110,38],
+ ['Chinese takeout','rice or noodles with 2 mains',1100,38,130,45],
+ ['Thai curry with rice','1 plate',800,25,95,35],
+ ['Italian pasta plate','1 plate, plus bread',1000,30,115,45],
+ ['Burger and fries','1 burger, medium fries',1000,30,95,52],
+ ['Sandwich or sub','1 sandwich or 6-inch sub',550,25,60,20],
+ ['Sushi, 2 rolls','fish or veg rolls',600,22,100,12],
+ ['Salad bowl','with dressing',500,20,30,32],
+ ['Fried chicken meal','2 pieces and a side',900,40,70,50]);
+/* name, serving, grams, kcal, protein, carbs, fat. From each chain's published nutrition info (approximate; menus and recipes change).
+   Only veg, egg, chicken and fish items (Katori's rule). */
+window.CHAINS={
+ 'Panda Express':[['Orange Chicken','1 entrée',162,510,25,53,24],['Kung Pao Chicken','1 entrée',162,320,17,15,21],['Grilled Teriyaki Chicken','1 entrée',170,340,41,14,13],['String Bean Chicken Breast','1 entrée',162,210,12,13,12],['Mushroom Chicken','1 entrée',162,220,13,10,14],['Honey Sesame Chicken Breast','1 entrée',162,340,16,35,15],['Black Pepper Chicken','1 entrée',162,280,13,15,19],['Chow Mein','1 side',268,600,15,86,22],['Fried Rice','1 side',265,620,13,101,18],['White Steamed Rice','1 side',310,520,10,118,0],['Super Greens','1 side',255,130,9,13,4],['Chicken Egg Roll','1 roll',85,200,6,20,10],['Cream Cheese Rangoon','3 pieces',75,190,5,24,8],['Veggie Spring Roll','2 rolls',90,190,4,22,8]],
+ 'Chipotle':[['Chicken burrito bowl','rice, beans, chicken, salsa, cheese, lettuce',480,660,50,67,22],['Chicken burrito','same, in a flour tortilla',590,980,58,117,31],['Sofritas (veg) bowl','rice, beans, sofritas, salsa, cheese',480,625,26,75,25],['Veggie bowl','rice, beans, fajita veg, salsa, guac',530,620,16,82,30],['Guacamole','1 side',113,230,2,8,22],['Chips','1 bag',113,540,7,73,25],['Queso blanco','1 side',57,120,5,4,9],['Sour cream','1 serving',57,110,2,2,9]],
+ 'Subway':[['Veggie Delite, 6-inch','6-inch',165,210,9,40,2.5],['Oven roasted chicken, 6-inch','6-inch',210,300,23,42,5],['Sweet onion chicken teriyaki, 6-inch','6-inch',250,350,25,54,4.5],['Tuna, 6-inch','6-inch',225,470,19,44,25],['Footlong (any)','double the 6-inch',0,0,0,0,0],['Chocolate chip cookie','1 cookie',45,210,2,30,10]],
+ 'Taco Bell':[['Bean burrito','1',198,350,13,55,9],['Cheesy bean and rice burrito','1',190,420,10,56,17],['Chicken quesadilla','1',180,510,26,37,27],['Chicken chalupa supreme','1',150,330,16,30,16],['Black beans and rice','1 side',150,170,4,30,4],['Chips and nacho cheese','1',100,220,3,24,13],['Veggie bowl','1 bowl',380,430,12,53,18]],
+ "McDonald's":[['McChicken','1',143,400,14,39,21],['Filet-O-Fish','1',136,390,16,39,19],['Chicken McNuggets, 6 pc','6 pieces',96,250,14,15,15],['Chicken McNuggets, 10 pc','10 pieces',160,410,23,26,24],['French fries, medium','medium',111,320,4,43,15],['French fries, large','large',150,480,7,65,23],['Egg McMuffin','1',137,310,17,30,13],['Hash brown','1',53,140,1,16,8],['Hotcakes','3, with syrup and butter',228,580,9,101,15],['McFlurry with Oreo','regular',285,510,12,80,16]],
+ 'Chick-fil-A':[['Chicken sandwich','1',183,420,29,41,18],['Spicy chicken sandwich','1',190,450,28,42,19],['Grilled chicken sandwich','1',215,390,28,44,12],['Nuggets, 8 ct','8 pieces',113,250,27,11,11],['Grilled nuggets, 8 ct','8 pieces',99,130,25,1,3],['Chick-n-Strips, 3 ct','3 strips',140,310,28,14,15],['Waffle fries, medium','medium',125,420,5,45,24],['Mac and cheese, medium','medium',230,450,20,29,29]],
+ 'Starbucks':[['Caffè latte, grande (2% milk)','grande',473,190,13,19,7],['Cappuccino, grande (2% milk)','grande',473,140,9,14,5],['Caramel macchiato, grande','grande',473,250,10,35,7],['Chai tea latte, grande','grande',473,240,8,45,4.5],['Caramel Frappuccino, grande','grande',473,380,5,54,16],['Butter croissant','1',68,260,5,32,14],['Spinach feta wrap','1',156,290,20,34,8],['Egg white and red pepper egg bites','2 bites',130,170,12,11,8],['Blueberry muffin','1',113,360,5,53,15],['Banana nut bread','1 slice',113,420,6,52,22]],
+ "Domino's":[['Cheese pizza, medium hand tossed','1 slice (1/8)',80,200,8,25,8],['Veggie pizza, medium hand tossed','1 slice (1/8)',95,220,9,26,9],['Cheese pizza, medium thin crust','1 slice (1/8)',60,150,6,13,8],['Stuffed cheesy bread','1 piece',40,140,5,15,6]],
+ 'Olive Garden':[['Breadstick','1',48,140,4,25,2.5],['Minestrone soup','1 bowl',245,110,4,19,1],['House salad with dressing','1 plate',140,150,3,10,11],['Fettuccine Alfredo','dinner plate',490,1310,38,100,85],['Eggplant parmigiana','dinner plate',560,1060,37,90,55],['Five cheese ziti al forno','dinner plate',520,1220,48,112,63],['Chicken parmigiana','dinner plate',560,1060,80,83,46]]
+};
+window.CHAINS.Subway=window.CHAINS.Subway.filter(x=>x[2]>0);
+Object.keys(window.CHAINS).forEach((ch,ci)=>window.CHAINS[ch].forEach(([n,s,g,k,p,c,f],i)=>window.SEED_INGREDIENTS.push({id:'C'+ci+'_'+i,name:n+' ('+ch+')',g:'Eating out',chain:ch,kcal:Math.round(k/g*1000)/10,p:Math.round(p/g*1000)/10,c:Math.round(c/g*1000)/10,f:Math.round(f/g*1000)/10,pieceG:g,serv:s,src:'Published by '+ch+' (approximate; menus change)'})));
+window.ROUGH_PLATES.slice(6).forEach(([n,d,k,p,c,f],j)=>window.SEED_INGREDIENTS.push({id:'X_RP'+(j+7),name:n+' (rough)',g:'Eating out',kcal:k,p,c,f,pieceG:100,serv:'1 plate',src:"Katori's rough estimate for a typical plate (not weighed)"}));

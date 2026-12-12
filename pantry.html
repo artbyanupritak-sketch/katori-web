@@ -259,7 +259,7 @@ html.pp .storebar{background:var(--g2)!important}
 <header class="hero"><svg class="pat" aria-hidden="true"><defs><pattern id="bp" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="28" cy="28" r="5"/><path d="M28 10c4 6 4 10 0 13-4-3-4-7 0-13zM28 46c4-6 4-10 0-13-4 3-4 7 0 13zM10 28c6-4 10-4 13 0-3 4-7 4-13 0zM46 28c-6-4-10-4-13 0 3 4 7 4 13 0z"/><circle cx="0" cy="0" r="3"/><circle cx="56" cy="0" r="3"/><circle cx="0" cy="56" r="3"/><circle cx="56" cy="56" r="3"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#bp)"/></svg>
   <div class="in">
     <button class="hbk" data-act="backup" title="Save a backup">💾 Backup</button>
-    <button class="hkat" onclick="location.replace('index.html')">‹ Katori</button><span class="fz" role="group" aria-label="Text size"><button type="button" data-fz="-1" aria-label="Smaller text">t</button><button type="button" data-fz="1" aria-label="Bigger text">T</button></span>
+    <button class="hkat" onclick="location.replace('index.html')">‹ Katori</button><span id="fzp"></span><script>(function(){var e=document.getElementById("fzp");if(e&&window.fzCtl)e.outerHTML=fzCtl()})()</script>
     <h1>Pantry</h1>
     <div class="sub">Check before you buy, mark what you bought.</div>
     <div class="stats"><button class="stat" data-act="stat" data-go="buy"><b id="sBuy">0</b><span>To buy ›</span></button><button class="stat" data-act="stat" data-go="stores"><b id="sStores">0</b><span>Stores ›</span></button><button class="stat" data-act="stat" data-go="week"><b id="sWeek">0</b><span>Bought this wk ›</span></button></div>
@@ -746,7 +746,7 @@ function goStat(go){
 }
 $("#quickAdd").onsubmit = async e => {
   e.preventDefault();
-  const name = $("#qaName").value.trim(); if (!name) return;
+  const name = $("#qaName").value.trim(); if (!name){ toast("Type what you need first, e.g. Onions"); $("#qaName").focus(); return; }
   const store = $("#qaStore").value;
   const ex = items.find(i => norm(i.name) === norm(name));
   if (ex){
@@ -1030,7 +1030,7 @@ $("#fName").addEventListener("input", () => {
 $("#addForm").onsubmit = async e => {
   e.preventDefault();
   const name = $("#fName").value.trim(), store = $("#fStore").value.trim();
-  if (!name || !store) return;
+  if (!name || !store){ toast(!name ? "Type the item name first" : "Pick or type a store"); return; }
   const existing = items.find(i => norm(i.name) === norm(name));
   if (existing){ toast(`${existing.name} is already in your pantry`); return; }
   await saveItem({ id:newId(), name, store, category:$("#fCat").value.trim(), status:addStatus, lastBought:null, ...(myId ? {addedBy:myId} : {}) });
