@@ -495,7 +495,7 @@ const PRESET={Lunch:['rice','sabzi','dal'],Snack:['fruit'],Dinner:['dal','sabzi'
 const kindOf=b=>/(^|\W)(dal|daal|dhal|sambar|kadhi|rasam)(\W|$)/i.test(b.name)?'dal':/(rice|pulao|khichdi)/i.test(b.name)?'rice':/(sabzi|sabji|subzi|bhaji|curry)/i.test(b.name)?'sabzi':'';
 const latestKind=k=>{const L=[...S.batches].reverse().filter(b=>kindOf(b)===k).sort((a,b)=>(b.at||0)-(a.at||0));return L.find(isLeft)};
 const preset=()=>plate&&PRESET[plate.meal];
-const plateBatches=()=>{const P=preset();const base=P?P.map(latestKind).filter(Boolean):openBatches();const out=[...base];for(const id of [...(plate.extraB||[]),...Object.keys(plate.b).filter(id=>plate.b[id]>0),...Object.keys(plate.bg).filter(id=>plate.bg[id]>0)]){const b=S.batches.find(x=>x.id===id);if(b&&!out.includes(b))out.push(b)}return out};
+const plateBatches=()=>{const P=preset();const base=kPlateBase(P);const out=[...base];for(const id of [...(plate.extraB||[]),...Object.keys(plate.b).filter(id=>plate.b[id]>0),...Object.keys(plate.bg).filter(id=>plate.bg[id]>0)]){const b=S.batches.find(x=>x.id===id);if(b&&!out.includes(b))out.push(b)}return out};
 const showRoti=()=>!preset()||preset().includes('roti')||plate.showRoti||plate.roti>0;
 const FRUITS=['E051','E001','E012','E047','E028','E049','E055','E026','X_BLUEB','E063','E060','E039','E053','E065'];
 const SNACKS=['X_RPEANUT','X_BCHANA','X_MAKHANA','X_MARIE','X_PARLEG','X_RUSK','X_KHAKHRA','X_BHUJIA','X_MOONGN','A012'];
@@ -1556,7 +1556,7 @@ function vSetupAll(){
   <h2>Language</h2><div class="card"><div class="chips"><button class="chip ${curLang()==='en'?'sel':''}" data-act="setLang" data-l="en">English</button><button class="chip ${curLang()==='hi'?'sel':''}" data-act="setLang" data-l="hi">हिंदी</button></div><p class="note" style="margin:6px 0 0">${curLang()==='hi'?'बटन और शीर्षक हिंदी में। लंबे नोट्स अभी अंग्रेज़ी में हैं।':'Hindi shows the buttons and headings in Hindi. Longer help notes stay in English for now.'}</p></div>
   <h2>Measures</h2><div class="card"><div class="row sp"><span class="n">I have a kitchen scale</span><span class="chips"><button class="chip ${S.noScale?'':'sel'}" data-act="measSet" data-v="1">Yes</button><button class="chip ${S.noScale?'sel':''}" data-act="measSet" data-v="0">No</button></span></div><p class="note" style="margin:6px 0 8px">${S.noScale?'Cook uses katoris, spoons and pieces, and you count the katoris a dish made.':'Cook uses grams. You can still pick katori or spoon for any ingredient by tapping "g".'}</p><div class="row sp"><span class="sub">Your katori</span><span class="chips">${[100,150,200].map(v=>`<button class="chip ${KML()===v?'sel':''}" data-act="setKml" data-v="${v}">${v} ml</button>`).join('')}</span></div></div>
   <h2>Quick-add on Plate</h2><div class="card"><p class="note" style="margin:0 0 6px">${S.staples?S.staples.map(k=>(window.STAPLES[k]||{}).n).filter(Boolean).join(' · '):'Papad · 5 soaked almonds (breakfast) · Ghee 1 tsp · Curd katori'}</p><button class="link" data-act="qaEdit">Edit the list</button> · <button class="link" data-act="stapleSheet">Pick by region</button></div>
-  <h2>People on this phone</h2><div class="card">${S.people.map(p=>`<div class="item"><span class="n"><b>${esc(p.name)}</b>${p.id===S.me?' <span class="sub">(using now)</span>':''}<br><span class="sub num">${r0(p.kcal)} kcal · ${r0(p.prot)} g protein · ${(p.stepGoal||10000).toLocaleString()} steps a day</span></span><button class="link" data-act="editPerson" data-id="${p.id}">Edit</button></div>`).join('')}
+  <h2>People on this phone</h2><div class="card">${S.people.map(p=>`<div class="item kper"><span class="n"><b>${esc(p.name)}</b>${p.id===S.me?' <span class="sub">(using now)</span>':''}<br><span class="sub num">${r0(p.kcal)} kcal · ${r0(p.prot)} g protein · ${(p.stepGoal||10000).toLocaleString()} steps a day</span></span><button class="link" data-act="editPerson" data-id="${p.id}">Edit</button></div>`).join('')}
    <button class="link" data-act="editPerson" data-id="">+ Add a person</button></div>
   <h2>Rotis</h2><div class="card"><div class="row sp"><span class="n">Atta in one roti</span><input class="g num" inputmode="decimal" data-set="attaG" value="${esc(S.roti.attaG)}" aria-label="Atta grams per roti"><span class="sub">g</span></div>
    <p class="note" style="margin:8px 0 0">Measure once: weigh the atta before kneading, count the rotis you make, divide. ${r0(ingN('A019',S.roti.attaG).kcal)} kcal per roti without ghee. <button class="link" data-act="rotiW" style="padding:4px 0;font-weight:700">⚖ Weigh to find it</button></p></div>
@@ -1572,7 +1572,7 @@ function vSetupAll(){
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.4.9 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.5.1 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.4.9 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.5.1 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -4246,6 +4246,146 @@ A.kMT=e=>{const m=e.dataset.m;kOpenM.has(m)?kOpenM.delete(m):kOpenM.add(m);const
  return h.slice(0,bi)+src+mid+h.slice(end)}}
 {const st=document.createElement('style');st.textContent='.kqa{padding:10px}.kqa .qag{margin:0}';document.head.appendChild(st)}
 {const _sl=smLog;smLog=function(o){try{if(o&&!o.place&&!S.simple&&view==='plate'&&eSrc==='rest'&&ePlace&&!(o.ing&&kChainOf(o)===ePlace))o.place=ePlace}catch(e){}return _sl.apply(this,arguments)}}
+
+/* ===== 8.5.0: Hindi mode speaks Hindi everywhere (food names, Edit sheet, one calorie word); no "(typical)"; long names wrap ===== */
+(function(){const W=[['Egg, boiled','उबला अंडा'],['Boiled egg','उबला अंडा'],['Chai with sugar','चाय (चीनी वाली)'],['Chai, no sugar','चाय (बिना चीनी)'],['Chai without sugar','चाय (बिना चीनी)'],['2% milk','2% दूध'],
+ ['Boiled basmati rice','उबले बासमती चावल'],['Basmati rice','बासमती चावल'],['Toor dal','तूर दाल'],['Moong dal','मूंग दाल'],['Masoor dal','मसूर दाल'],['Chana dal','चना दाल'],['Dal makhani','दाल मखनी'],
+ ['Besan chilla','बेसन चीला'],['Vegetable besan chilla','सब्ज़ी बेसन चीला'],['Masala papad','मसाला पापड़'],['Lijjat masala papad','लिज्जत मसाला पापड़'],['Soaked almonds','भीगे बादाम'],['Curd rice','दही चावल'],
+ ['Bread / toast','ब्रेड / टोस्ट'],['Coffee with milk','दूध वाली कॉफ़ी'],['Cabbage','पत्ता गोभी'],['carrot','गाजर'],['green peas','हरी मटर'],['Lauki','लौकी'],
+ ['Upma','उपमा'],['Poha','पोहा'],['Egg','अंडा'],['Eggs','अंडे'],['Chai','चाय'],['Tea','चाय'],['Coffee','कॉफ़ी'],['Roti','रोटी'],['Chapati','चपाती'],['Paratha','पराठा'],['Dal','दाल'],['Rice','चावल'],['Curd','दही'],['Dahi','दही'],
+ ['Papad','पापड़'],['Sabzi','सब्ज़ी'],['Khichdi','खिचड़ी'],['Bread','ब्रेड'],['Banana','केला'],['Oats','ओट्स'],['Milk','दूध'],['Ghee','घी'],['Butter','मक्खन'],['Almonds','बादाम'],['Peanuts','मूंगफली'],['Roasted peanuts','भुनी मूंगफली'],
+ ['Chilla','चीला'],['Idli','इडली'],['Dosa','डोसा'],['Sambar','सांभर'],['Rajma','राजमा'],['Chole','छोले'],['Paneer','पनीर'],['Chana','चना'],['Aloo','आलू'],['Gobi','गोभी'],['Bhindi','भिंडी'],['Palak','पालक'],['Methi','मेथी'],
+ ['Cornflakes','कॉर्नफ़्लेक्स'],['Sugar','चीनी'],['Salad','सलाद'],['Raita','रायता'],['Pickle','अचार'],['Apple','सेब'],['Orange','संतरा'],['Mango','आम'],['Biscuit','बिस्किट'],['Samosa','समोसा'],['Pakora','पकौड़ा'],
+ ['Halwa','हलवा'],['Kheer','खीर'],['Laddu','लड्डू'],['Jaggery','गुड़'],['Lassi','लस्सी'],['Chaas','छाछ'],['Pav bhaji','पाव भाजी'],['Thepla','थेपला'],['Dhokla','ढोकला'],['Puri','पूरी'],['Vegetable','सब्ज़ी'],['Fruit','फल'],
+ ['almonds','बादाम'],['soaked','भीगे'],['with sugar','चीनी वाली'],['no sugar','बिना चीनी'],
+ ['katoris','कटोरी'],['katori','कटोरी'],['cups','कप'],['cup','कप'],['pieces','पीस'],['piece','पीस'],['slices','स्लाइस'],['slice','स्लाइस'],['bowls','कटोरे'],['bowl','कटोरा'],['tsp','चम्मच'],['tbsp','बड़ा चम्मच'],['plate','प्लेट'],['glass','गिलास'],['chillas','चीले'],['chilla','चीला'],['rotis','रोटी'],['roti','रोटी'],['papad','पापड़'],['items','चीज़ें'],['item','चीज़'],
+ ['Remove','हटाएँ'],['and','और'],['dry','सूखा'],['with','के साथ'],['now','अभी'],['Total','कुल']];
+ W.sort((a,b)=>b[0].length-a[0].length);
+ const esr=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+ window.HI_RE=(window.HI_RE||[]).concat(W.map(([e,h])=>[new RegExp('(^|[^A-Za-z])'+esr(e)+'(?![A-Za-z])','gi'),'$1'+h]));
+ Object.assign(window.HI_EXACT=window.HI_EXACT||{},{"Change an amount, or remove what you didn't eat.":'मात्रा बदलें, या जो नहीं खाया उसे हटाएँ।','Edit breakfast':'नाश्ता बदलें','Edit lunch':'दोपहर का खाना बदलें','Edit snack':'शाम का नाश्ता बदलें','Edit dinner':'रात का खाना बदलें','Cancel':'रद्द करें','Save':'सेव करें','Keep it':'रहने दें'});
+})();
+/* one observer: drop "(typical)" everywhere; in Hindi, calories are "कैलोरी" */
+{const fix=n=>{const v=n.nodeValue;if(!v)return;let o=v.replace(/\s*\((home, )?typical\)/gi,'').replace(/\s*\(अंदाज़न\)/g,'');if(curLang()==='hi')o=o.replace(/(^|[^A-Za-z])(Cal|cal|kcal|Kcal)(?![A-Za-z])/g,'$1कैलोरी');if(o!==v)n.nodeValue=o};
+ const walk=r=>{if(!r)return;if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(r.nodeName))return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())fix(t)};
+ try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});walk(document.body)}catch(e){}}
+{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){if(typeof t==='string'){t=t.replace(/\s*\((home, )?typical\)/gi,'');if(curLang()==='hi')t=t.replace(/(^|[^A-Za-z])Cal(?![A-Za-z])/g,'$1कैलोरी')}return f.call(this,t,...a)}}
+{const st=document.createElement('style');st.textContent=`.eli .eln{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0;flex:1;line-height:1.3}.eli .elr{flex:none;white-space:nowrap}.eli .elp{flex:none}
+.einl .row>span:first-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}`;document.head.appendChild(st)}
+
+/* ===== 8.5.1: cook Plate smart search, more eating-out places, weekly Cal target check, show steps on Today, Setup text fit ===== */
+/* ---- (2) cook Plate search = the same smart search as Add food (typos, plurals, home and family dishes first, source tags) ---- */
+{const _pb=pickBody;pickBody=function(){const q=(pk.q||'').trim().toLowerCase();if(!q)return _pb();
+ const D=pickData();const all=[...D.recent,...D.kitchen,...D.rest,...D.fin,...(D.older),...D.basics,...D.snacks];const seen=new Set();
+ const W=kWords(q);const K=W.filter(w=>!KSTOP.has(w));const KK=K.length?K:W;const sc=[];
+ for(const it of all){if(seen.has(it.k))continue;seen.add(it.k);const n=(it.b?it.b.name:it.ing?ING(it.ing).name:String(it.k)).toLowerCase();const NW=kNameW(n);
+  let h=0,ok=true;for(const w of KK){const v=kWordHit(w,NW,n);h+=v;if(v<.8)ok=false}if(!ok&&!n.includes(q))continue;sc.push([h+(n.startsWith(q)?2:0)+(it.b&&isLeft(it.b)?1:0),it])}
+ sc.sort((a,b)=>b[0]-a[0]);const hit=sc.map(x=>x[1]);
+ return (hit.length?`<h2>${smL('Your dishes','आपके पकवान')}</h2><div class="res">${hit.slice(0,30).map(pickRow).join('')}</div>`:'')+pickIng(q)}}
+const kPkUnit=i=>{const pg=+i.pieceG||0,sv=+i.servingG||0;if((i.fam||String(i.id).startsWith('H_'))&&!pg)return '1 '+smL('katori','कटोरी')+' · '+r0(i.kcal*(sv||+S.katoriMl||150)/100)+' Cal';
+ if(pg)return '1 '+esc(i.unit||kServ(i))+' · '+r0(i.kcal*pg/100)+' Cal';if(sv)return '1 '+smL('serving','सर्विंग')+' · '+r0(i.kcal*sv/100)+' Cal';return r0(i.kcal)+' Cal / 100 g'};
+pickIng=function(q){let L=kWith(()=>sbFind(q,14));const own=i=>i.fam||String(i.id).startsWith('H_');L=[...L.filter(own),...L.filter(i=>!own(i))];
+ const rows=L.map(i=>{const tg=kWith(()=>kSrcOf(i.id));return `<button data-act="${own(i)?'kPkAdd':'xpPre'}" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small class="ksrc">${tg[0]} ${tg[1]}</small></span><span class="num">${kPkUnit(i)}</span></button>`}).join('');
+ return `<h2>${smL('More foods','और खाना')}</h2>${L.length?`<div class="res kpres">${rows}</div>`:`<p class="note">${smL('Nothing close yet. Try one word, like "paneer".','अभी कुछ नहीं मिला। एक शब्द लिखें।')}</p>`}<button class="link" data-act="extraPick">${L.length?smL('Not here? Add something new','नहीं मिला? नया जोड़ें'):smL('Add it with its label values','लेबल से जोड़ें')}</button>`};
+A.kPkAdd=e=>{const id=e.dataset.id;if(id.startsWith('H_')&&!(S.ings||[]).some(i=>i.id===id)){const h=kHome().find(x=>x.id===id);if(h){S.ings=S.ings||[];S.ings.push({...h});save()}}sheet('');A.kFamAdd({dataset:{id}})};
+{const st=document.createElement('style');st.textContent='.kpres button>span:first-child{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.kpres .num{white-space:nowrap;font-size:.92em}.kpres .ksrc{font-weight:400}';document.head.appendChild(st)}
+
+/* ---- (3) eating out: kind of place for "+ Other place" (menu to pick from), place filter when there are many ---- */
+const KKIND=[['in',smL('Indian','भारतीय')],['south',smL('South Indian','दक्षिण भारतीय')],['chin',smL('Indo-Chinese','इंडो-चाइनीज़')],['pizza',smL('Pizza','पिज़्ज़ा')],['mex',smL('Mexican','मैक्सिकन')],['burger',smL('Burgers and fries','बर्गर')],['cafe',smL('Café or bakery','कैफ़े')],['home',smL("Friend's home or party",'दोस्त के घर / पार्टी')]];
+const K_SOUTH=/dosa|idli|uttapam|vada|filter coffee|sambar/i,K_CHIN=/hakka|manchurian|chilli paneer|fried rice/i;
+function kKindMenu(k){const R=(window.EAT_OUT||[]).map((e,i)=>({id:'R'+String(i+1).padStart(2,'0'),e}));const CH=window.CHAINS||{},CN=Object.keys(CH);
+ const ch=(...n)=>n.flatMap(p=>{const ci=CN.indexOf(p);return ci<0?[]:CH[p].map((e,i)=>({id:'C'+ci+'_'+i,e}))}).filter(x=>{const I=ING(x.id);return I&&I.name!=='(unknown)'});
+ if(k==='in'||k==='home')return R.filter(x=>!K_SOUTH.test(x.e[0])&&!K_CHIN.test(x.e[0]));if(k==='south')return R.filter(x=>K_SOUTH.test(x.e[0]));if(k==='chin')return R.filter(x=>K_CHIN.test(x.e[0])).concat(ch('Panda Express'));
+ if(k==='pizza')return ch("Domino's",'Pizza Hut');if(k==='mex')return ch('Chipotle','Taco Bell');if(k==='burger')return ch("McDonald's",'Five Guys');if(k==='cafe')return ch('Starbucks','Panera Bread',"Dunkin'");return[]}
+{const _km=kMenu;kMenu=function(p){const m=_km(p);if(m.length)return m;const k=(S.placeKind||{})[p];return k?kKindMenu(k):m}}
+{const _pn=A.kPlNew;A.kPlNew=e=>{_pn(e);const go=$('#kpgo');if(!go)return;let kd='in';
+ go.insertAdjacentHTML('beforebegin',`<label class="f" style="margin-top:10px">${smL('What kind of food?','किस तरह का खाना?')}</label><div class="chips" id="kkd">${KKIND.map(([k,l])=>`<button class="chip ${k===kd?'sel':''}" data-kk="${k}">${l}</button>`).join('')}</div><p class="note" style="margin:4px 0 0">${smL('Katori shows dishes like these to pick from. Portions vary, so the Cal are close, not exact.','Katori ऐसे खाने दिखाएगा। हिस्से अलग होते हैं, कैलोरी लगभग हैं।')}</p>`);
+ $('#kkd').querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>{kd=b.dataset.kk;$('#kkd').querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b))});
+ go.addEventListener('click',()=>{const n=($('#kpn')?.value||'').trim();if(n){S.placeKind=S.placeKind||{};S.placeKind[n]=kd;save()}},true)}}
+{const _sb=kSrcBody;kSrcBody=function(){const B=_sb();if(eSrc!=='rest'||!B||typeof B.h!=='string')return B;
+ B.h=B.h.replace(/(<div class="chips kpl">)([\s\S]*?)(<button class="chip" data-act="kPlNew">[^<]*<\/button>)/,'$1$3$2');if(!kMoreP)return B;B.h=B.h.replace('<div class="chips kpl">',`<input class="t" id="kpq" placeholder="🔍 ${smL('Type a place: Panera, Dunkin…','जगह का नाम लिखें')}" autocomplete="off" style="margin:4px 0 6px;min-height:42px"><div class="chips kpl">`);return B}}
+document.addEventListener('input',e=>{if(e.target.id!=='kpq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.kpl [data-act="kPl"]').forEach(b=>b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none')});
+
+/* ---- (4) weekly Cal target check from the weight trend: a suggestion, never a silent change ---- */
+function kWk(d){const x=new Date((d||day())+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return dKey(x)}
+function kTgt(){const p=me();if(!p)return null;const tgt=+p.kcal||1800;const g=(S.guide&&S.guide.goal!=null)?+S.guide.goal:-400;const mode=g<0?'lose':g>0?'gain':'keep';
+ const W=wList().filter(x=>x.day>=dAgo(35));const res={p,tgt,mode,n:W.length};
+ const span=W.length?Math.round((new Date(W[W.length-1].day)-new Date(W[0].day))/864e5):0;res.span=span;
+ if(W.length<2||span<10){res.need=1;return res}
+ const t0=new Date(W[0].day).getTime();const X=W.map(w=>(new Date(w.day).getTime()-t0)/864e5),Y=W.map(w=>w.kg);const mx=X.reduce((a,b)=>a+b)/X.length,my=Y.reduce((a,b)=>a+b)/Y.length;
+ let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=(x-mx)*(Y[i]-my);sxx+=(x-mx)*(x-mx)});const wk=sxx?sxy/sxx*7:0;res.wk=wk;
+ const D=[];for(let i=1;i<=7;i++){const d=dAgo(i);const L=S.log.filter(e=>e.person===S.me&&e.day===d);if(L.length)D.push(L.reduce((a,e)=>a+(+e.kcal||0),0))}
+ res.days=D.length;res.avg=D.length?Math.round(D.reduce((a,b)=>a+b)/D.length):0;
+ const fl=(S.guide&&S.guide.sex==='m')?1500:1200;let to=tgt,why='';
+ if(D.length<4){res.few=1;return res}
+ if(res.avg>tgt+150){res.over=1;return res}
+ if(mode==='lose'){if(wk>-0.1){to=Math.max(fl,tgt-100);why='slow'}else if(wk<-1){to=tgt+100;why='fast'}}
+ else if(mode==='keep'){if(wk>0.25){to=Math.max(fl,tgt-100);why='up'}else if(wk<-0.25){to=tgt+100;why='down'}}
+ else{if(wk<0.1){to=tgt+100;why='slowg'}else if(wk>0.5){to=tgt-100;why='fastg'}}
+ if(to!==tgt){res.to=to;res.why=why}return res}
+const kKgW=v=>{const lb=wU()==='lb';const x=Math.abs(v)*(lb?2.20462:1);return (Math.round(x*10)/10)+' '+(lb?'lb':'kg')};
+function kTgtCard(full){const r=kTgt();if(!r)return '';const a=((S.tsug||{})[S.me]||{});const wk=kWk();const answered=a.wk===wk;
+ if(!full&&(!r.to||answered))return '';
+ const md=r.mode==='lose'?smL('lose weight','वज़न घटाना'):r.mode==='gain'?smL('gain weight','वज़न बढ़ाना'):smL('keep my weight','वज़न बनाए रखना');
+ const hd=`<b>⚖ ${smL('Weekly check','हफ़्ते की जाँच')}</b>`;let body='',btn='';
+ if(r.need){const more=Math.max(0,2-r.n);body=smL(`Katori compares your weight with your goal (${md}) once a week and may suggest a new Cal target. It needs a weigh-in about once a week for 2 weeks.`,`Katori हफ़्ते में एक बार आपके वज़न को लक्ष्य (${md}) से मिलाता है और नया कैलोरी लक्ष्य सुझा सकता है। इसके लिए 2 हफ़्ते तक हर हफ़्ते एक बार वज़न लिखें।`)+`<br><span class="sub">${r.n?smL(`${r.n} weigh-in${r.n>1?'s':''} so far${more?'':' · weigh again in a few days'}.`,`अब तक ${r.n} बार।`):smL('No weigh-ins yet.','अभी कोई वज़न नहीं लिखा।')}</span>`;btn=`<button class="btn ghost small" data-act="weigh">${smL('Add my weight','वज़न लिखें')}</button>`}
+ else{const tr=r.wk<0?smL('down','घटा'):smL('up','बढ़ा');const trend=Math.abs(r.wk)<0.05?smL('Your weight is steady','आपका वज़न स्थिर है'):smL(`Your weight went ${tr} about ${kKgW(r.wk)} a week`,`आपका वज़न हर हफ़्ते लगभग ${kKgW(r.wk)} ${tr}`);
+  if(r.few)body=trend+'. '+smL(`Log food on at least 4 days a week so the check is fair (${r.days} last week).`,`जाँच सही हो, इसके लिए हफ़्ते में कम से कम 4 दिन खाना लिखें।`);
+  else if(r.over)body=trend+'. '+smL(`You ate about ${r.avg.toLocaleString()} Cal a day, more than your ${r.tgt.toLocaleString()} Cal target. Keep the target for now and try getting closer to it first.`,`आपने रोज़ लगभग ${r.avg.toLocaleString()} कैलोरी खाईं, लक्ष्य ${r.tgt.toLocaleString()} से ज़्यादा। अभी लक्ष्य वही रखें।`);
+  else if(r.to){const W={slow:smL('slower than a safe 0.25 to 1 kg a week for your goal','आपके लक्ष्य के लिए धीमा'),fast:smL('faster than 1 kg a week, which is a lot','हफ़्ते में 1 किलो से तेज़'),up:smL('while your goal is to keep it','जबकि लक्ष्य वज़न बनाए रखना है'),down:smL('while your goal is to keep it','जबकि लक्ष्य वज़न बनाए रखना है'),slowg:smL('slower than your goal to gain','बढ़ाने के लक्ष्य से धीमा'),fastg:smL('faster than a steady gain','तेज़')}[r.why]||'';
+   body=full?trend+', '+W+'. '+smL(`You ate about ${r.avg.toLocaleString()} Cal a day.`,`आपने रोज़ लगभग ${r.avg.toLocaleString()} कैलोरी खाईं।`):trend+'. '+smL('A new Cal target may help.','नया कैलोरी लक्ष्य मदद कर सकता है।');body+=`<div class="ktgx"><span>${smL('Now','अभी')}<b>${r.tgt.toLocaleString()} Cal</b></span><span>→</span><span>${smL('Suggested','सुझाव')}<b>${r.to.toLocaleString()} Cal</b></span></div>`;
+   btn=answered?`<span class="sub">${a.ans==='acc'?smL('Changed this week.','इस हफ़्ते बदला।'):smL('Kept this week. Katori checks again next week.','इस हफ़्ते वही रखा। अगले हफ़्ते फिर देखेंगे।')}</span>`:`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-act="kTgtAcc" data-v="${r.to}">${smL(`Use ${r.to.toLocaleString()} Cal`,`${r.to.toLocaleString()} कैलोरी रखें`)}</button><button class="btn ghost small" data-act="kTgtKeep">${smL(`Keep ${r.tgt.toLocaleString()}`,`${r.tgt.toLocaleString()} ही रखें`)}</button></div>`}
+  else body=trend+'. '+smL(`That fits your goal (${md}). Keep ${r.tgt.toLocaleString()} Cal.`,`यह आपके लक्ष्य (${md}) के हिसाब से ठीक है। ${r.tgt.toLocaleString()} कैलोरी ही रखें।`)}
+ return `<div class="card ktg">${hd}<p class="ktgb">${body}</p>${btn}${r.to&&!answered&&full?`<p class="note" style="margin:6px 0 0">${smL('Katori never changes your target on its own.','Katori आपका लक्ष्य खुद नहीं बदलता।')}</p>`:''}</div>`}
+Object.assign(A,{
+ kTgtAcc:e=>{const v=+e.dataset.v,p=me();if(!p||!v)return;const was=+p.kcal||0;p.kcal=v;S.tsug=S.tsug||{};S.tsug[S.me]={wk:kWk(),ans:'acc'};S.tsugH=S.tsugH||[];S.tsugH.push({day:day(),pid:S.me,from:was,to:v});save();render();toast(smL('Your target is now ','अब आपका लक्ष्य ')+v.toLocaleString()+' Cal')},
+ kTgtKeep:()=>{S.tsug=S.tsug||{};S.tsug[S.me]={wk:kWk(),ans:'keep'};save();render();toast(smL('Kept. Katori checks again next week.','वही रखा। अगले हफ़्ते फिर देखेंगे।'))}});
+{const _dc=eDayCard;eDayCard=function(t,p){const h=_dc(t,p);try{const d=typeof smDay==='function'&&S.simple?smDay():viewDay;if(d!==day())return h;return h+kTgtCard(0)}catch(e){return h}}}
+{const _vw=vWeek;vWeek=function(){return kTgtCard(1)+_vw()}}
+{const _ws=eWeekSheet;eWeekSheet=function(){_ws();const b=$('#sheet .ep');if(b){const r=b.querySelector('.row.sp');(r||b).insertAdjacentHTML(r?'afterend':'afterbegin',kTgtCard(1))}}}
+{const st=document.createElement('style');st.textContent='.ktg{margin-top:10px}.ktg .ktgb{margin:4px 0 8px;line-height:1.4}.ktgx{display:flex;gap:10px;align-items:center;margin:8px 0 2px;flex-wrap:wrap}.ktgx>span:not(:nth-child(2)){display:flex;flex-direction:column;font-size:.85em;color:var(--mut,#6b5a4b)}.ktgx b{font-size:1.25em;color:var(--ink,#2b1d14)}';document.head.appendChild(st)}
+
+/* ---- show steps on Today: On / Off (Setup › Steps, Me, first setup). Cooks: on by default; eaters: off ---- */
+const kStOn=()=>S.stepsShow==null?!S.simple:!!S.stepsShow;
+const kStChips=(act)=>`<span class="chips" style="flex-wrap:nowrap"><button class="chip ${kStOn()?'sel':''}" data-act="${act}" data-v="1">${smL('On','हाँ')}</button><button class="chip ${!kStOn()?'sel':''}" data-act="${act}" data-v="0">${smL('Off','नहीं')}</button></span>`;
+A.kStShow=e=>{S.stepsShow=e.dataset.v==='1'?1:0;save();render();toast(S.stepsShow?smL('Steps show on Today','आज पर कदम दिखेंगे'):smL('Steps hidden on Today. They are still kept.','आज पर कदम नहीं दिखेंगे'))};
+{const _sr=stepRoad;stepRoad=function(i){return kStOn()?_sr(i):''}}
+{const _vt=vToday;vToday=function(){let h=_vt();if(!kStOn())return h.replace(/<button class="chip" data-act="eFull">👣[^<]*<\/button>/,'');
+ if(!S.simple&&tv==='day'&&!S.todayFull&&!/data-act="eFull">👣/.test(h))h=h.replace(/(<button class="chip" data-act="eFull">)/,`<button class="chip" data-act="steps">👣 ${smL('Add steps','कदम लिखें')}</button>$1`);return h}}
+{const _et=eToday;eToday=function(){const h=_et();if(!kStOn())return h;const st=stepsOf(smDay());
+ const c=`<div class="chips ecl kstc"><button class="chip" data-act="steps">👣 ${st?(+st).toLocaleString()+' '+smL('steps','कदम'):smL('Add steps','कदम लिखें')}</button></div>`;const i=h.indexOf('<div class="card emeals');return i>0?h.slice(0,i)+c+h.slice(i):h.replace(/(<div class="card[^"]*"[^>]*>)/,c+'$1')}}
+{const _sa=vSetupAll;vSetupAll=function(){let h=_sa();
+ const tog=`<div class="card kstt"><div class="row sp" style="gap:8px;flex-wrap:wrap"><b>${smL('Show steps on Today','आज पर कदम दिखाएँ')}</b>${kStChips('kStShow')}</div><p class="note" style="margin:6px 0 0">${smL('Off hides the step count on Today. Steps you type or that sync are still kept.','बंद करने पर आज पर कदम नहीं दिखेंगे, पर सहेजे रहेंगे।')}</p></div>`;
+ if(h.includes('<h2>Steps</h2>'))return h.replace('<h2>Steps</h2>','<h2>Steps</h2>'+tog);
+ const i=h.indexOf('<h2>Ingredients</h2>');const sec=`<h2>Steps</h2>${tog}<div class="card" style="margin-top:10px"><p class="note" style="margin:0">${smL('Type your steps on Today (👣). On an Android phone with Health Connect, automatic steps can be switched on here.','आज पर 👣 दबाकर कदम लिखें।')}</p></div>`;
+ return i>0?h.slice(0,i)+sec+h.slice(i):h+sec}}
+{const _sg=sgSum;sgSum=function(k){const s=_sg(k);return k==='steps'?s+' · '+(kStOn()?smL('shown on Today','आज पर दिखते हैं'):smL('hidden on Today','आज पर छिपे')):s}}
+{const _me=eMeV;eMeV=function(){let h=_me();const w=wList();const wl=w.length?kKgW(w[w.length-1].kg)+' ›':smL('Add ›','लिखें ›');
+ const rows=`<div class="set"><span>${smL('Show steps on Today','आज पर कदम')}</span>${kStChips('kStShow')}</div><button class="set" data-act="weigh"><span>${smL('My weight','मेरा वज़न')}</span><span class="sub">${wl}</span></button>`;
+ return h.replace(`<div class="set"><span>${smL('Text size','अक्षर का आकार')}</span>`,rows+`<div class="set"><span>${smL('Text size','अक्षर का आकार')}</span>`)}}
+{const _vw=vWizard;vWizard=function(){let h=_vw();if(wz&&wz.st===2&&/id="pst"/.test(h)){if(wz.showSt==null)wz.showSt=!wz.simple;
+ h=h.replace(/(<p class="note" style="margin:4px 0 0">New to walking[^<]*<\/p>)/,`$1<div class="row sp" style="gap:8px;flex-wrap:wrap;margin-top:8px"><span>${smL('Show steps on Today','आज पर कदम दिखाएँ')}</span><span class="chips" style="flex-wrap:nowrap"><button class="chip ${wz.showSt?'sel':''}" data-act="kWzSt" data-v="1">${smL('Yes','हाँ')}</button><button class="chip ${!wz.showSt?'sel':''}" data-act="kWzSt" data-v="0">${smL('No','नहीं')}</button></span></div>`)}return h}}
+A.kWzSt=e=>{if(!wz)return;wz.showSt=e.dataset.v==='1';render()};
+{const _wd=A.wzDone;A.wzDone=e=>{const v=wz&&wz.showSt;_wd(e);if(v!=null){S.stepsShow=v?1:0;save()}}}
+
+/* ---- Setup text fit: People rows wrap inside the card with Edit at top right; Weight "Not added" on one line ---- */
+{const st=document.createElement('style');st.textContent='.kper{align-items:flex-start}.kper .n{min-width:0;overflow-wrap:anywhere}.kper .n .sub{white-space:normal}.kper>.link{flex:none;padding-top:2px}.kwt{flex-wrap:nowrap;gap:10px}.kwt>span{min-width:0}.kwt b{white-space:nowrap}.kwt .btn{flex:none;white-space:nowrap}';document.head.appendChild(st)}
+{const _wc=weightCard;weightCard=function(){const h=_wc();if(wList().length)return h;return h.replace('<div class="card row sp">','<div class="card row sp kwt">').replace('>Add starting weight<','>+ '+smL('Add weight','वज़न लिखें')+'<')}}
+/* menu rows: short serving words ("1 dosa", "2 idli"), never "1 2 idli" or a long "with sambar and chutney" line */
+{const _mr=kMenuRow;kMenuRow=function(x){const o=_mr(x);try{const I=ING(x.id);let s=String(I.serv||'').replace(/\s*\(.*$/,'').replace(/\s+with\b.*$/,'').trim();const g=pieceOf(x.id)||+I.servingG||100;const k=r0(I.kcal*g/100);
+ if(/^\d/.test(s)){if(/^1$/.test(s)){const m=String(I.name).toLowerCase().match(/\b(dosa|uttapam|thali|paratha|naan|kulcha|samosa|burrito|bowl|sandwich|wrap)\b/);s='1 '+(m?m[1]:smL('plate','प्लेट'))}}else s='1 '+(s||kServ(I));
+ o.r=esc(s)+' · '+k+' Cal'}catch(e){}return o}}
+/* ---- Plate "Cooked at home" per meal (both modes): Lunch/Dinner = every dish cooked, except breakfast-only foods, dal/sabzi/rice first;
+   Breakfast/Snack = foods for that meal plus anything eaten at that meal before ---- */
+const K_BFO=/poha|upma|oats|daliya|dalia|sheera|muesli|granola|cornflakes|pancake|chai|coffee|\btea\b|smoothie|chilla|cheela/i;
+const kKindRank=b=>{const k=kindOf(b);return k==='dal'?0:k==='sabzi'?1:k==='rice'?2:3};
+function kAtMeal(m){try{return new Set(eHist(m,0,1).map(eKeyOf))}catch(e){return new Set()}}
+function kPlateBase(P){const O=openBatches();const m=plate&&plate.meal;const atM=kAtMeal(m);const was=b=>atM.has(eShort(b.name).toLowerCase());
+ if(m==='Lunch'||m==='Dinner'){const pre=(P||[]).map(latestKind).filter(Boolean);const rest=O.filter(b=>!pre.includes(b)&&!(kindOf(b)&&(P||[]).includes(kindOf(b)))&&(was(b)||!K_BFO.test(b.name)));return [...pre,...rest.sort((a,b)=>kKindRank(a)-kKindRank(b))]}
+ if(m==='Breakfast'||m==='Snack'){const rx=m==='Breakfast'?E_BF_RX:E_SN_RX;const L=O.filter(b=>was(b)||rx.test(b.name));return L}
+ return P?P.map(latestKind).filter(Boolean):O}
+{const _h=eHomeFor;eHomeFor=function(m){const R=_h(m);if(m==='Lunch'||m==='Dinner'){const atM=kAtMeal(m);const ok=b=>atM.has(eShort(b.name).toLowerCase())||!K_BFO.test(b.name);
+ const H=eHome().filter(ok).sort((a,b)=>kKindRank(a)-kKindRank(b));R.f=H;R.all=H}return R}}
 
 const AppP=window.Capacitor?.Plugins?.App;
 if(AppP)AppP.addListener('backButton',()=>{kBack(false)});
