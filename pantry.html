@@ -470,12 +470,14 @@ const ORDER = ["unknown","need","low","have","later","seasonal"];
 const statusSelect = (st, attrs) => `<select class="st st-${st}" ${attrs}>${ORDER.map(k=>`<option value="${k}" ${k===st?"selected":""}>${k==="unknown"?"— check —":LABEL[k]}</option>`).join("")}</select>`;
 let groupMode = "category";
 let pview = localStorage.getItem("pantry-view") || "check";
+function kUsePick(ing,L){if(L.length<2)return L;const I=(window.SEED_INGREDIENTS||[]).find(x=>x.id===ing);const nm=String(I&&I.name||'').toLowerCase();let C=L;if(/fresh/.test(nm)){const f=C.filter(p=>!/^frozen-/.test(p));if(f.length)C=f;else return[]}
+ const W=nm.split(/[^a-z]+/).filter(w=>w.length>=3);const sc=p=>p.split('-').filter(w=>W.includes(w)).length-(/powder|flour/.test(p)&&!/powder|flour/.test(nm)?1:0);return [C.slice().sort((a,b)=>sc(b)-sc(a))[0]]}
 function useCounts(){const C={};let K={};try{K=JSON.parse(localStorage.getItem("katori.v1")||"{}")}catch(e){}
   const L={...(window.PANTRY_LINK||{}),...(K.plink||{})};const byIng={};for(const [pid,ing] of Object.entries(L))(byIng[ing]=byIng[ing]||[]).push(pid);
   const R=K.recipes||[],B=K.batches||[];const MR=id=>{const r=(window.MY_RECIPES||[]).find(x=>x.id===id);return r&&r.items?r.items.map(([ing,g])=>({ing,g})):[]};
   const lists=B.map(b=>(b.items&&b.items.length)?b.items:((R.find(r=>r.id===b.recipeId||r.id==="r_"+b.id)||{}).items||MR(b.id)));
   for(const r of (window.MY_RECIPES||[]))if(r.items&&!B.some(b=>b.id===r.id))lists.push(r.items.map(([ing,g])=>({ing,g})));
-  for(const its of lists){const seen=new Set();for(const i of its){for(const p of (i.pid?[i.pid]:(byIng[i.ing]||[])))seen.add(p)}for(const p of seen)C[p]=(C[p]||0)+1}return C}
+  for(const its of lists){const seen=new Set();for(const i of its){for(const p of (i.pid?[i.pid]:kUsePick(i.ing,byIng[i.ing]||[])))seen.add(p)}for(const p of seen)C[p]=(C[p]||0)+1}return C}
 function checkList(shown){const C=useCounts();const has=i=>i.status==="have"||i.status==="low";
   const L=shown.filter(i=>i.status!=="later"&&i.status!=="seasonal").sort((a,b)=>(C[b.id]||0)-(C[a.id]||0)||a.name.localeCompare(b.name));
   const used=L.filter(i=>C[i.id]),rest=L.filter(i=>!C[i.id]);
@@ -1103,5 +1105,76 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
   <button type="button" class="on" data-pantry="1"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M9 4h10v3l2 3v14H7V10l2-3z'/><path d='M7 15l3.5-3 3.5 3 3.5-3 3.5 3'/></svg>Pantry</button>
   <button type="button" onclick="location.replace('index.html#go=setup')" data-go="setup"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='14' cy='5' r='2.6'/><path d='M9 9h10l-5 6zM14 15l-4.5 6h9z M9 9.5L5 14M19 9.5l4 4.5M11.5 21l-1 5M16.5 21l1 5'/></svg>Setup</button>
 </nav>
+<!-- 8.5.2: tidy Pantry: browser-style tabs (To buy / Have / History / ＋), filters as two drop-downs + Copy on one row, no stat tiles -->
+<style id="tidy852">
+html.pp header.hero .stats{display:none!important}
+html.pp .tabs.tabs{display:flex!important;gap:4px!important;padding:8px 0 0!important;margin:6px 0 10px!important;border-bottom:2px solid var(--royal)!important;background:var(--bg)!important;flex-wrap:nowrap!important}
+html.pp .tabs.tabs .tab.tab{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line)!important;border-bottom:0!important;border-radius:12px 12px 0 0!important;box-shadow:none!important;background:var(--card)!important;color:var(--muted)!important;font-weight:600!important;font-size:14px!important;padding:6px 3px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.pp .tabs.tabs .tab.tab.on{background:var(--royal)!important;color:#fff!important;border-color:var(--royal)!important}
+html.pp .tabs.tabs .tab.tab[data-tab="add"]{flex:0 0 46px;font-size:18px!important}
+html.pp .tabs .tab .n{font-weight:500;opacity:.85}
+html.pp .cats.k852h,html.pp .smode.k852h .schips,html.pp .smode.k852h>.note,html.pp .k852cp{display:none!important}
+html header.hero.hero h1{white-space:nowrap;min-width:0}
+html header.hero.hero .hbk.hbk{font-size:0!important;padding:0!important;width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center}
+html header.hero.hero .hbk.hbk::before{content:'💾';font-size:18px}
+html.pp .qa.qa.k852ns{flex-wrap:nowrap}html.pp .qa.qa.k852ns input{flex:1 1 auto}html.pp .qa.qa{flex-wrap:wrap}html.pp .qa.qa input{flex:1 1 100%}html.pp .qa.qa select{flex:1 1 0;max-width:none;min-height:44px}html.pp .qa.qa .btn{flex:none;min-width:72px}
+.pfil{display:flex;gap:6px;align-items:center;margin:0 0 8px;flex-wrap:nowrap}
+.pfil select{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:14px;padding:0 8px;text-overflow:ellipsis}
+.k852h3{display:flex;align-items:center;gap:6px}.k852h3 .pcopy{margin-left:auto;min-height:38px!important;font-family:Inter,sans-serif;font-size:13px!important;font-style:normal}
+.pfil .pcopy,.pcopy{flex:none;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--royal);font:inherit;font-weight:700;font-size:14px;padding:0 12px;white-space:nowrap}
+</style>
+<script>
+(function(){if(typeof render!=='function')return;const _r=render;
+ const lab=b=>{const l=b.querySelector('.l'),c=b.querySelector('.c');return [(l?l.textContent:b.textContent).trim(),c?c.textContent.trim():'']};
+ render=function(){_r.apply(this,arguments);try{
+  document.querySelectorAll('.tabs .tab').forEach(t=>{if(t.dataset.tab==='pantry'&&!t.dataset.k852){t.dataset.k852=1;t.firstChild.textContent='Have '}if(t.dataset.tab==='add'){t.title='Add an item';t.setAttribute('aria-label','Add an item');if(t.firstChild.textContent.trim()==='+ Add')t.textContent='＋'}});
+  document.querySelectorAll('.tabs .tab .n').forEach(n=>{n.textContent=n.textContent.replace(/[()]/g,'')});
+  const cats=document.getElementById('cats');const tabOn=(document.querySelector('.tabs .tab.on')||{}).dataset||{};const old=document.querySelector('.pfil');if(old)old.remove();
+  if(!cats||cats.hidden||tabOn.tab==='add'||tabOn.tab==='hist'){if(cats)cats.classList.remove('k852h');return}
+  cats.classList.add('k852h');const cb=[...cats.querySelectorAll('[data-act="cat"]')];const sm=document.getElementById('smode');const sb=sm?[...sm.querySelectorAll('[data-act="shopstore"]')]:[];
+  if(sm)sm.classList.add('k852h');const cp=document.querySelector('#shopList [data-act="copy"]');if(cp)cp.parentElement.classList.add('k852cp');
+  const box=document.createElement('div');box.className='pfil';
+  const s1=document.createElement('select');s1.setAttribute('aria-label','Category');
+  cb.forEach(b=>{const [l,c]=lab(b);const o=document.createElement('option');o.value=b.dataset.c;o.textContent=b.dataset.c?l+(c?' ('+c+')':''):'All types';if(b.classList.contains('on'))o.selected=true;s1.appendChild(o)});
+  const more=cats.querySelector('[data-act="catall"]');if(more&&!window.__catAll){const o=document.createElement('option');o.value='__all';o.textContent='Show empty categories…';s1.appendChild(o)}
+  s1.onchange=()=>{if(s1.value==='__all'){more&&more.click();return}const b=cb.find(x=>x.dataset.c===s1.value);b&&b.click()};box.appendChild(s1);
+  if(sb.length>1&&tabOn.tab==='shop'){const s2=document.createElement('select');s2.setAttribute('aria-label','Store');sb.forEach(b=>{const o=document.createElement('option');o.value=b.dataset.s;const c=(b.querySelector('.c')||{}).textContent||'';o.textContent=b.dataset.s?b.dataset.s+(c?' ('+c.trim()+')':''):'All stores';if(b.classList.contains('on'))o.selected=true;s2.appendChild(o)});
+   s2.onchange=()=>{const b=sb.find(x=>x.dataset.s===s2.value);b&&b.click()};box.appendChild(s2)}
+  if(cp){const h3=document.querySelector('#shopList .store:not(:has(h3[style])) h3')||document.querySelector('#shopList .store h3');const c2=document.createElement('button');c2.className='pcopy';c2.type='button';c2.textContent='📋 Copy list';c2.onclick=()=>cp.click();if(h3){h3.classList.add('k852h3');h3.appendChild(c2)}else box.appendChild(c2)}
+  cats.parentNode.insertBefore(box,cats);
+  const qs=document.getElementById('qaStore');if(qs){const no=!qs.options.length;qs.hidden=no;qs.closest('.qa')&&qs.closest('.qa').classList.toggle('k852ns',no)}
+ }catch(e){}};
+ try{render()}catch(e){}})();
+</script>
+<!-- 8.5.7: bottom bar = Eat · Cook · Recipes · Pantry; "Buy again" one-tap chips on To buy -->
+<style id="k857p">
+.k7ba{margin:4px 0 10px}.k7ba b{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}.k7ba .ch{display:flex;flex-wrap:wrap;gap:6px}
+.k7ba button{min-height:40px;border:1.5px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:4px 12px}
+.k7ba button span{color:var(--royal);font-weight:800;margin-right:2px}
+</style>
+<script>
+(function(){
+ var I={eat:"<svg viewBox='0 0 28 28' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 13h20a10 9 0 0 1-20 0z'/><path d='M9 24h10'/><path d='M11 9c-1-1.5 1-2.5 0-4M16 9c-1-1.5 1-2.5 0-4'/></svg>",
+  cook:"<svg viewBox='0 0 28 28' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5 11h18l-2 9a4 4 0 0 1-4 3h-6a4 4 0 0 1-4-3z'/><path d='M10 7c-1-1.5 1-2 0-4M15 7c-1-1.5 1-2 0-4M8 26l3-3 3 3 3-3 3 3'/></svg>",
+  rec:"<svg viewBox='0 0 28 28' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M14 7c-3-2-7-2-10-1v16c3-1 7-1 10 1 3-2 7-2 10-1V6c-3-1-7-1-10 1z'/><path d='M14 7v16'/></svg>",
+  pan:"<svg viewBox='0 0 28 28' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4h10v3l2 3v14H7V10l2-3z'/><path d='M7 15l3.5-3 3.5 3 3.5-3 3.5 3'/></svg>"};
+ var hi=false;try{hi=JSON.parse(localStorage.getItem('katori.v1')||'{}').lang==='hi'}catch(e){}
+ var L=function(e,h){return hi?h:e};
+ var n=document.getElementById('knav');if(n)n.innerHTML='<button type="button" onclick="location.replace(\'index.html#go=today\')">'+I.eat+L('Eat','खाना')+'</button><button type="button" onclick="location.replace(\'index.html#go=cook\')">'+I.cook+L('Cook','पकाना')+'</button><button type="button" onclick="location.replace(\'index.html#go=recipes\')">'+I.rec+L('Recipes','रेसिपी')+'</button><button type="button" class="on">'+I.pan+L('Pantry','पेंट्री')+'</button>';
+ var hk=document.querySelector('.hkat');if(hk)hk.textContent='‹ '+L('Eat','खाना');
+ if(typeof render!=='function')return;var _r=render;
+ render=function(){_r.apply(this,arguments);try{
+  var old=document.querySelector('.k7ba');if(old)old.remove();
+  var on=(document.querySelector('.tabs .tab.on')||{dataset:{}}).dataset.tab;if(on!=='shop')return;
+  var cnt={};(typeof purchases!=='undefined'?purchases:[]).forEach(function(p){(p.lines||[]).forEach(function(l){var id=l.itemId||l.id;if(id)cnt[id]=(cnt[id]||0)+1})});
+  var C={};try{C=typeof useCounts==='function'?useCounts():{}}catch(e){}
+  var cand=items.filter(function(i){var s=typeof eff==='function'?eff(i):i.status;return s!=='need'&&s!=='low'&&i.status!=='seasonal'&&i.status!=='later'});
+  cand.sort(function(a,b){return ((cnt[b.id]||0)+(C[b.id]||0))-((cnt[a.id]||0)+(C[a.id]||0))||(b.lastBought||0)-(a.lastBought||0)});
+  cand=cand.filter(function(i){return (cnt[i.id]||0)+(C[i.id]||0)>0||i.lastBought}).slice(0,8);if(!cand.length)return;
+  var box=document.createElement('div');box.className='k7ba';box.innerHTML='<b>'+L('Buy again · one tap adds to the list','फिर से खरीदें · एक टैप')+'</b><div class="ch"></div>';
+  var ch=box.querySelector('.ch');cand.forEach(function(i){var b=document.createElement('button');b.type='button';b.innerHTML='<span>＋</span>'+esc(i.name);b.onclick=function(){setStatus(i.id,'need')};ch.appendChild(b)});
+  var qa=document.getElementById('quickAdd');if(qa)qa.after(box)}catch(e){}};
+ try{render()}catch(e){}})();
+</script>
 </body>
 </html>

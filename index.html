@@ -30,7 +30,7 @@
 <script src="library.js"></script>
 <script src="stepfix.js"></script>
 <script src="laddu.js"></script>
-
+<script src="festivals.js"></script>
 <script src="world.js"></script>
 <script>/* ?lang=hi or ?lang=en in the link sets the language (for sharing a Hindi link) */try{var _q=new URLSearchParams(location.search).get('lang');if(_q=='hi'||_q=='en'){localStorage.setItem('katori.lang',_q);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}</script>
 <script src="i18n-hi.js"></script>
@@ -1154,7 +1154,7 @@ function vPlate(){
   ${tiffinCard()}
   ${lightChips()?`<div class="chips" style="margin-top:8px">${lightChips()}</div>`:''}
   ${bcards||showRoti()||showFruit()?`<h2 class="ph2">Cooked at home <span>· left now</span></h2>`:''}<div class="pgrp">
-  ${bcards||(preset()?'':`<div class="card note">Nothing cooked today. Tap <b>🔍 Other dish</b> above, or use <b>Cook</b> to add a batch.</div>`)}
+  ${bcards||(preset()?'':`<div class="card note">Nothing cooked for this meal yet. Search above, or use <b>Cook</b> to add a batch.</div>`)}
   ${showRoti()?crow({id:'roti',name:'Roti',sub:r0(rN.kcal)+' kcal each',kcal:rN.kcal*plate.roti,on:plate.roti>0,minus:`<button class="step" aria-label="One roti less" data-act="roti" data-d="-1">−</button>`,plus:`<button class="step" aria-label="One roti more" data-act="roti" data-d="1">+</button>`,qty:plate.roti,after:plate.roti>0?`<div class="tdk"><button class="chip ${plate.gheeRoti?'sel':''}" data-act="gheeRoti" data-v="${plate.gheeRoti?0:0.5}">＋ Ghee on roti · ½ tsp each<small>+${r0(ingN('T013',2.3).kcal)} kcal each</small></button></div>`:''}):''}
   ${showFruit()?fruitCard():''}</div>
   <div class="row sp" style="align-items:center;flex-wrap:nowrap"><h2 style="flex:1">Add to the plate</h2><button class="link" data-act="qaMode" style="padding:0 8px;font-size:13.5px;font-weight:700;min-height:44px;min-width:56px">${qaEd?'✓ Done':'✎ Edit'}</button></div>
@@ -1347,8 +1347,9 @@ function potRow(d){const P=S.pots||[];
 function vDraft(){
   const d=draft,t=draftTot();
   if(d.step===0)return `<h1>What are you cooking?</h1><p class="sub">${S.batches.some(b=>b.cookedG>0&&!b.shared)?"Start from a dish you've made: last time's ingredients are filled in, so you only change the grams.":'Start from a basic recipe: its ingredients are filled in, so you only change the grams. Or start from scratch.'}</p>
-   ${S.recipes.map(r=>`<button class="card row sp pick0" style="flex-wrap:nowrap" data-act="pickRecipe" data-id="${r.id}"><b>${esc(r.name)}</b><span class="sub" style="white-space:nowrap;font-size:12px">${r.items.length} item${r.items.length===1?'':'s'}</span></button>`).join('')}
-   <button class="btn ghost" data-act="pickRecipe" data-id="">Something new</button><button class="link" data-act="cancelDraft" style="margin-top:8px">Cancel</button>`;
+   <button class="btn kck0new" data-act="pickRecipe" data-id="">＋ Something new</button>
+   ${S.recipes.length?`<button class="card row sp kck0h" data-act="kCk0" aria-expanded="${kCk0?'true':'false'}"><b>${kCk0?'▾':'▸'} Cooked before</b><span class="sub">${S.recipes.length} dish${S.recipes.length===1?'':'es'}</span></button>${kCk0?`${S.recipes.length>6?'<input class="t" id="kck0q" placeholder="🔍 Find a dish you\'ve made" autocomplete="off" style="margin:0 0 6px;min-height:42px">':''}<div id="kck0l">${S.recipes.map(r=>`<button class="card row sp pick0" style="flex-wrap:nowrap" data-act="pickRecipe" data-id="${r.id}" data-n="${esc(r.name.toLowerCase())}"><b>${esc(r.name)}</b><span class="sub" style="white-space:nowrap;font-size:12px">${r.items.length} item${r.items.length===1?'':'s'}</span></button>`).join('')}</div>`:''}`:''}
+   <button class="link" data-act="cancelDraft" style="margin-top:8px">Cancel</button>`;
   if(d.step===1){
    const q=d.q.trim().toLowerCase();const P=pantry();const pres=q?P.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(a.status==='have'||a.status==='low'?0:1)-(b.status==='have'||b.status==='low'?0:1)).slice(0,8):[];const res=q?sbFind(q,200).filter(i=>(1)&&!pres.some(x=>pLink(x.id)===i.id)).slice(0,12-pres.length):[];
    return `<div class="row sp" style="flex-wrap:nowrap;align-items:center"><h1>${d.again?'Cook again':'What went in?'}</h1><button class="link" data-act="cookMode" style="flex:none;padding:0;font-size:14px">👩‍🍳 Cook mode</button></div>${d.again?`<p class="sub" style="margin:2px 0 0">`:'<p hidden>'}${d.again?'Same ingredients as last time. Slide to scale, change any amount, then '+(S.noScale?'count the katoris it made.':'weigh the finished dish.'):S.noScale?'How much of each ingredient went in, oil and ghee too. Tap the measure to change it.':'Raw weight of each ingredient, oil and ghee too.'}</p>
@@ -1362,8 +1363,7 @@ function vDraft(){
    ${S.noScale?`<div class="card on"><label class="f" style="margin-top:0">How many katoris did it make?</label><p class="note" style="margin:0 0 4px">Serve it all out in your usual katori (${KML()} ml), or guess from the pot.</p><div class="row" style="justify-content:center;gap:16px;margin:4px 0"><button class="step" data-act="kcount" data-d="-0.5" aria-label="Half a katori less">−</button><b class="num yt" style="font-size:30px" id="kcn">${frac(d.kn||0)}</b><button class="step" data-act="kcount" data-d="0.5" aria-label="Half a katori more">+</button></div><p class="note" style="text-align:center;margin:0" id="kcg">${d.kn?'≈ '+r0(d.kn*KML())+' g cooked':'Tap + for each katori'}</p><div id="s2out">${+d.full>0?step2Out(+d.full,KML(),t,true):''}</div><button class="link" style="font-size:13px" data-act="useScale">I weighed it after all</button></div>`:`<div class="card on">${(()=>{const pt=S.pots.find(p=>p.id===d.potId);return pt?`<label class="f" for="full" style="margin-top:0">${esc(pt.name)} + food on the scale (g)</label><p class="note" style="margin:0 0 6px">Put the whole pot on the scale, without setting it to 0. Katori takes off the pot's ${r0(pt.empty).toLocaleString()} g.</p>`:`<label class="f" for="full" style="margin-top:0">Finished weight (g)</label><p class="note" style="margin:0 0 6px">Put an empty bowl on the scale and set it to 0 (TARE button). Add the cooked food and read the grams.</p>`})()}
     <div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center"><input class="t num" id="full" inputmode="decimal" data-bind="full" value="${esc(d.full)}" style="font-size:24px;height:54px;text-align:center;font-weight:700;margin:0;flex:1" placeholder="g"><button class="btn ghost" style="width:auto;flex:none;padding:0 12px;height:54px" data-act="phPot" aria-label="Weigh the pot by photo">📷 Photo</button></div>
     ${(()=>{const pt=S.pots.find(p=>p.id===d.potId);const ck=(+d.full||0)-(pt?pt.empty:0);return `<p class="num" style="margin:6px 0 0;font-weight:600;color:var(--g2)" id="cookedOut">${pt&&+d.full>0?(ck>0?'Cooked food: '+r0(+d.full).toLocaleString()+' − '+r0(pt.empty).toLocaleString()+' = '+r0(ck).toLocaleString()+' g':'That is less than the empty pot. Check the pot or the number.'):''}</p><div id="s2out">${ck>0?step2Out(ck,+d.katoriG||0,t):''}</div>`})()}</div>`}
-   <div class="foot"><div class="row sp"><span class="sub">Whole batch</span><b class="num" id="dtot">${r0(t.kcal)} kcal · ${r0(t.p)} g protein</b></div>
-   <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="cancelDraft">Cancel</button><button class="btn" data-act="toStep2" id="saveB">${+d.full>0?'Save':S.noScale?'Count first':'Weigh first'}</button></div>${S.noScale||+d.full>0?'':'<button class="link svl" data-act="saveLater">⏳ Save now · weigh the pot later</button>'}</div>`;
+   ${S.noScale||+d.full>0?'':'<button class="link svl ksvl" data-act="saveLater">⏳ Save now · weigh the pot later</button>'}<div class="foot kcf"><div class="row sp" style="flex-wrap:nowrap;gap:8px;align-items:center"><button class="btn ghost kcx" data-act="cancelDraft" aria-label="Cancel this batch" title="Cancel">✕</button><span class="kct"><span class="sub">Whole batch</span><b class="num" id="dtot">${r0(t.kcal)} kcal · ${r0(t.p)} g protein</b></span><button class="btn kgo" data-act="toStep2" id="saveB">${+d.full>0?'Save':S.noScale?'Count first':'Weigh first'}</button></div></div>`;
   }
   const pot=S.pots.find(p=>p.id===d.potId);const cooked=(+d.full||0)-(pot?pot.empty:0);const kg=+d.katoriG||0;
   const ok=cooked>0;
@@ -1565,14 +1565,14 @@ function vSetupAll(){
   <h2>Reminders</h2><div class="card"><p class="note" style="margin:0 0 4px">Off unless you add one: medicine, water, vitamins, anything. Each shows as a tick on Today. No calories.</p>${checks().map(c=>`<div class="item"><span class="n">${esc(c.name)}</span><button class="x" data-act="ckDel" data-id="${c.id}" aria-label="Remove">×</button></div>`).join('')}<div class="row" style="margin-top:6px"><input class="t" id="ckNew" placeholder="Add a reminder: e.g. medicine, water" style="height:40px"><button class="btn small" data-act="ckAdd">Add</button></div></div>
   <h2>Weight</h2><div class="chips" style="margin:0 0 6px"><button class="chip ${wU()==='kg'?'sel':''}" data-act="wzUnit" data-u="kg">kg · cm</button><button class="chip ${wU()==='lb'?'sel':''}" data-act="wzUnit" data-u="lb">lb · feet and inches</button></div>${weightCard()}
   <h2>Feature use</h2><div class="card"><button class="link" data-act="fuOpen" style="padding:0">See which features you use, and which you haven't tried</button></div>
-  <h2>What's new</h2><div class="card"><button class="link" data-act="wnShow" style="padding:0">Show the "New in 6.9" card on Today again</button></div>
+  <h2>What's new</h2><div class="card"><p class="note" style="margin:0">8.5: smarter search with spelling slips, weekly Cal check, more places to eat out, show or hide steps, tidier Pantry, Back steps back.</p></div>
   <h2>Light mode</h2><div class="card"><div class="row sp"><span class="n">"My usual" meals on Plate<br><span class="sub" style="font-size:12.5px">For busy days: one tap logs your average breakfast, lunch or dinner from the last 2 weeks (marked as an estimate).</span></span><button class="chip ${S.light?'sel':''}" data-act="lightTog">${S.light?'On':'Off'}</button></div></div>
   <h2>Ingredients</h2><div class="card"><p class="note" style="margin:0 0 6px">${(window.SEED_INGREDIENTS||[]).length} starter ingredients, per 100 g raw. Values come from IFCT 2017 (Indian Food Composition Tables, NIN Hyderabad); a few from USDA or packet labels. Each one shows its source in the list. ${S.ings.length} of your own.</p>
    <button class="link" data-act="ingList">See the list</button><br><button class="link" data-act="addIng">+ Add your own (from a packet label)</button></div>
   <h2>Family sharing</h2><div class="card"><p class="note" style="margin:0">When someone shares a batch with you, copy the whole message and paste it here.</p><button class="btn ghost small" style="margin-top:10px" data-act="importB">Add a shared batch</button></div>
   <h2>Backup</h2><div class="card"><p class="note" style="margin:0">Everything stays on this phone, nothing is sent anywhere. Save a backup now and then (send it to yourself on WhatsApp or email).</p>
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="backup">Save backup</button><button class="btn ghost small" data-act="restore">Restore</button></div><button class="link" style="margin-top:8px" data-act="mfpImport">Import history from MyFitnessPal</button><br><button class="link" style="margin-top:4px" data-act="phLogView">📷 Photo + scale test log</button></div>
-  <p class="note" style="margin-top:18px">Katori web 8.5.1 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
+  <p class="note" style="margin-top:18px">Katori web 8.5.8 · calories, protein, carbs and fat from raw ingredients. Water adds weight but no calories, so the finished weight is what spreads the batch across katoris. <button class="link" data-act="aboutNums" style="padding:0">About the numbers</button></p>`;
 }
 function personSheet(id){
   const p=S.people.find(x=>x.id===id)||{name:'',kcal:'',prot:'',stepGoal:''};const first=!S.people.length;
@@ -1870,11 +1870,11 @@ const A={
  importB:importSheet,
  backup:()=>{const ph={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('katori.ph.'))ph[k]=localStorage.getItem(k)}}catch(e){}const n=Object.keys(ph).length;
    sheet(`<h1 style="font-size:22px">Save a backup</h1><button class="card" style="width:100%;text-align:left;padding:12px" id="bkf"><b>📁 Backup file${n?' with '+n+' recipe photo'+(n>1?'s':''):''}</b><br><span class="sub" style="font-size:13px">Everything, including photos. Save it to Drive or send it to yourself. Restore with "Choose a backup file".</span></button><button class="card" style="width:100%;text-align:left;padding:12px" id="bkt"><b>📋 Backup as text</b><br><span class="sub" style="font-size:13px">Paste it anywhere (WhatsApp, notes). No photos.</span></button><button class="btn ghost" data-act="closeSheet" style="margin-top:6px">Cancel</button>`);
-   $('#bkt').onclick=()=>{sheet('');shareText(JSON.stringify({app:'katori',saved:new Date().toISOString(),data:S}),'Katori backup')};
-   $('#bkf').onclick=()=>{sheet('');const j=JSON.stringify({app:'katori',saved:new Date().toISOString(),data:S,ph});shareFile('katori-backup-'+day()+'.json',btoa(unescape(encodeURIComponent(j))),'application/json','Katori backup','Katori backup '+day())}},
+   $('#bkt').onclick=()=>{sheet('');shareText(JSON.stringify({app:'katori',saved:new Date().toISOString(),data:S,pan:kPanAll()}),'Katori backup')};
+   $('#bkf').onclick=()=>{sheet('');const j=JSON.stringify({app:'katori',saved:new Date().toISOString(),data:S,ph,pan:kPanAll()});shareFile('katori-backup-'+day()+'.json',btoa(unescape(encodeURIComponent(j))),'application/json','Katori backup','Katori backup '+day())}},
  restore:()=>{sheet(`<h1 style="font-size:22px">Restore a backup</h1><p class="note">This replaces everything on this phone.</p><textarea id="rs" placeholder="Paste the backup here"></textarea><button class="btn ghost" id="rsf" style="margin-top:8px">📁 Choose a backup file</button><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" id="rsgo">Restore</button></div>`);
    $('#rsf').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='application/json,.json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#rs').value=r.result;$('#rsgo').click()};r.readAsText(f)};i.click()};
-   $('#rsgo').onclick=()=>{try{const o=JSON.parse($('#rs').value);if(o.app!=='katori'||!o.data.people)throw 0;if(o.ph)for(const k in o.ph)if(k.startsWith('katori.ph.'))try{localStorage.setItem(k,o.ph[k])}catch(e){}S=Object.assign(blank(),o.data);seedRecipes();save();sheet('');plate=null;draft=null;go('today');toast('Restored')}catch(e){toast('That is not a Katori backup')}}}
+   $('#rsgo').onclick=()=>{try{const o=JSON.parse($('#rs').value);if(o.app!=='katori'||!o.data.people)throw 0;kFixCal(o.data);kPanRestore(o.pan);if(o.ph)for(const k in o.ph)if(k.startsWith('katori.ph.'))try{localStorage.setItem(k,o.ph[k])}catch(e){}S=Object.assign(blank(),o.data);seedRecipes();save();sheet('');plate=null;draft=null;go('today');toast('Restored')}catch(e){toast('That is not a Katori backup')}}}
 };
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
@@ -2314,7 +2314,7 @@ let rcSel=new Set(),setupPg=null;
 const uiOpen=k=>!!((S.ui||{})[k]);
 function rcItems(){const seen=new Set(),L=[];for(const b of [...S.batches].sort((a,b)=>(b.at||0)-(a.at||0))){const k=baseN(b.name).toLowerCase();if(seen.has(k)||!(b.cookedG>0)||!batchItems(b).length)continue;seen.add(k);L.push(b)}return L}
 function rcFold(){const L=rcItems();if(!L.length)return '';
- if(!uiOpen('rc'))return `<button class="card row sp fold" data-act="uiTog" data-k="rc"><span><b>🍳 Recently cooked · ${L.length}</b><br><span class="sub" style="font-size:12.5px">Tick dishes to cook again today</span></span><span class="sub">▾</span></button>`;
+ if(!uiOpen('rc'))return `<button class="card row sp fold" data-act="uiTog" data-k="rc"><span><b>🍳 Recently cooked · ${L.length}</b><br><span class="sub" style="font-size:12.5px">Tick dishes to cook again or share</span></span><span class="sub">▾</span></button>`;
  return `<div class="card"><button class="row sp fold0" data-act="uiTog" data-k="rc"><b>🍳 Recently cooked · ${L.length}</b><span class="sub">▴</span></button>
   ${L.length>6?'<input class="t" id="rcq" placeholder="Search your dishes" autocomplete="off" style="margin:6px 0 4px;min-height:40px">':''}
   <div class="pck" id="rcl" style="max-height:290px;overflow:auto;margin-top:6px">${L.map(b=>`<button class="pcr ${rcSel.has(b.id)?'on':''}" data-act="rcTick" data-id="${b.id}" data-n="${esc(b.name.toLowerCase())}"><span class="bx">${rcSel.has(b.id)?'✓':''}</span><span class="nm">${esc(b.name)}<small>${new Date(b.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${isPc(b)?r0(b.cookedG)+' '+esc(un(b)):r0(b.cookedG).toLocaleString()+' g'}${isLeft(b)?' · '+(isPc(b)?r0(b.remG):r0(b.remG)+' g')+' left':''}</small></span></button>`).join('')}</div>
@@ -3380,7 +3380,7 @@ function eMeV(){const p=me()||{};const th=(THEMES.find(t=>t[0]===curTheme())||[0
  ${row(smL('Back up my data','डेटा का बैकअप'),'›','backup')}
  ${row(smL('Try the setup again','सेटअप फिर से देखें'),smL('keeps your data','डेटा रहेगा')+' ›','eAgain')}</div>
  <div class="card eset">${row(smL('I also cook','मैं खाना भी बनाता/बनाती हूँ'),`<b style="color:var(--g)">${smL('Switch to full app ›','पूरा ऐप खोलें ›')}</b>`,'smFull')}</div>
- <p class="note" style="text-align:center">Katori 8.5.1 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
+ <p class="note" style="text-align:center">Katori 8.5.8 · ${smL('estimates from IFCT 2017 and USDA, not medical advice','IFCT 2017 और USDA से अंदाज़न, डॉक्टरी सलाह नहीं')}</p>`}
 function eGoalSheet(){const p=me();if(!p)return;sheet(`<div class="ep"><div class="row sp"><h1 style="font-size:22px;margin:0">${smL('My day','मेरा दिन')}</h1><button class="x" data-act="closeSheet" aria-label="Close">×</button></div>
  <div class="grid2"><div><label class="f" for="gk">${smL('Calories','कैलोरी')}</label><input class="t num" id="gk" inputmode="numeric" value="${esc(p.kcal||'')}"></div><div><label class="f" for="gp">${smL('Protein (g)','प्रोटीन (ग्राम)')}</label><input class="t num" id="gp" inputmode="numeric" value="${esc(p.prot||'')}"></div></div>
  <div class="chips" style="margin-top:8px"><button class="chip" id="gw">🧮 ${smL('Work it out for me','मेरे लिए हिसाब लगाएँ')}</button></div>
@@ -3521,7 +3521,7 @@ A.eQuitW=()=>{wz=null;render()};
 {const _wd=A.wzDone;A.wzDone=e=>{const w=wz;if(!w){_wd(e);return}const sel=new Set(w.sel||[]);const keys=eStKeys(w).filter(k=>sel.has(k));const own=w.own||[];
  const applyQA=()=>{S.staples=keys;S.qa=null;const L=qaList();for(const o of own)L.push(o);S.qa=L;S.simple=w.simple?1:0;if(w.simple)eV='today'};
  if(w.again){const p=me();if(p){if(+w.kcal)p.kcal=+w.kcal;if(+w.prot)p.prot=+w.prot;if(w.name)p.name=w.name}S.noScale=!w.scale;if(w.kml)S.katoriMl=w.kml;S.region=w.region;applyQA();wz=null;save();render();window.scrollTo(0,0);toast(smL('Setup saved. Your data is all here.','सेटअप सेव। आपका सारा डेटा यहीं है।'));return}
- window.__wzSimple=!!w.simple;_wd(e);applyQA();save();render();window.scrollTo(0,0);toast(w.simple?smL('All set. Tap + Add what I ate.','तैयार। + जो खाया वो जोड़ें दबाएँ।'):smL('All set. Tap Plate to log a meal.','तैयार। खाना लिखने के लिए Plate दबाएँ।'));setTimeout(()=>eInbox(),200)}}
+ window.__wzSimple=!!w.simple;_wd(e);applyQA();save();render();window.scrollTo(0,0);toast(w.simple?smL('All set. Tap + Add next to a meal.','तैयार। खाने के आगे + Add दबाएँ।'):smL('All set. Tap Plate to log a meal.','तैयार। खाना लिखने के लिए Plate दबाएँ।'));setTimeout(()=>eInbox(),200)}}
 /* Setup (full app): app style card uses the new names; "Try the setup again" */
 {const _vs=vSetup;vSetup=function(){let h=_vs();if(setupPg)return h;h=h.replace(/<div class="card smstyle">[\s\S]*?<\/p><\/div>/,`<div class="card smstyle"><b>${smL('App style','ऐप का तरीका')}</b><div class="chips" style="margin-top:6px"><button class="chip sel">🍳 ${smL('I cook','मैं बनाती/बनाता हूँ')}</button><button class="chip" data-act="smOn">🍽 ${smL('I mostly eat','मैं ज़्यादातर खाता/खाती हूँ')}</button></div><p class="note" style="margin:6px 0 0">${smL("I mostly eat = 3 simple tabs (Today, Add food, Me). Your dishes, meals and logs stay. Switch back any time in Me.",'मैं ज़्यादातर खाता हूँ = 3 आसान टैब। आपका डेटा वैसा ही रहेगा। Me से कभी भी वापस।')}</p><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="sub">${smL('Ghee or butter','घी या मक्खन')}</span><button class="chip ${S.fat!=='butter'?'sel':''}" data-act="eFat" data-v="ghee">Ghee</button><button class="chip ${S.fat==='butter'?'sel':''}" data-act="eFat" data-v="butter">Butter</button><span style="flex:1"></span><button class="link" data-act="eAgain" style="padding:0">${smL('Try the setup again','सेटअप फिर से')} ›</button></div></div>`);return h}}
 {const _ss=smSet;smSet=function(on){_ss(on);if(on){eV='today';eDay=null}toast(on?smL('I mostly eat: Today, Add food, Me','मैं ज़्यादातर खाता हूँ'):smL('Full app','पूरा ऐप'))}}
@@ -3712,12 +3712,12 @@ async function eRecvAny(code){if(/^[zj]/.test(code)&&!/^eyJ/.test(code)){try{con
 function eCard(B,from){const W=1080,RH=150,H=330+B.length*RH+150;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  g.fillStyle='#F6EEDF';g.fillRect(0,0,W,H);g.fillStyle='#A3472A';g.fillRect(0,0,W,20);g.fillRect(0,H-20,W,20);
  g.fillStyle='#A3472A';g.font="400 64px 'Yatra One', serif";g.fillText('Katori',70,120);
- g.fillStyle='#4A1F10';g.font="600 44px Inter, sans-serif";g.fillText("Today from "+(from?from+"'s":'my')+' kitchen',70,200);
- g.fillStyle='#7A5B4A';g.font="400 30px Inter, sans-serif";g.fillText(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),70,250);
- let y=300;for(const b of B){const pc=isPc(b);const per=scale(perG(b),pc?(b.katoriG||1):(b.katoriG||150));
+ g.fillStyle='#4A1F10';g.font="600 44px Inter, sans-serif";g.fillText((B.every(kIsToday)?"Today from ":"From ")+(from?from+"'s":'my')+' kitchen',70,200);
+ g.fillStyle='#7A5B4A';g.font="400 30px Inter, sans-serif";g.fillText(B.every(kIsToday)?new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):'Cooked '+[...new Set(B.map(b=>b.at).sort().map(t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})))].join(', '),70,250);
+ let y=300;for(const b of B){const pc=isPc(b);const per=scale(perG(b),pc?(b.katoriG||1):100);
   g.fillStyle='#FFF6EA';g.strokeStyle='#E2CBB4';g.lineWidth=3;const r=24,x0=60,w=W-120,h=RH-20;g.beginPath();g.roundRect?g.roundRect(x0,y,w,h,r):g.rect(x0,y,w,h);g.fill();g.stroke();
   g.fillStyle='#2B1A12';g.font="600 42px Inter, sans-serif";let nm=eShort(b.name);while(g.measureText(nm).width>w-60&&nm.length>4)nm=nm.slice(0,-2);if(nm!==eShort(b.name))nm+='…';g.fillText(nm,x0+30,y+58);
-  g.fillStyle='#A3472A';g.font="600 32px Inter, sans-serif";g.fillText(`${r0(per.kcal)} cal · ${r1(per.p)} g protein per ${pc?un(b):'katori'}`,x0+30,y+105);y+=RH}
+  g.fillStyle='#A3472A';g.font="600 32px Inter, sans-serif";g.fillText(`${r0(per.kcal)} cal · ${r1(per.p)} g protein per ${pc?un(b):'100 g'}`,x0+30,y+105);y+=RH}
  g.fillStyle='#7A5B4A';g.font="400 28px Inter, sans-serif";g.textAlign='center';g.fillText('Weighed at home · counted with Katori',W/2,H-60);
  return c.toDataURL('image/png').split(',')[1]}
 eSend=async function(){const B=eSendList();if(!B.length){toast(smL('Cook and weigh a dish first','पहले कुछ पकाएँ और तौलें'));return}
@@ -3725,7 +3725,7 @@ eSend=async function(){const B=eSendList();if(!B.length){toast(smL('Cook and wei
  const o={f:p.name||'',t:s36(),b:B.map(b=>{const rem=addN(b.tot,b.eaten,-1);return[eShort(b.name).slice(0,40),r0(b.remG),r0(b.katoriG),un(b)==='katori'?'':un(b),r0(rem.kcal),r0(rem.p),r0(rem.c),r0(rem.f),s36(b.at)]})};
  const base=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)?location.origin+'/':E_URL;
  const _c=await zPack(o);const link=await kShort('z',_c,base+'#z='+_c);
- const txt=`🍲 ${p.name?p.name+"'s":'My'} kitchen today: ${B.map(b=>eShort(b.name)).join(' · ')}\n\nAdd to Katori ›\n${link}`;
+ const txt=`🍲 ${p.name?p.name+"'s":'My'} kitchen${B.every(kIsToday)?' today':''}: ${B.map(b=>eShort(b.name)).join(' · ')}\n\nAdd to Katori ›\n${link}`;
  try{await document.fonts.load("400 64px 'Yatra One'");await document.fonts.load("600 42px Inter")}catch(e){}
  const b64=eCard(B,p.name);const name='katori-today.png';
  const FS=window.Capacitor?.Plugins?.Filesystem,Sh=window.Capacitor?.Plugins?.Share;
@@ -3787,7 +3787,7 @@ function eFbRows(m){return (E_FB[m]||E_FB.Lunch).map(([t,k,nm])=>{if(t==='g'){co
   if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){if(n.placeholder&&/\bkcal\b/.test(n.placeholder))n.placeholder=n.placeholder.replace(/\b(kcal|cal)\b/g,'Cal');const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(/\b(kcal|Kcal|KCAL|cal)\b/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/\b(kcal|Kcal|KCAL|cal)\b/g,'Cal');
    n.querySelectorAll&&n.querySelectorAll('[placeholder*="kcal"]').forEach(x=>x.placeholder=x.placeholder.replace(/\b(kcal|cal)\b/g,'Cal'))}};
  try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix(document.body)}catch(e){}}
-{const _st=shareText;shareText=function(t,ti){return _st(String(t||'').replace(/\b(kcal|cal)\b/g,'Cal'),ti)}}
+{const _st=shareText;shareText=function(t,ti){if(ti==='Katori backup')return _st(t,ti);return _st(String(t||'').replace(/\b(kcal|cal)\b/g,'Cal'),ti)}}
 {const _sf=shareFile;shareFile=function(n,b,m,ti,tx){return _sf(n,b,m,ti,typeof tx==='string'?tx.replace(/\b(kcal|cal)\b/g,'Cal'):tx)}}
 /* ---- compact "In your meal" box ---- */
 {const st=document.createElement('style');st.textContent=`.einm .einh{font-size:15px}.einm>.row>.num,.einm>.row>.sub{font-size:12.5px;white-space:nowrap}.einm>.row>.num b{font-size:13.5px}
@@ -3935,15 +3935,15 @@ function rAdd(o){S.ings=S.ings||[];let n=0;const at=parseInt(o.t||'0',36)*1000||
   if(ex){if((ex.at||0)<=at)Object.assign(ex,v);n++}else{S.ings.push({id:'U_F'+uid(),...v});n++}}
  save();return n}
 let rBusy=false;
-async function rInbox(){if(rBusy||!S.people.length)return;let c=null;try{c=localStorage.getItem('katori.rin')}catch(e){}if(!c)return;
- if($('#sheet').innerHTML)return;rBusy=true;let o=null;try{o=await zUnpack(c)}catch(e){}try{localStorage.removeItem('katori.rin')}catch(e){}rBusy=false;
- if(!o||!Array.isArray(o.r)||!o.r.length){toast(smL('That link could not be read','यह लिंक पढ़ा नहीं जा सका'));return}
+async function rInbox(){if(rBusy||!S.people.length)return;let c=null;try{c=localStorage.getItem('katori.rin')}catch(e){}if(!c||window.__rinSeen===c)return;
+ if($('#sheet').innerHTML)return;rBusy=true;let o=null;try{o=await zUnpack(c)}catch(e){}rBusy=false;window.__rinSeen=c;
+ if(!o||!Array.isArray(o.r)||!o.r.length){try{localStorage.removeItem('katori.rin')}catch(e){}toast(smL('That link could not be read','यह लिंक पढ़ा नहीं जा सका'));return}
  const show=o.r.slice(0,8);const per=x=>{const v=rToIng(x,o.f,0);return v.pieceG?`1 ${esc(v.unit)} · ${r0(v.kcal/100)}`:`1 katori · ${r0(v.kcal*v.servingG/100)}`};
  sheet(`<div class="ep"><h1 style="font-size:21px;margin:0 0 4px">📚 ${o.r.length} ${smL(o.r.length===1?'recipe':'recipes','रेसिपी')} ${o.f?smL('from '+esc(o.f),esc(o.f)+' से'):''}</h1>
  <p class="sub" style="margin:0 0 10px">${smL('They show under Add food › Home › Cooked, and search finds them first.','ये आपकी खाने की सूची में जाएँगी। खोजने पर सबसे पहले दिखेंगी।')}</p>
  <div class="card" style="padding:2px 12px;margin:0">${show.map(x=>`<div class="rrow"><span class="rn">${esc(x[0])}</span><span class="sub rk">${per(x)} ${smL('cal','कैलोरी')}</span></div>`).join('')}${o.r.length>8?`<div class="sub" style="padding:8px 2px;border-top:1px solid var(--line)">+ ${o.r.length-8} ${smL('more','और')}</div>`:''}</div>
  <div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:12px"><button class="btn ghost" data-act="closeSheet">${smL('Not now','अभी नहीं')}</button><button class="btn" id="rok">${smL('Add all '+o.r.length,'सब जोड़ें')}</button></div></div>`);
- $('#rok').onclick=()=>{const n=rAdd(o);sheet('');render();toast(n+' '+smL(n===1?'recipe added':'recipes added','रेसिपी जुड़ गईं'))}}
+ $('#rok').onclick=()=>{const n=rAdd(o);try{localStorage.removeItem('katori.rin')}catch(e){}sheet('');render();toast(n+' '+smL(n===1?'recipe added':'recipes added','रेसिपी जुड़ गईं'))}}
 {const _r=render;render=function(){_r.apply(this,arguments);try{if(localStorage.getItem('katori.rin')&&S.people.length)setTimeout(()=>rInbox(),350)}catch(e){}}}
 setTimeout(()=>rInbox(),1200);
 window.addEventListener('hashchange',()=>{try{const m=(location.hash||'').match(/^#([zr])=([A-Za-z0-9_\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(m[1]==='r'){rTake(m[2]);rInbox()}else{localStorage.setItem('katori.inbox',m[2]);eInbox()}}catch(e){}});
@@ -3995,7 +3995,7 @@ function kPlaces(){const CN=Object.keys(window.CHAINS||{});const ind=smL('Indian
 function kMenu(p){const CH=window.CHAINS||{},CN=Object.keys(CH);const ci=CN.indexOf(p);
  if(ci>=0)return CH[p].map((e,i)=>({id:'C'+ci+'_'+i,e})).filter(x=>{const I=ING(x.id);return I&&I.name!=='(unknown)'});
  if(p===smL('Indian restaurant','भारतीय रेस्टोरेंट'))return (window.EAT_OUT||[]).map((e,i)=>({id:'R'+String(i+1).padStart(2,'0'),e}));return[]}
-const kServ=I=>{const s=String(I.serv||'');if(/^\d/.test(s))return s.replace(/^1\s+/,'');const n=String(I.name||'').toLowerCase();const m=n.match(/\b(bowl|burrito|taco|salad|sandwich|wrap|quesadilla|entr[ée]e|slice|cup|plate|roll|burger|nuggets|latte|frappuccino|sub)\b/);return m?m[1]:'serving'};
+const kServ=I=>{let s=String(I.serv||'').replace(/\s*\(.*$/,'').replace(/\s+with\b.*$/,'').trim();const n=String(I.name||'').toLowerCase();if(/^1(\s|$)/.test(s)){s=s.replace(/^1\s*/,'');if(s)return s}else if(/^\d/.test(s))return 'order ('+s+')';const m=n.match(/\b(dosa|uttapam|thali|paratha|naan|kulcha|samosa|donut|doughnut|bagel|bowl|burrito|taco|salad|sandwich|wrap|quesadilla|entr[ée]e|slice|cup|plate|roll|burger|nuggets|latte|frappuccino|sub)\b/);return m?m[1]:'serving'};
 function kMenuRow(x){const I=ING(x.id);const g=pieceOf(x.id)||+I.servingG||100;const k=r0(I.kcal*g/100);
  return{t:'i',id:x.id,n:kNm(I.name),i:'🍽',r:'1 '+kServ(I)+' · '+k+' '+smL('cal','कैलोरी')}}
 function kSrcBody(){const mn=eMN(smMeal),mnl=mn.toLowerCase();let rows=[],h='';
@@ -4387,9 +4387,381 @@ function kPlateBase(P){const O=openBatches();const m=plate&&plate.meal;const atM
 {const _h=eHomeFor;eHomeFor=function(m){const R=_h(m);if(m==='Lunch'||m==='Dinner'){const atM=kAtMeal(m);const ok=b=>atM.has(eShort(b.name).toLowerCase())||!K_BFO.test(b.name);
  const H=eHome().filter(ok).sort((a,b)=>kKindRank(a)-kKindRank(b));R.f=H;R.all=H}return R}}
 
+/* ===== 8.5.2: phone Back steps back to where you came from (sheet, Setup section, Week/Month, then the tab you were on before); only Today exits ===== */
+let kTabStack=[],kTabLast=null,kTabBack=false;
+{const _r=render;render=function(){_r();try{const k=S.simple?eV:view;if(kTabLast&&k!==kTabLast&&!kTabBack){kTabStack=kTabStack.filter(x=>x!==k);kTabStack.push(kTabLast);if(kTabStack.length>8)kTabStack.shift()}kTabLast=k}catch(e){}}}
+kBack=function(web){if($('#sheet').innerHTML){sheet('');return 1}
+ if(typeof draft!=='undefined'&&draft){if(draft.step===2){draft.step=1;render();return 1}draft=null;render();return 1}
+ const tab=S.simple?eV:view;
+ if(!S.simple&&tab==='setup'&&typeof setupPg!=='undefined'&&setupPg){setupPg=null;render();window.scrollTo(0,0);return 1}
+ if(tab==='today'&&!S.simple&&tv!=='day'){tv='day';render();window.scrollTo(0,0);return 1}
+ if(tab!=='today'){let to='today';while(kTabStack.length){const x=kTabStack.pop();if(x!==tab){to=x;break}}kTabBack=true;try{if(S.simple){eV=to;eQ='';render()}else{if(to==='today'){tv='day'}go(to)}}finally{kTabBack=false}kTabLast=to;window.scrollTo(0,0);return 1}
+ if(S.simple?eDay:(viewDay!==day())){if(S.simple)eDay=null;else viewDay=day();render();return 1}
+ kTabStack=[];if(web)return 0;
+ if(Date.now()-kBackAt<2500){AppP.exitApp();return 1}kBackAt=Date.now();toast(smL('Press back again to close Katori','Katori बंद करने के लिए फिर से back दबाएँ'));return 1};
+/* Cook page: "Send all my recipes" readable in every look (dark green on light, not orange on green) */
+{const st=document.createElement('style');st.textContent='.esend .btn.rsb.rsb{background:#fff!important;color:#2F5E24!important;border:2px solid #4E8B3A!important;font-weight:700}html[data-th="night"] .esend .btn.rsb.rsb{background:#1f2a1c!important;color:#CFE8C4!important}';document.head.appendChild(st)}
+/* ---- full-check fixes (8.5.1 check) ---- */
+/* Setup › Reminders & checklist: the section is called "Reminders" since 8.3.2 */
+try{const g=SGRP.find(x=>x[0]==='remind');if(g&&!g[3].includes('Reminders'))g[3].unshift('Reminders')}catch(e){}
+/* Setup tab always opens the Setup list */
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go="setup"]');if(g&&typeof setupPg!=='undefined')setupPg=null},true);
+/* backup: pantry (to buy, ticks, history) goes in too; restore maps "Cal" back to "kcal" for text backups made in 8.4.7-8.5.1 */
+function kPanAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pantry-'))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function kFixCal(x){if(Array.isArray(x)){x.forEach(kFixCal);return x}if(x&&typeof x==='object'){if('Cal' in x&&!('kcal' in x)){x.kcal=x.Cal;delete x.Cal}for(const k in x)if(x[k]&&typeof x[k]==='object')kFixCal(x[k])}return x}
+function kPanRestore(o){if(!o||typeof o!=='object')return;for(const k in o)if(k.startsWith('pantry-')&&typeof o[k]==='string')try{localStorage.setItem(k,o[k])}catch(e){}}
+/* cook Plate search: your own dishes come first, also the ones already on the plate (tap = open it with grams left) */
+{const _pb=pickBody;pickBody=function(){const h=_pb();const q=(pk.q||'').trim().toLowerCase();if(!q)return h;
+ const latest=new Map();for(const b of S.batches){if(!isLeft(b))continue;const k=baseN(b.name).toLowerCase();const c=latest.get(k);if(!c||b.at>=c.at)latest.set(k,b)}
+ const W=kWords(q);const K=W.filter(w=>!KSTOP.has(w));const KK=K.length?K:W;const add=[];
+ for(const b of latest.values()){if(h.includes('data-k="b:'+b.id+'"'))continue;const n=b.name.toLowerCase();const NW=kNameW(n);if(KK.every(w=>kWordHit(w,NW,n)>=.8)||n.includes(q))add.push(pickRow({k:'b:'+b.id,b}))}
+ if(!add.length)return h;if(h.includes('<div class="res">')&&h.indexOf('<h2>')===h.indexOf(smL('Your dishes','आपके पकवान'))-4)return h.replace('<div class="res">','<div class="res">'+add.join(''));
+ return `<h2>${smL('Your dishes','आपके पकवान')}</h2><div class="res">${add.join('')}</div>`+h}}
+/* cook ingredient searches: spelling slips too, when the plain search finds little */
+{const _s=sbFind;sbFind=function(q,n){if(kSrchOn)return _s(q,n);const r=_s(q,n);if(r.length>=3||String(q||'').trim().length<3)return r;kSrchOn=1;let x=[];try{x=_s(q,n)}finally{kSrchOn=0}const ids=new Set(r.map(i=>i.id));return r.concat(x.filter(i=>!ids.has(i.id))).slice(0,n)}}
+/* Plate: dish names and "g left" wrap to 2 lines instead of "Toor dal (oni…" */
+{const st=document.createElement('style');st.textContent='.crow .cn{min-width:0}.crow .cn .nm{display:flex;align-items:flex-start;gap:4px;white-space:normal!important}html body .crow .cn .nm>span{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:3!important;max-height:none!important;-webkit-box-orient:vertical;line-height:1.2}html.fzL .cn>.sub.sub,html .crow .cn .sub.sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;line-height:1.25}';document.head.appendChild(st)}
+/* Outside: few place chips (your places, the one picked, 6 popular) so the menu shows right away; "More places" opens the rest with a filter */
+{const _sb=kSrcBody;kSrcBody=function(){const B=_sb();if(eSrc!=='rest'||kMoreP||!B||typeof B.h!=='string')return B;
+ const t=document.createElement('template');t.innerHTML=B.h;const box=t.content.querySelector('.kpl');if(!box)return B;const ch=[...box.querySelectorAll('[data-act="kPl"]')];if(ch.length<=10)return B;
+ const P=kPlaces();const keep=new Set(P.rec);if(ePlace)keep.add(ePlace);let pop=0;ch.forEach(b=>{const p=b.dataset.p;if(keep.has(p))return;if(pop<6&&!P.rec.length){pop++;return}b.remove()});
+ if(!box.querySelector('[data-act="kMoreP"]'))box.insertAdjacentHTML('beforeend',`<button class="chip" data-act="kMoreP">${smL('More places','और जगहें')} ▾</button>`);B.h=t.innerHTML;return B}}
+/* Hindi: never change words inside your own dish names */
+{let kUN=null,kUNk='';const names=()=>{const k=S.batches.length+'/'+(S.ings||[]).length;if(kUN&&kUNk===k)return kUN;kUNk=k;const s=new Set();
+ for(const b of S.batches){const n=String(b.name||'');[n,baseN(n),typeof eShort==='function'?eShort(n):n].forEach(x=>{x=String(x).trim().toLowerCase();if(x.length>=3)s.add(x)})}
+ for(const i of (S.ings||[]))if(i.fam||String(i.id).startsWith('U_')){const x=String(i.name||'').trim().toLowerCase();if(x.length>=3)s.add(x)}kUN=[...s];return kUN};
+ const _ht=hiText;hiText=function(t){const tr=String(t||'').trim().toLowerCase();if(tr.length>=3){const N=names();if(N.some(n=>tr.includes(n)))return t}return _ht(t)}}
+/* Cook: one-row footer (✕ · whole batch · Weigh first), "Save now · weigh later" sits above it, so more ingredients show at 360 px */
+{const st=document.createElement('style');st.textContent='.kcf .kcx{flex:none;width:46px;min-width:46px;padding:0;font-size:18px}.kcf .kct{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.2}.kcf .kct .sub{font-size:12px}.kcf .kct b{font-size:14px;white-space:normal}.kcf .kgo{flex:none;width:auto;padding:0 16px;white-space:nowrap}.ksvl{display:block;margin:10px auto 4px;text-align:center}';document.head.appendChild(st)}
+/* Pantry not set up yet: no 🛒 "to buy" on every ingredient */
+{const _is=irState;irState=function(id){try{const P=pantry();if(!P.some(p=>p.status==='have'||p.status==='low'||p.status==='need'))return ''}catch(e){}return _is(id)}}
+/* I-mostly-eat bottom bar: the selected tab label is dark on light, easy to read */
+{const st=document.createElement('style');st.textContent='html .enav button.on{background:#FFF3E2!important;color:#6B2A14!important}html[data-th="night"] .enav button.on{background:rgba(255,255,255,.18)!important;color:#fff!important}';document.head.appendChild(st)}
+/* Setup / Me: "How do you use Katori?" as one slim row of two buttons (her ask: the big tiles took too much space) */
+kModeCard=function(){const on=!!S.simple;const b=(me,ic,t,act)=>`<button class="kms${me?' sel':''}" ${me?'aria-pressed="true"':`data-act="${act}"`}>${me?'✓ ':ic+' '}${t}</button>`;
+ return `<div class="kmode2"><span class="kml">${smL('I use Katori to','मैं Katori से')}</span><span class="kmseg">${b(!on,'🍳',smL('Cook','पकाना'),'smFull')}${b(on,'🍽',smL('Mostly eat','ज़्यादातर खाना'),'smOn')}</span></div>`};
+{const st=document.createElement('style');st.textContent='.kmode2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.kmode2 .kml{font-size:.9em;color:var(--muted)}.kmseg{display:inline-flex;border:1.5px solid var(--g);border-radius:999px;overflow:hidden;flex:1 1 auto;min-width:0}.kms{flex:1 1 0;min-width:0;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:.92em;min-height:40px;padding:0 10px;white-space:nowrap}.kms.sel{background:var(--g);color:#fff}';document.head.appendChild(st)}
+/* Cook › What are you cooking?: "＋ Something new" first; dishes cooked before fold under one row (closed by default), with a find box */
+var kCk0=false;A.kCk0=()=>{kCk0=!kCk0;render()};
+document.addEventListener('input',e=>{if(e.target.id!=='kck0q')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#kck0l [data-n]').forEach(b=>b.style.display=!q||b.dataset.n.includes(q)?'':'none')});
+{const st=document.createElement('style');st.textContent='.kck0new{width:100%;min-height:52px;font-size:1.05em;margin:10px 0 10px}.kck0h{width:100%;text-align:left;flex-wrap:nowrap;margin:0 0 8px}';document.head.appendChild(st)}
+/* ---- Send today's food: dishes cooked today are listed first and ticked; new dishes count even before their katori weight is set; earlier ones fold ---- */
+let kSendOff=new Set(),kSendOn=new Set(),kSendMore=false;
+function kSendAll(){const cut=Date.now()-2*864e5;return S.batches.filter(b=>isLeft(b)&&!b.shared&&(b.at||0)>cut).sort((a,b)=>(b.at||0)-(a.at||0))}
+const kIsToday=b=>dKey(new Date(b.at||0))===day();
+function kSendPicked(){const A0=kSendAll();const T=A0.filter(kIsToday);const base=T.length?T:A0;return A0.filter(b=>(base.includes(b)&&!kSendOff.has(b.id))||kSendOn.has(b.id))}
+eSendList=function(){return kSendPicked().map(b=>b.katoriG>0||isPc(b)?b:Object.assign(Object.create(Object.getPrototypeOf(b)),b,{katoriG:+S.katoriMl||150}))};
+function kSendRows(){const A0=kSendAll();if(!A0.length)return '';const T=A0.filter(kIsToday),E=A0.filter(b=>!kIsToday(b));const P=new Set(kSendPicked().map(b=>b.id));
+ const row=b=>{const on=P.has(b.id);const per=isPc(b)?'':r0(perG(b).kcal*(b.katoriG||+S.katoriMl||150))+' Cal/katori';return `<button class="ksr${on?' on':''}" data-act="kSendT" data-id="${b.id}"><span class="bx">${on?'✓':''}</span><span class="ksn">${esc(eShort(b.name))}</span><span class="sub">${per}</span></button>`};
+ let h='';if(T.length)h+=`<div class="ksh">${smL('Cooked today','आज बनाया')}</div>${T.map(row).join('')}`;
+ if(E.length)h+=T.length&&!kSendMore?`<button class="link ksmore" data-act="kSendM">▸ ${smL('Earlier','पहले का')} (${E.length})</button>`:`<div class="ksh">${smL('Yesterday','कल')}</div>${E.map(row).join('')}`;
+ return `<div class="ksl">${h}</div>`}
+Object.assign(A,{kSendT:e=>{const id=e.dataset.id;const b=S.batches.find(x=>x.id===id);if(!b)return;const on=kSendPicked().some(x=>x.id===id);const A0=kSendAll(),T=A0.filter(kIsToday);const base=(T.length?T:A0).some(x=>x.id===id);
+  if(on){base?kSendOff.add(id):kSendOn.delete(id)}else{base?kSendOff.delete(id):kSendOn.add(id)}render()},kSendM:()=>{kSendMore=true;render()}});
+{const _vc=vCook;vCook=function(){let h=_vc();if(!h.includes('class="card esend"><b>📤'))return h;const n=kSendPicked().length;
+ return h.replace(/(<div class="card esend"><b>📤[^<]*<\/b>)<div class="sub" style="margin-top:3px">[^<]*<\/div><button class="btn" data-act="eSend">[^<]*<\/button>/,`$1${kSendRows()}<button class="btn" data-act="eSend" ${n?'':'disabled'}>${smL(`Send ${n} on WhatsApp`,`${n} WhatsApp पर भेजें`)}</button>`)}}
+{const _vc0=vCook;}/* keep the card even when only new (no katori weight yet) dishes exist */
+{const st=document.createElement('style');st.textContent='.ksl{margin:6px 0 2px}.ksh{font-size:.8em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}.ksr{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;padding:8px 0;min-height:44px;color:inherit}.ksr .bx{flex:none;width:24px;height:24px;border:2px solid #4E8B3A;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800}.ksr.on .bx{background:#4E8B3A}.ksr .ksn{flex:1;min-width:0;font-weight:600}.ksr .sub{flex:none;font-size:.85em}.ksmore{padding:6px 0;font-weight:600}';document.head.appendChild(st)}
+/* 8.5.2: share ticked dishes straight from Recently cooked */
+var kRcPick=null;
+{const _l=eSendList;eSendList=function(){if(kRcPick){return S.batches.filter(b=>kRcPick.includes(b.id)).map(b=>b.katoriG>0||isPc(b)?b:Object.assign(Object.create(Object.getPrototypeOf(b)),b,{katoriG:+S.katoriMl||150}))}return _l()}}
+function kRcBtns(){const n=rcSel.size;return `<div class="krcb"><button class="btn ghost" id="rcgo" data-act="rcGo" ${n?'':'disabled'}>${n?smL('Cook '+n+' again','फिर पकाएँ ('+n+')'):smL('Cook again','फिर पकाएँ')}</button><button class="btn krsh" id="rcsh" data-act="kRcShare" ${n?'':'disabled'}>${n?smL('📤 Share '+n,'📤 भेजें ('+n+')'):smL('📤 Share','📤 भेजें')}</button></div>`}
+{const _vc=vCook;vCook=function(){let h=_vc();return h.replace(/<button class="btn" id="rcgo"[^>]*>[^<]*<\/button>/,kRcBtns())}}
+{const _t=A.rcTick;A.rcTick=e=>{_t(e);const w=$('.krcb');if(w){const d=document.createElement('div');d.innerHTML=kRcBtns();const nx=w.nextElementSibling;if(nx&&nx.classList.contains('krch'))nx.remove();w.replaceWith(...d.childNodes)}}}
+A.kRcShare=async()=>{const ids=[...rcSel];if(!ids.length)return;kRcPick=ids;try{await eSend()}finally{kRcPick=null}};
+{const st=document.createElement('style');st.textContent='.krcb{display:flex;gap:8px;margin-top:8px}.krcb .btn{flex:1;min-width:0;white-space:normal;line-height:1.2;padding-left:8px;padding-right:8px}.krcb .krsh{background:#4E8B3A;color:#fff;border-color:#4E8B3A}.krcb .krsh:disabled{opacity:.5}.krch{margin-top:4px;text-align:center}';document.head.appendChild(st)}
+
+/* 8.5.3 */
+
+/* ---- 8.5.4: cook Plate tabs: Recent first (opens on it); Recent = "Cooked today" open + earlier folded; long tabs show 5 then "Show N more" ---- */
+pTab='recent';let kPEo=false,kPMore=false;
+function kTodayB(){return S.batches.filter(b=>isLeft(b)&&kIsToday(b)).sort((a,b)=>(b.at||0)-(a.at||0))}
+function kPRow(r,i){return `<button class="eli" data-act="pRe" data-i="${i}"><span class="eln">${r.i||'🍽'} ${esc(r.n)}</span><span class="elr">${esc(r.r||'')}</span><span class="elp" aria-hidden="true">＋</span></button>`}
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin||eSrc!=='home')return h;
+ h=h.replace(/(<div class="btabs b4">)([\s\S]*?)(<button class="[^"]*" data-act="pTab" data-v="recent">[\s\S]*?<\/button>)/,'$1$3$2');
+ const ml=plate.meal.toLowerCase();
+ if(pTab==='recent'){const T=kTodayB(),tn=new Set(T.map(b=>eShort(b.name).toLowerCase()));
+  const TR=T.map(b=>({t:'kb',b,n:eShort(b.name),i:smEmo(b.name),r:eUnitKcal(b)}));const ER=(eRows||[]).filter(r=>!tn.has(String(r.n).toLowerCase()));
+  eRows=[...TR,...ER];const dt=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  let b=`<div class="kph">🍳 ${smL('Cooked today','आज बना')} <span class="sub">· ${dt}</span></div>`+(TR.length?TR.map((r,i)=>kPRow(r,i)).join(''):`<p class="note" style="margin:6px 0 8px">${smL('Nothing cooked today yet.','आज अभी कुछ नहीं बना।')}</p>`);
+  if(ER.length)b+=`<button class="kpf" data-act="kPE" aria-expanded="${kPEo}"><span>${kPEo?'▾':'▸'} ${smL('Ate at '+ml+' before','पहले '+ml+' में')} · ${ER.length}</span></button>`+(kPEo?ER.map((r,i)=>kPRow(r,i+TR.length)).join(''):'');
+  h=h.replace(/<div class="tbody ">[\s\S]*?<\/div>/,()=>`<div class="tbody kptb">${b}</div>`)}
+ else if(pTab==='freq'&&(eRows||[]).length>5&&!kPMore){const n=eRows.length-5;
+  h=h.replace(/<div class="tbody ">[\s\S]*?<\/div>/,()=>`<div class="tbody">${eRows.slice(0,5).map(kPRow).join('')}<button class="kpf" data-act="kPM"><span>▸ ${smL('Show '+n+' more','और '+n+' दिखाएँ')}</span></button></div>`)}
+ return h}}
+{const _p=A.pRe;A.pRe=e=>{const r=eRows[+e.dataset.i];if(r&&r.t==='kb'){const B=r.b;plate.b[B.id]=(plate.b[B.id]||0)+1;delete plate.bg[B.id];render();toast(smL('On your plate: ','प्लेट में: ')+shortN(B.name));return}return _p(e)}}
+Object.assign(A,{kPE:()=>{kPEo=!kPEo;const y=window.scrollY;render();window.scrollTo(0,y)},kPM:()=>{kPMore=true;const y=window.scrollY;render();window.scrollTo(0,y)}});
+{const _t=A.pTab;A.pTab=e=>{kPEo=false;kPMore=false;return _t(e)}}
+{const st=document.createElement('style');st.textContent='.kph{font-weight:700;padding:8px 0 4px}.kph .sub{font-weight:400}.kpf{display:flex;width:100%;min-height:46px;align-items:center;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-weight:600;color:var(--g,#4E8B3A);text-align:left;padding:6px 0}';document.head.appendChild(st)}
+/* 8.5.4 cleanup: logged meal box folds to one line; old open dishes nudge on Cooked; add-on names wrap */
+let kBxO=false,kOldO=false;
+function kOldB(){const cut=Date.now()-3*864e5;return S.batches.filter(b=>isLeft(b)&&(b.at||0)<cut).sort((a,b)=>(a.at||0)-(b.at||0))}
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin)return h;
+ {const D=document.createElement('div');D.innerHTML=h;const ed=D.querySelector('.einm [data-act="eMealEd"]');const bx=ed&&ed.closest('.einm');
+  if(bx){const hd=bx.firstElementChild,eh=hd&&hd.querySelector('.einh'),el=bx.children[1];
+   if(eh&&el&&el.classList.contains('einl')){const R=[...el.children];const nm=R.map(r=>{const x=r.querySelector('span');return x?x.childNodes[0].textContent.trim():''}).filter(Boolean);
+    if(!kBxO)bx.classList.add('kbc');const bt=document.createElement('button');bt.className='kbx';bt.dataset.act='kBx';bt.setAttribute('aria-expanded',kBxO);bt.innerHTML=`<span>${kBxO?'▾':'▸'}</span>`;eh.replaceWith(bt);bt.appendChild(eh);
+    if(!kBxO){const sm=document.createElement('button');sm.className='kbs sub';sm.dataset.act='kBx';sm.textContent=`${R.length} ${smL(R.length===1?'item':'items','चीज़ें')}: ${nm.join(' · ')}`;el.after(sm)}
+    h=D.innerHTML}}}
+ if(pTab==='home'&&eSrc==='home'){const O=kOldB();if(O.length){const dd=b=>new Date(b.at).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  const nd=`<div class="kold"><button class="kpf" data-act="kOld" aria-expanded="${kOldO}"><span>${kOldO?'▾':'▸'} ${smL(`Still eating these? ${O.length} older`,`क्या ये अभी बचे हैं? ${O.length} पुराने`)}</span></button>${kOldO?O.map(b=>`<div class="row sp kolr"><span style="min-width:0">${esc(eShort(b.name))} <span class="sub">· ${dd(b)}</span></span><button class="chip" data-act="finishB" data-id="${b.id}">✓ ${smL('Finished','खत्म')}</button></div>`).join(''):''}</div>`;
+  h=h.replace('<div class="tbody phome">','<div class="tbody phome">'+nd)}}
+ return h}}
+Object.assign(A,{kBx:()=>{kBxO=!kBxO;const y=window.scrollY;render();window.scrollTo(0,y)},kOld:()=>{kOldO=!kOldO;const y=window.scrollY;render();window.scrollTo(0,y)}});
+{const st=document.createElement('style');st.textContent='.einm.kbc>.einl:nth-child(2){display:none}.kbx{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;min-height:40px;flex:none;position:static}.kbx .einh{position:static}.kbx>span:first-child{color:var(--g)}.kbs{display:block;width:100%;background:none;border:0;padding:0 0 4px;text-align:left;font:inherit;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kold{margin:0 0 6px;padding:0 12px}.kold .kpf{border-top:0}.kolr{flex-wrap:nowrap;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.kolr .chip{flex:none}.kqa .qag .chip{white-space:normal!important;line-height:1.2;padding:6px 10px!important;overflow:visible}';document.head.appendChild(st)}
+
+/* ---- 8.5.5: Today meals = one slim row each; tap a filled meal to see items + Edit ---- */
+eMealsCard=function(L,act,addAct='eAdd'){return `<div class="card emeals kml">${E_MEALS.map(([m])=>{const E=L.filter(e=>e.meal===m);const k=E.reduce((a,e)=>a+(+e.kcal||0),0);const op=kOpenM.has(m)&&E.length;
+ const head=E.length?`<button class="kmr" data-act="kMT" data-m="${m}" aria-expanded="${op?'true':'false'}"><span class="ktri">${op?'▾':'▸'}</span><b class="kmn">${eMN(m)}</b><span class="kmc">${r0(k)} Cal</span></button>`
+  :`<span class="kmr kme"><span class="ktri"></span><b class="kmn">${eMN(m)}</b><span class="kmc sub">—</span></span>`;
+ return `<div class="kmw ${op?'open':''}"><div class="kmt">${head}<button class="kmp ${E.length?'':'kmp0'}" data-act="${addAct}" data-m="${m}" aria-label="${smL('Add to ','जोड़ें ')+m}">＋${E.length?'':' '+smL('Add','जोड़ें')}</button></div>${op?`<div class="kits">${E.map(e=>`<button class="kit" data-act="eEd" data-id="${e.id}"><span class="kin">${esc(eNameQ(e))}</span><span class="kik">${r0(e.kcal)} Cal ›</span></button>`).join('')}<button class="link kmed" data-act="${act}" data-m="${m}">✎ ${smL('Edit '+m,m+' बदलें')}</button></div>`:''}</div>`}).join('')}</div>`};
+{const st=document.createElement('style');st.textContent=`.kml{padding:4px 14px!important}.kmw{border-top:1px solid var(--line)}.kmw:first-child{border-top:0}
+.kmt{display:flex;align-items:center;gap:8px;min-height:50px}
+.kmr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;font:inherit;color:inherit;text-align:left;min-height:48px}
+.kmr .ktri{color:var(--g);width:1em;flex:none}.kmr .kmn{font-size:1.05em;flex:1;min-width:0;white-space:normal}.kmr .kmc{font-weight:700;white-space:nowrap}
+.kme .kmn{opacity:.6}.kmp{flex:none;min-width:44px;height:40px;border-radius:999px;border:1.5px solid var(--g);background:none;color:var(--g);font:inherit;font-weight:700;padding:0 10px}
+.kmp0{font-size:.9em}.kmw .kits{margin:0 0 8px 1.6em}.kmed{display:block;padding:8px 0 2px;font-weight:600}`;document.head.appendChild(st)}
+/* 8.5.5: Plate Recent opens straight to the list (no folding); "Cooked today" shows only when something was cooked today */
+kPEo=true;
+{const _t=A.pTab;A.pTab=e=>{_t(e);if(!kPEo){kPEo=true;render()}}}
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin||eSrc!=='home'||pTab!=='recent')return h;
+ const D=document.createElement('div');D.innerHTML=h;const tb=D.querySelector('.kptb');if(!tb)return h;
+ const f=tb.querySelector('[data-act="kPE"]');
+ if(!kTodayB().length){const kh=tb.querySelector('.kph');kh&&kh.remove();const nt=tb.querySelector('p.note');nt&&nt.remove();f&&f.remove()}
+ else if(f){f.removeAttribute('data-act');f.classList.add('kph2');f.querySelector('span').textContent=smL('Ate at '+plate.meal.toLowerCase()+' before','पहले '+plate.meal.toLowerCase()+' में')}
+ D.querySelectorAll('.elr').forEach(x=>{x.textContent=x.textContent.replace(/ · average of \d+ days · estimate/,' · '+smL('usual','अक्सर'))});
+ return D.innerHTML}}
+{const st=document.createElement('style');st.textContent='.eli .elr{white-space:nowrap!important;text-align:right;flex:none}.eli .eln{flex:1 1 auto;min-width:0}.eli .elp{flex:none}.kph2{color:inherit!important;font-weight:700;cursor:default;padding-top:10px!important}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.einm>.row:first-child{gap:6px}.einm>.row:first-child>.row{gap:4px 10px!important;flex-wrap:wrap!important;justify-content:flex-end;min-width:0}.einm>.row:first-child .num{white-space:nowrap}';document.head.appendChild(st)}
+/* 8.5.5: "Same as yesterday" for each meal (Plate list top + Today empty meal rows). Copies yesterday's items not already in today's meal. */
+function kYItems(m){const y=dAgo(1),td=day();const have=new Set(S.log.filter(e=>e.person===S.me&&e.day===td&&e.meal===m).map(e=>e.label));return S.log.filter(e=>e.person===S.me&&e.day===y&&e.meal===m&&!have.has(e.label))}
+function kSameY(m){const Y=kYItems(m);if(!Y.length){toast(smL('Nothing new to copy','कॉपी करने को कुछ नहीं'));return 0}const td=day(),y=dAgo(1);
+ const T=S.log.filter(e=>e.person===S.me&&e.day===td&&e.meal===m),X=S.log.filter(e=>e.person===S.me&&e.day===y&&e.meal===m&&!Y.includes(e));
+ S.log=S.log.filter(e=>!T.includes(e)&&!X.includes(e));let n=0;try{n=sameYday([m],true)}finally{S.log.push(...T,...X);save()}
+ toast(smL(`Copied ${n} from yesterday · tap ✎ Edit to change`,`कल से ${n} कॉपी · बदलने के लिए ✎`));return n}
+A.kSameY=e=>{const m=e.dataset.m;const y=window.scrollY,v=view;kSameY(m);if(view!==v)go(v);render();window.scrollTo(0,y)};
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin||eSrc!=='home'||pTab!=='recent'||(viewDay&&viewDay!==day()))return h;
+ const m=plate.meal,Y=kYItems(m);if(!Y.length)return h;const k=Y.reduce((a,e)=>a+(+e.kcal||0),0);
+ const row=`<button class="eli kyy" data-act="kSameY" data-m="${m}"><span class="eln">🔁 ${smL('Same as yesterday','कल जैसा')}<small class="kyn">${esc(Y.map(e=>shortN(e.label)).join(' · '))}</small></span><span class="elr">${r0(k)} Cal</span><span class="elp" aria-hidden="true">＋</span></button>`;
+ return h.replace(/(<div class="tbody kptb">)/,'$1'+row)}}
+{const _mc=eMealsCard;eMealsCard=function(L,act,addAct){let h=_mc(L,act,addAct);if(viewDay&&viewDay!==day())return h;
+ for(const [m] of E_MEALS){if(L.some(e=>e.meal===m))continue;const Y=kYItems(m);if(!Y.length)continue;const k=Y.reduce((a,e)=>a+(+e.kcal||0),0);
+  h=h.replace(new RegExp(`(<b class="kmn">${eMN(m).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}</b>)<span class="kmc sub">—</span>`),`$1<button class="kmy" data-act="kSameY" data-m="${m}">🔁 ${smL("Same as yesterday","कल जैसा")} · <span style="white-space:nowrap">${r0(k)} Cal</span></button>`)}
+ return h}}
+{const st=document.createElement('style');st.textContent='.kyy .eln{display:flex;flex-direction:column;font-weight:700;color:var(--g)}.kyn{font-weight:400;font-size:.8em;color:var(--muted,#777);white-space:normal}.kme:has(.kmy){flex-wrap:wrap;row-gap:0}.kmy{flex-basis:100%;margin-left:calc(1em + 8px);border:0;background:none;color:var(--g);font:inherit;font-size:.85em;font-weight:600;padding:2px 0 6px;min-height:32px;text-align:left;white-space:normal}';document.head.appendChild(st)}
+
+/* ---- 8.5.6: (1) picking a dish from Search now always lands on the plate (8.5.4 opened Recent, so the picked card was hidden);
+   (2) your 2 most-had foods at this meal sit next to "My usual" as one-tap chips (e.g. ☕ Chai) ---- */
+{const _p=A.pickAdd;A.pickAdd=e=>{const v=e.dataset.k||'';const bt=/^b:/.test(v);if(bt&&!S.simple&&!S.plateClassic&&plate&&!plate.tiffin){pTab='home';if(typeof eSrc!=='undefined')eSrc='home'}
+ _p(e);if(bt){const id=v.slice(2);const b=S.batches.find(x=>x.id===id);if(b&&plate&&!(plate.b[id]>0)&&!(plate.bg&&plate.bg[id])&&(isPc(b)||b.katoriG>0)){plate.b[id]=1;render();toast(smL('On your plate: ','प्लेट में: ')+shortN(b.name)+' · '+smL('tap Log to save','सेव करने के लिए Log दबाएँ'))}}}}
+function kFqTop(m){return eGroup(eHist(m,30)).filter(o=>o.n>=2&&!/^my usual/i.test(o.e.label||'')).sort((a,b)=>b.n-a.n||(b.e.day>a.e.day?1:-1)).slice(0,2)}
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin)return h;const m=plate.meal;
+ if(!h.includes('class="einm empty"'))return h;const F=kFqTop(m);if(!F.length)return h;
+ const ch=F.map((o,i)=>`<button class="chip pusual kfq" data-act="kFq" data-i="${i}">${smEmo(o.e.smk||o.e.label)} ${esc(eShort(o.e.smk||o.e.label))} · ${r0(o.e.kcal)}</button>`).join('');
+ const i=h.indexOf('class="einm empty"');const j=h.indexOf('</div>',h.indexOf('</div>',i)+6);
+ const at=h.lastIndexOf('</button>',j)>i?h.lastIndexOf('</button>',j)+9:h.indexOf('</div>',i)+6;
+ return h.slice(0,at)+`<div class="kfqw">${ch}</div>`+h.slice(at)}}
+A.kFq=e=>{const o=kFqTop(plate.meal)[+e.dataset.i];if(!o)return;const r={t:'h',e:o.e,n:eShort(o.e.smk||o.e.label)};eRows=(eRows||[]).concat([r]);A.pRe({dataset:{i:String(eRows.length-1)}})};
+{const st=document.createElement('style');st.textContent='.kfqw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.kfqw .kfq{margin:0!important;max-width:100%;white-space:normal}';document.head.appendChild(st)}
+
+/* ---- 8.5.7: four main jobs in the bottom bar: Eat · Cook · Recipes · Pantry (Setup = ⚙ at the top of each page);
+   Eat page puts the meals first and lets you hide steps / checklist / week & month; Edit a meal: Move to another meal,
+   tidy round ✎ button; Cook page shows what's in the kitchen first; Recipes is its own page ---- */
+const K7I={eat:`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M4 13h20a10 9 0 0 1-20 0z'/><path d='M9 24h10'/><path d='M11 9c-1-1.5 1-2.5 0-4M16 9c-1-1.5 1-2.5 0-4'/></svg>`,
+ cook:`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M5 11h18l-2 9a4 4 0 0 1-4 3h-6a4 4 0 0 1-4-3z'/><path d='M10 7c-1-1.5 1-2 0-4M15 7c-1-1.5 1-2 0-4M8 26l3-3 3 3 3-3 3 3'/></svg>`,
+ rec:`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M14 7c-3-2-7-2-10-1v16c3-1 7-1 10 1 3-2 7-2 10-1V6c-3-1-7-1-10 1z'/><path d='M14 7v16'/></svg>`,
+ pan:`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M9 4h10v3l2 3v14H7V10l2-3z'/><path d='M7 15l3.5-3 3.5 3 3.5-3 3.5 3'/></svg>`};
+{const n=document.getElementById('nav');if(n)n.innerHTML=`<button data-go="today" class="k7eat">${K7I.eat}${smL('Eat','खाना')}</button><button data-go="cook">${K7I.cook}${smL('Cook','पकाना')}</button><button data-go="recipes">${K7I.rec}${smL('Recipes','रेसिपी')}</button><button data-pantry="1" onclick="location.replace('pantry.html')">${K7I.pan}${smL('Pantry','पेंट्री')}</button><button data-go="plate" hidden></button><button data-go="setup" hidden></button>`}
+const k7Gear=()=>`<button class="kgear" data-go="setup" aria-label="${smL('Setup','सेटिंग')}">⚙</button>`;
+/* Recipes page: the recipe book, shown as a page instead of a pop-up sheet */
+let k7Rec=false;
+{const _vs=vSetup;vSetup=function(){if(view!=='recipes')return _vs();return `<div id="k7rec"></div>`}}
+{const _sh=sheet;sheet=function(html){if(view==='recipes'&&k7Rec&&html&&html.includes('id="bks"')&&!bkPick){const a=$('#k7rec');if(a){a.innerHTML=html;if($('#sheet').innerHTML)_sh('');return}}_sh(html)}}
+function k7RecOpen(){if(!bk)bk={q:'',f:'all',c:null,cat:null,reg:'all',kind:'all'};bkPick=null;k7Rec=true;try{bookSheet()}finally{k7Rec=false}
+ const a=$('#k7rec');if(a&&!a.querySelector('.k7rh')){const h=a.querySelector('h1');if(h){const w=document.createElement('div');w.className='row sp k7rh';w.innerHTML=`<h1>${smL('Recipes','रेसिपी')}</h1><span class="row" style="gap:6px;flex-wrap:nowrap">${fzCtl()}${k7Gear()}</span>`;(h.closest('.row')||h).replaceWith(w)}}}
+/* Edit a meal: names on their own line, amount + Remove under it, then "Move to" another meal */
+{const _ed=editMeal;editMeal=function(m){_ed(m);const sh=$('#sheet');if(!sh)return;const mv={};
+ sh.querySelectorAll('.item[data-eid]').forEach(it=>{const id=it.dataset.eid;const d=document.createElement('div');d.className='k7mv';
+  d.innerHTML=`<span class="sub">${smL('Move to','यहाँ ले जाएँ')}</span>`+MEALS.filter(x=>x!==m).map(x=>`<button class="chip" data-k7m="${x}">${eMN(x)}</button>`).join('');it.appendChild(d);
+  d.querySelectorAll('[data-k7m]').forEach(b=>b.onclick=()=>{const to=b.dataset.k7m;if(mv[id]===to){delete mv[id]}else mv[id]=to;d.querySelectorAll('[data-k7m]').forEach(c=>c.classList.toggle('sel',mv[id]===c.dataset.k7m));it.classList.toggle('k7mvd',!!mv[id])})});
+ const go=$('#emgo');if(!go)return;const orig=go.onclick;go.onclick=ev=>{const ids=Object.keys(mv);let n=0,to='';for(const id of ids){const e=S.log.find(x=>x.id===id);if(e){e.meal=mv[id];to=mv[id];n++}}
+  orig&&orig.call(go,ev);if(n){save();render();toast(smL(`Moved ${n} to ${eMN(to).toLowerCase()}`,`${n} चीज़ें ${eMN(to)} में`))}}}}
+/* Eat page: meals first; steps, checklist and week/month can be hidden */
+let k7ShowO=false;
+const k7On=k=>(S.eatShow||{})[k]!==0;
+A.k7Show=()=>{k7ShowO=!k7ShowO;const y=window.scrollY;render();window.scrollTo(0,y)};
+A.k7Tog=e=>{const k=e.dataset.k;S.eatShow=S.eatShow||{};S.eatShow[k]=k7On(k)?0:1;if(k==='st')S.stepsShow=S.eatShow.st;save();const y=window.scrollY;render();window.scrollTo(0,y)};
+{const _cc=checkCard;checkCard=function(){return k7On('ck')?_cc():''}}
+function k7Eat(){const app=$('#app');const hd=app.querySelector('.ehd');if(!hd)return;
+ if(!hd.querySelector('.kgear')){hd.classList.add('k7h');hd.insertAdjacentHTML('beforeend',k7Gear())}
+ const ml=app.querySelector('.card.emeals'),cl=app.querySelector('.chips.ecl'),ck=app.querySelector('.card.ckc'),bt=app.querySelector('.btn.ebtn');
+ const cal=app.querySelector('.card.ecard');
+ if(ml&&cal){cal.after(ml);if(bt)ml.after(bt)}
+ if(cl){if(!k7On('wm'))cl.querySelectorAll('[data-act=tv]').forEach(b=>b.remove());if(!cl.children.length)cl.remove()}
+ const tail=bt||ml;if(tail){const pos=[cl,ck].filter(x=>x&&x.isConnected);let at=tail;for(const x of pos){at.after(x);at=x}
+  const S7=[['st','👣',smL('Steps','कदम')],['ck','✅',smL('Medicines & reminders','दवा और याद')],['wm','📅',smL('Week & month','हफ़्ता और महीना')]];
+  const box=document.createElement('div');box.className='k7sh';box.innerHTML=`<button class="link" data-act="k7Show">${k7ShowO?'▾':'▸'} ${smL('Choose what shows here','यहाँ क्या दिखे')}</button>`+(k7ShowO?`<div class="chips">${S7.map(([k,i,l])=>{const on=k==='st'?kStOn():k7On(k);return `<button class="chip ${on?'sel':''}" data-act="k7Tog" data-k="${k}">${on?'✓':'○'} ${i} ${l}</button>`}).join('')}</div><p class="note" style="margin:4px 0 0">${smL('Hidden things are still kept. Turn them on again any time.','छिपी चीज़ें सहेजी रहती हैं।')}</p>`:'');at.after(box)}}
+/* Cook page: what's in the kitchen first; send-to-family and pots go lower; Recipes has its own tab now */
+function k7Cook(){const app=$('#app');const ti=app.querySelector('.ktiles');if(!ti)return;
+ const hr=app.querySelector(':scope>.row.sp');if(hr&&!hr.querySelector('.kgear')){const f=hr.lastElementChild;if(f)f.insertAdjacentHTML('afterend',k7Gear())}
+ ti.querySelectorAll('[data-act=book]').forEach(b=>b.remove());
+ app.querySelectorAll(':scope>p.note').forEach(p=>{if(/keep about 3 days/.test(p.textContent))p.textContent=smL('Dishes cooked more than 2 days ago are marked Finished by themselves. Find them under Finished below.','2 दिन से पुराने खाने अपने आप खत्म माने जाते हैं।')});
+ const kids=[...app.children];const h2=kids.filter(x=>x.tagName==='H2');const kin=h2.find(x=>/kitchen now|रसोई/i.test(x.textContent)),fin=h2.find(x=>/^Finished|खत्म/i.test(x.textContent.trim()));
+ if(kin){const grp=[];let x=kin;while(x&&x!==fin){grp.push(x);x=x.nextElementSibling}let at=ti;for(const g of grp){at.after(g);at=g}}
+ const low=[app.querySelector(':scope>.card.esend'),app.querySelector(':scope>.potchip')].filter(Boolean);
+ for(const l of low){if(fin)fin.before(l);else app.appendChild(l)}}
+{const _r=render;render=function(){_r();try{if(!S.people.length||S.simple)return;
+ const nb=document.querySelectorAll('#nav button');nb.forEach(b=>b.classList.toggle('on',b.dataset.go===view||(view==='plate'&&b.dataset.go==='today')));
+ const f=$('#fab');if(f)f.onclick=()=>{plate=newPlate();go('plate')};
+ document.body.classList.toggle('k7r',view==='recipes');
+ if(view==='recipes')k7RecOpen();
+ else if(view==='today'&&tv==='day'&&!S.todayFull)k7Eat();
+ else if(view==='cook'&&!(draft&&!draft.hid)){k7Cook();k7CookList()}
+ if(view==='plate'&&plate)k7PlRows();
+ document.querySelectorAll('#app .emeb').forEach(b=>{b.textContent='✎';b.setAttribute('aria-label',smL('Edit','बदलें'))});
+ }catch(e){console.log('k7',e)}}}
+{const st=document.createElement('style');st.textContent=`
+#nav button[hidden]{display:none!important}
+.kgear{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line2,#d9c4a8);background:var(--card,#fff);color:var(--ink,#333);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:6px}
+.ehd.k7h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ehd.k7h .kgear{margin-left:auto;order:2}.ehd.k7h h1{order:1;flex:1 1 auto;min-width:0}.ehd.k7h .edn{order:3;flex-basis:100%}
+.emeb{width:36px;height:36px;min-height:36px;border-radius:50%;border:1.5px solid var(--g)!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:16px!important;text-decoration:none!important;flex:none}
+.kmed{display:inline-block!important;margin:6px 0 4px auto!important;border:1.5px solid var(--line2,#d9c4a8)!important;border-radius:16px;padding:4px 12px!important;font-size:.85em!important;text-decoration:none!important;align-self:flex-end}
+#sheet .item[data-eid]{flex-wrap:wrap;row-gap:6px}#sheet .item[data-eid]>.n{flex:1 1 100%}
+.k7mv{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px}.k7mv .sub{font-size:.85em;margin-right:2px}.k7mv .chip{min-height:34px;padding:4px 12px}
+.k7mvd>.n{color:var(--g)}
+.k7sh{margin:10px 2px 70px}.k7sh .link{padding:4px 0;font-weight:600;font-size:.9em}.k7sh .chips{margin-top:6px}.k7sh .chip{min-height:38px}.k7sh .chip.sel{background:var(--card,#fff)!important;color:var(--g)!important;border-color:var(--g)!important}
+body.k7r #fab{display:none!important}
+#k7rec [data-act=closeSheet]{display:none!important}
+.k7rh{align-items:center;flex-wrap:nowrap;margin-bottom:8px}.k7rh h1{margin:0}
+`;document.head.appendChild(st)}
+/* Adding a dish: pick how much, in katori, grams or ounces (pieces for chilla/roti-style dishes) instead of +1 katori per tap */
+let k7A=null;
+function k7Amt(B){const pc=isPc(B);const kg=B.katoriG||+S.katoriMl||150;const cur=plate.bg[B.id]?{u:'g',v:+plate.bg[B.id]}:(plate.b[B.id]>0?{u:pc?'pc':'k',v:plate.b[B.id]}:null);
+ const u0=pc?'pc':(cur&&cur.u)||S.k7u||'k';k7A={B,u:u0,v:cur?cur.v:(u0==='g'?100:u0==='oz'?4:1),kg};k7ADraw()}
+function k7AG(){const a=k7A;return a.u==='g'?a.v:a.u==='oz'?a.v*28.35:a.u==='k'?a.v*a.kg:a.v*(a.B.katoriG||1)}
+function k7ADraw(){const a=k7A,B=a.B,pc=isPc(B);const U=pc?[['pc',esc(B.unit||'piece')]]:[['k','Katori'],['g',smL('Grams','ग्राम')],['oz',smL('Ounces','औंस')]];
+ const CH={k:[0.5,1,1.5,2],g:[50,100,150,200],oz:[2,4,6,8],pc:[1,2,3,4]}[a.u];const fr=x=>a.u==='k'?(frac(x)||x):x;
+ const n=scale(perG(B),k7AG());
+ sheet(`<h1 style="font-size:22px">${smL('How much','कितना')} ${esc(eShort(B.name))}?</h1>
+ ${U.length>1?`<div class="k7seg">${U.map(([k,l])=>`<button class="${a.u===k?'on':''}" data-k7u="${k}">${l}</button>`).join('')}</div>`:''}
+ <div class="chips k7ch">${CH.map(x=>`<button class="chip ${Math.abs(a.v-x)<1e-9?'sel':''}" data-k7v="${x}">${fr(x)}</button>`).join('')}</div>
+ <div class="row k7in" style="flex-wrap:nowrap;align-items:center;gap:8px;margin-top:8px"><input class="t num" id="k7v" inputmode="decimal" value="${a.v}" style="width:110px"><span>${a.u==='k'?'katori':a.u==='g'?'g':a.u==='oz'?'oz':esc(B.unit||'piece')}</span></div>
+ <p class="k7tot" id="k7t">${a.u==='g'||a.u==='pc'?'':'= '+r0(k7AG())+' g · '}<b>${r0(n.kcal)} Cal</b> · ${r1(n.p)} g ${smL('protein','प्रोटीन')}</p>
+ ${a.u==='k'&&!B.katoriG?`<p class="note" style="margin:0">${smL(`Using your katori size, ${r0(a.kg)} g.`,`आपकी कटोरी ${r0(a.kg)} ग्राम।`)}</p>`:''}
+ ${(plate.b[B.id]>0||plate.bg[B.id]>0)?`<button class="link" id="k7off" style="color:var(--red);padding:6px 0">${smL('Take off the plate','प्लेट से हटाएँ')}</button>`:''}<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${smL('Cancel','रद्द करें')}</button><button class="btn" id="k7go">${(plate.b[B.id]>0||plate.bg[B.id]>0)?smL('Save','सेव करें'):smL('Put on plate','प्लेट में रखें')}</button></div>`);
+ const sh=$('#sheet');sh.querySelectorAll('[data-k7u]').forEach(b=>b.onclick=()=>{const g=k7AG();a.u=b.dataset.k7u;S.k7u=a.u;a.v=a.u==='g'?Math.round(g):a.u==='oz'?Math.round(g/28.35*10)/10:Math.round(g/a.kg*4)/4||1;k7ADraw()});
+ sh.querySelectorAll('[data-k7v]').forEach(b=>b.onclick=()=>{a.v=+b.dataset.k7v;k7ADraw()});
+ const iv=$('#k7v');iv.oninput=()=>{const v=+iv.value;if(v>0){a.v=v;const n2=scale(perG(B),k7AG());$('#k7t').innerHTML=`${a.u==='g'||a.u==='pc'?'':'= '+r0(k7AG())+' g · '}<b>${r0(n2.kcal)} Cal</b> · ${r1(n2.p)} g ${smL('protein','प्रोटीन')}`;sh.querySelectorAll('[data-k7v]').forEach(c=>c.classList.toggle('sel',Math.abs(a.v- +c.dataset.k7v)<1e-9))}};
+ const off=$('#k7off');if(off)off.onclick=()=>{delete plate.bg[B.id];plate.b[B.id]=0;sheet('');render()};
+ $('#k7go').onclick=()=>{const id=B.id;if(!(a.v>0))return;if(a.u==='k'&&B.katoriG||a.u==='pc'){plate.b[id]=a.v;delete plate.bg[id]}else{plate.bg[id]=Math.round(k7AG());plate.b[id]=0}save();sheet('');render();toast(smL('On your plate: ','प्लेट में: ')+eShort(B.name))}}
+{const _p=A.pRe;A.pRe=e=>{try{const r=eRows[+e.dataset.i];let B=null;if(r&&r.t==='kb')B=r.b;else if(r&&r.t==='h')B=eOpenByName(eKeyOf(r.e));if(B&&plate){if(k7On1(B))k7Amt(B);else k7Add1(B);return}}catch(er){}return _p(e)}}
+{const st=document.createElement('style');st.textContent=`.k7seg{display:flex;border:1.5px solid var(--g);border-radius:14px;overflow:hidden;margin:8px 0 10px}.k7seg button{flex:1;min-height:44px;border:0;background:none;font:inherit;font-weight:600;color:var(--g)}.k7seg button.on{background:var(--g);color:#fff}
+.k7ch .chip{min-width:56px;justify-content:center}.k7tot{margin:10px 0 4px;font-size:1.05em}`;document.head.appendChild(st)}
+/* Cooked dishes: newest first; "Cooked today" then "In your fridge"; anything cooked more than 2 days ago is marked Finished by itself (kept in Finished, never deleted) */
+const K7D=2*864e5;
+function k7AutoFin(){let n=0;const now=Date.now();for(const b of S.batches){if(isLeft(b)&&b.at&&now-b.at>K7D&&!b.keepOpen){b.done=true;b.autoFin=now;n++}}if(n)save();return n}
+{const n=k7AutoFin();if(n&&S.people&&S.people.length)setTimeout(()=>toast(smL(`${n} dish${n>1?'es':''} cooked over 2 days ago marked Finished`,`2 दिन से पुराने ${n} खाने खत्म माने गए`)),1500)}
+setInterval(()=>{if(k7AutoFin())render()},30*60000);
+const k7Today=b=>day(new Date(b.at||0))===day();
+function k7Split(){const L=S.batches.filter(isLeft).sort((a,b)=>(b.at||0)-(a.at||0));return {T:L.filter(k7Today),F:L.filter(b=>!k7Today(b))}}
+function k7CRow(b,i){const on=plate&&(plate.b[b.id]>0||plate.bg[b.id]>0);const pc=isPc(b);
+ const amt=on?(plate.bg[b.id]?r0(plate.bg[b.id])+' g':pc?uq(b,plate.b[b.id]):kat(plate.b[b.id])):'';
+ const left=pc?'':r0(b.remG)+' g '+smL('left','बचा');const when=k7Today(b)?'':new Date(b.at).toLocaleDateString(undefined,{weekday:'short'});
+ return `<button class="eli k7cr ${on?'on':''}" data-act="k7Pick" data-id="${b.id}"><span class="eln">${smEmo(b.name)} ${esc(eShort(b.name))}<small class="sub">${esc(eUnitKcal(b))}${left?' · '+left:''}${when?' · '+when:''}</small></span><span class="elp">${on?'✓ '+esc(amt):'＋'}</span></button>`}
+function k7Add1(B){const id=B.id;if(isPc(B)||B.katoriG){plate.b[id]=1;delete plate.bg[id]}else{plate.bg[id]=Math.round(+S.katoriMl||150);plate.b[id]=0}render();toast(smL('1 '+(isPc(B)?un(B):'katori')+' on your plate · tap it to change','प्लेट में · बदलने के लिए दबाएँ'))}
+const k7On1=B=>plate&&(plate.b[B.id]>0||plate.bg[B.id]>0);
+A.k7Pick=e=>{const B=S.batches.find(x=>x.id===e.dataset.id);if(!B||!plate)return;if(k7On1(B))k7Amt(B);else k7Add1(B)};
+{const _vp=vPlate;vPlate=function(){let h=_vp();if(S.plateClassic||!plate||S.simple||plate.tiffin||pTab!=='home'||eSrc!=='home')return h;
+ const D=document.createElement('div');D.innerHTML=h;const tb=D.querySelector('.tbody.phome');if(!tb)return h;
+ const ids=new Set(S.batches.map(b=>b.id));const extra=[...tb.querySelectorAll('[data-card]')].filter(c=>!ids.has(c.dataset.card));
+ const {T,F}=k7Split();let s='';
+ s+=`<div class="kph">🍳 ${smL('Cooked today','आज बना')}</div>`+(T.length?T.map(k7CRow).join(''):`<p class="note" style="margin:6px 0 8px">${smL('Nothing cooked today yet.','आज अभी कुछ नहीं बना।')}</p>`);
+ if(F.length)s+=`<div class="kph">🧊 ${smL('In your fridge','फ्रिज में')} <span class="sub">· ${smL('last 2 days','पिछले 2 दिन')}</span></div>`+F.map(k7CRow).join('');
+ tb.innerHTML=`<div class="k7cl">${s}</div>`;if(extra.length){const w=document.createElement('div');w.className='pgrp k7ex';extra.forEach(x=>w.appendChild(x));tb.appendChild(w)}
+ return D.innerHTML}}
+/* on the Cook page: same order, newest first, with the two headings */
+function k7CookList(){const g=$('#app .cgrid');if(!g)return;const cards=[...g.children];const bOf=c=>{const x=c.querySelector('[data-id]');return x&&S.batches.find(b=>b.id===x.dataset.id)};
+ cards.sort((a,b)=>((bOf(b)||{}).at||0)-((bOf(a)||{}).at||0)).forEach(c=>g.appendChild(c));
+ const t=cards.filter(c=>{const b=bOf(c);return b&&k7Today(b)}),f=cards.filter(c=>{const b=bOf(c);return b&&!k7Today(b)});
+ const hd=(x,txt)=>{const d=document.createElement('div');d.className='kph k7gh';d.textContent=txt;g.insertBefore(d,x)};
+ if(t.length)hd(t[0],'🍳 '+smL('Cooked today','आज बना'));if(f.length)hd(f[0],'🧊 '+smL('In your fridge · last 2 days','फ्रिज में · पिछले 2 दिन'))}
+{const st=document.createElement('style');st.textContent=`.k7cl{padding:0 12px}.k7cr .elp{width:auto!important}.k7cl .kph{padding-left:0}.k7cr{width:100%;gap:10px}.k7cr .elp{flex:none;max-width:40%;text-align:right}.k7cr .eln{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}.k7cr small{font-size:.8em;margin-top:2px;white-space:normal}.k7cr.on{background:var(--safbg,#FBEBDD)}.k7cr.on .elp{font-size:.85em;font-weight:700;color:var(--g);white-space:nowrap}
+.cgrid .k7gh{grid-column:1/-1;margin:6px 0 0}.k7ex{margin-top:8px}`;document.head.appendChild(st)}
+
+function k7PlRows(){const h=$('#app .einm .pph');if(!h)return;const L=h.closest('.row').nextElementSibling;if(!L||!L.classList.contains('einl'))return;const pl=plateLines();
+ [...L.children].forEach((r,i)=>{const e=pl[i];const B=e&&e.batchId&&S.batches.find(x=>x.id===e.batchId);if(!B)return;r.classList.add('k7pr');r.setAttribute('role','button');r.onclick=()=>k7Amt(B);
+  const n=r.querySelector('.num');if(n&&!r.querySelector('.k7ch2'))n.insertAdjacentHTML('afterend','<span class="k7ch2" aria-hidden="true">✎</span>')})}
+{const st=document.createElement('style');st.textContent='.k7pr{cursor:pointer}.k7ch2{color:var(--g);font-size:.9em;margin-left:2px}';document.head.appendChild(st)}
+
+/* ---- 8.5.8 (her pick, layout B): one Add food page, no tabs inside. Fixed order: Same as yesterday, Cooked today,
+   In your fridge, You often have at <meal>, Add-ons (folded), then Packet / Ate out tiles. The plate is a tray at the
+   bottom: tap a dish there to change the amount or take it off, then Save. Cook page: Start cooking, today, fridge, More. ---- */
+let k8AddO=false,k8MoreO=false;
+const k8B=()=>!S.plateClassic&&plate&&!S.simple&&!plate.tiffin;
+{const _vp=vPlate;vPlate=function(){if(!k8B())return _vp();
+ if(eSrc!=='home'){const h=_vp();const D=document.createElement('div');D.innerHTML=h;const sr=D.querySelector('.srcT');
+  if(sr){const lab=eSrc==='pack'?'📦 '+smL('Packet food','पैकेट वाला'):'🍽 '+smL('Ate out','बाहर खाया');sr.outerHTML=`<div class="k8back"><button class="link" data-act="kSrc" data-v="home">‹ ${smL('Back to the list','सूची पर वापस')}</button><b>${lab}</b></div>`}
+  k8Box(D);return D.innerHTML}
+ const keep=pTab;const part=(t,sel)=>{pTab=t;const h=_vp();const D=document.createElement('div');D.innerHTML=h;return D};
+ let same='',fridge='',ex='',qa='';
+ try{const R=part('recent');const y=R.querySelector('.kyy');if(y)same=y.outerHTML}catch(e){}
+ try{const H=part('home');const x=H.querySelector('.k7ex');if(x)ex=x.outerHTML}catch(e){}
+ try{const Q=part('qa');const b=Q.querySelector('.tbody');if(b)qa=b.innerHTML}catch(e){}
+ pTab='freq';const h=_vp();pTab=keep;
+ const D=document.createElement('div');D.innerHTML=h;
+ const fb=D.querySelector('.tbody');let freq='';if(fb){const rows=[...fb.querySelectorAll('[data-act="pRe"]')].slice(0,5);freq=rows.map(r=>r.outerHTML).join('')}
+ const {T,F}=k7Split();const ml=plate.meal.toLowerCase();
+ let s=same;
+ s+=`<div class="k8h">🍳 ${smL('Cooked today','आज बना')}</div>`+(T.length?T.map(k7CRow).join(''):`<p class="note k8n">${smL('Nothing cooked today yet.','आज अभी कुछ नहीं बना।')}</p>`);
+ if(F.length)s+=`<div class="k8h">🧊 ${smL('In your fridge','फ्रिज में')}</div>`+F.map(k7CRow).join('');
+ if(ex)s+=ex;
+ if(freq)s+=`<div class="k8h">⭐ ${smL('You often have at '+ml,'अक्सर '+ml+' में')}</div>`+freq;
+ if(qa)s+=`<button class="k8h k8fold" data-act="k8Add" aria-expanded="${k8AddO}">${k8AddO?'▾':'▸'} ${smL('Add-ons: papad, ghee, salad…','साथ में: पापड़, घी, सलाद…')}</button>`+(k8AddO?`<div class="k8qa">${qa}</div>`:'');
+ const tiles=`<div class="k8tiles"><button data-act="kSrc" data-v="pack"><i>📦</i>${smL('Packet','पैकेट')}</button><button data-act="kSrc" data-v="rest"><i>🍽</i>${smL('Ate out','बाहर खाया')}</button></div>`;
+ const sr=D.querySelector('.srcT');if(sr)sr.outerHTML=tiles;const bt=D.querySelector('.btabs');if(bt)bt.remove();
+ if(fb){fb.className='tbody k8list';fb.innerHTML=s}
+ k8Box(D);return D.innerHTML}}
+/* the top box keeps only what is already saved for this meal; the plate itself moves into the bottom tray */
+function k8Box(D){const ph=D.querySelector('.einm .pph');if(ph){const r=ph.closest('.row');const l=r&&r.nextElementSibling;if(l&&l.classList.contains('einl'))l.remove();if(r)r.remove()}
+ const bx=D.querySelector('.einm');if(bx&&!bx.textContent.trim())bx.remove()}
+A.k8Add=()=>{k8AddO=!k8AddO;const y=window.scrollY;render();window.scrollTo(0,y)};
+function k8Tray(){const f=$('#app .pfoot');if(!f||!k8B())return;const pl=plateLines();const b=f.querySelector('[data-act=logPlate]');
+ if(b)b.textContent=smL('Save ','सेव ')+eMN(plate.meal).toLowerCase();
+ const s=f.querySelector('.sub');if(s)s.textContent=pl.length?smL('On your plate','प्लेट में'):smL('Tap + on a dish to fill your plate','प्लेट भरने के लिए + दबाएँ');
+ if(!pl.length||f.querySelector('.k8tr'))return;const w=document.createElement('div');w.className='k8tr';
+ pl.forEach((l,i)=>{const c=document.createElement('button');c.className='chip';const amt=String(l.qty||'').replace(/ \([\d.]+ g\)$/,'');c.innerHTML=`${esc(eShort(l.label))} <span class="sub">${esc(amt)}</span> ✎`;c.onclick=()=>k8Line(l);w.appendChild(c)});f.prepend(w)}
+function k8Line(l){const B=l.batchId&&S.batches.find(x=>x.id===l.batchId);if(B){k7Amt(B);return}
+ sheet(`<h1 style="font-size:22px">${esc(eShort(l.label))}</h1><p class="note">${esc(l.qty||'')} · ${r0(l.kcal)} Cal</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${smL('Keep it','रहने दें')}</button><button class="btn" id="k8rm">${smL('Take off the plate','प्लेट से हटाएँ')}</button></div>`);
+ $('#k8rm').onclick=()=>{if(l.label==='Roti')plate.roti=0;else if(l.ing==='H001'&&/almond/i.test(l.qty))plate.alm=0;else if(l.ing==='X_PAPAD')plate.papad=0;else{const i=plate.extras.findIndex(x=>x.ing===l.ing&&+x.g===+l.xg);if(i>=0)plate.extras.splice(i,1)}sheet('');render()}}
+/* Cook page: one big Start cooking; Cooked today and fridge; the rest under More */
+function k8Cook(){const app=$('#app');const ti=app.querySelector('.ktiles');if(!ti||ti.classList.contains('k8t'))return;ti.classList.add('k8t');
+ const kin=[...app.children].find(x=>x.tagName==='H2'&&/kitchen now|रसोई/i.test(x.textContent));if(kin)kin.remove();
+ app.querySelectorAll(':scope>p.note').forEach(p=>{if(/marked Finished|keep about 3 days|खत्म माने/.test(p.textContent))p.remove()});
+ const kids=[...app.children];const fin=kids.find(x=>x.tagName==='H2'&&/^Finished|खत्म/i.test(x.textContent.trim()));
+ const g=app.querySelector(':scope>.cgrid');
+ const move=kids.filter(x=>x.matches('.card.esend,.potchip,button.plnew')||(x.matches('.card')&&/This week|इस हफ़्ते/.test(x.textContent.slice(0,40))));
+ if(fin){let x=fin;while(x){move.push(x);x=x.nextElementSibling}}
+ const more=document.createElement('div');more.className='k8more';
+ more.innerHTML=`<button class="card k8mb" data-act="k8More" aria-expanded="${k8MoreO}"><span><b>${smL('More','और')}</b><br><span class="sub">${smL('Plan a cook · This week · Send to family · My pots · Finished','योजना · यह हफ़्ता · परिवार को भेजें · बर्तन · खत्म')}</span></span><span>${k8MoreO?'▾':'▸'}</span></button>`;
+ const box=document.createElement('div');box.className='k8mbox';box.hidden=!k8MoreO;move.forEach(x=>box.appendChild(x));more.appendChild(box);app.appendChild(more);
+ if(!g){const n=document.createElement('p');n.className='note';n.textContent=smL('Nothing in the kitchen right now.','अभी रसोई में कुछ नहीं।');ti.after(n)}}
+A.k8More=()=>{k8MoreO=!k8MoreO;const y=window.scrollY;render();window.scrollTo(0,y)};
+{const _r=render;render=function(){_r();try{if(!S.people.length||S.simple)return;if(view==='plate'){k8Tray();if(k8B()){const f=$('#app .pfoot');if(f&&getComputedStyle(f).position==='fixed'){const a=$('#app');a.style.paddingBottom=(f.getBoundingClientRect().height+24)+'px'}}}else if(view==='cook'&&!(draft&&!draft.hid))k8Cook()}catch(e){console.log('k8',e)}}}
+{const st=document.createElement('style');st.textContent=`
+.k8list{padding:2px 12px 8px!important}.k8h{display:block;font-family:Kalam,cursive;font-weight:700;color:var(--g);font-size:1.05em;margin:12px 0 2px;padding:0}
+button.k8h{background:none;border:0;width:100%;text-align:left;min-height:44px;margin:8px 0 0;border-top:1px solid var(--line)}
+.k8n{margin:4px 0 6px}.k8qa{padding:4px 0}
+.k8tiles{display:flex;gap:10px;margin:8px 0}.k8tiles button{flex:1;min-height:48px;flex-direction:row!important;border:1.5px solid var(--line2,#d9c4a8);border-radius:16px;background:var(--card,#fff);font:inherit;font-weight:700;color:var(--ink,#222);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.k8tiles i{font-style:normal;font-size:22px}
+.k8back{display:flex;align-items:center;gap:12px;margin:6px 0 8px}.k8back .link{padding:6px 0;font-weight:700}
+.k8tr{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:auto;margin-bottom:8px}.k8tr .chip{min-height:36px;padding:4px 10px;font-size:.9em;white-space:normal;text-align:left}.k8tr .chip .sub{font-weight:400}
+.ktiles.k8t{display:flex!important;flex-wrap:wrap!important;gap:8px!important}.ktiles.k8t>[data-act=newBatch]{flex:1 1 100%!important;min-height:56px;font-size:1.1em;flex-direction:row!important;gap:8px}
+.ktiles.k8t>*:not([data-act=newBatch]){flex:1 1 0!important;min-height:44px!important;flex-direction:row!important;gap:6px;font-size:.9em}
+.k8more{margin-top:12px}.k8mb{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}
+`;document.head.appendChild(st)}
+
 const AppP=window.Capacitor?.Plugins?.App;
 if(AppP)AppP.addListener('backButton',()=>{kBack(false)});
-{const h=(location.hash.match(/go=(\w+)/)||[])[1];if(h&&['today','plate','cook','setup'].includes(h)&&S.people.length){view=h;if(h==='plate'&&!plate)plate=newPlate();try{history.replaceState(null,'','index.html')}catch(e){}}}
+{const h=(location.hash.match(/go=(\w+)/)||[])[1];if(h&&['today','plate','cook','setup','recipes'].includes(h)&&S.people.length){view=h;if(h==='plate'&&!plate)plate=newPlate();try{history.replaceState(null,'','index.html')}catch(e){}}}
 render();
 setTimeout(()=>{try{setReminder(true)}catch(e){}},1500);setTimeout(()=>{try{setDin(true)}catch(e){}},2200);
 setTimeout(()=>{try{hcSync(true)}catch(e){}},1200);setInterval(()=>{try{hcSync(true)}catch(e){}},5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{hcSync(true)}catch(e){}},600)});
